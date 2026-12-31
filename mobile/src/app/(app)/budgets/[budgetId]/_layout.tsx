@@ -14,6 +14,16 @@ export default function BudgetLayout() {
     <View style={{ flex: 1 }}>
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="index" options={{ title: '' }} />
+      {/* Spec 005 */}
+      <Stack.Screen
+        name="menu"
+        options={{ title: t('dashboard.menu.title'), presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.75, 1] }}
+      />
+      <Stack.Screen
+        name="breakdown"
+        options={{ title: t('dashboard.breakdown.title'), presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.6, 1] }}
+      />
+      <Stack.Screen name="share" options={{ title: t('dashboard.share.title') }} />
       <Stack.Screen name="income" options={{ title: t('budgets.income.title') }} />
       <Stack.Screen name="members/index" options={{ title: t('budgets.members.title') }} />
       <Stack.Screen name="members/invite" options={{ title: t('budgets.invite.title'), presentation: 'modal' }} />

@@ -25,6 +25,7 @@ const toEntity = (r: Row) =>
     closedAt: r.closedAt,
     closedBy: r.closedBy,
     closedSummary: r.closedSummary ?? null,
+    recapQueuedAt: r.recapQueuedAt,
   });
 
 @Injectable()

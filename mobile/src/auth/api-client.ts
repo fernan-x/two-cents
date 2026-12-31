@@ -65,7 +65,7 @@ export function setSessionEndedHandler(fn: typeof onSessionEnded): void {
   onSessionEnded = fn;
 }
 
-/** Registered by the auth layer; called once on a 401 to renew the access token. */
+/** Registered by the auth layer; called on a 401, and before a call when there is no access token yet. */
 export function setRefresher(fn: Refresher | null): void {
   refresher = fn;
 }
@@ -76,6 +76,9 @@ async function send<S extends z.ZodType | undefined>(
   path: string,
   options: RequestOptions<S>,
 ): Promise<Response> {
+  // Right after a cold start the first refresh may still be running: wait for it (spec 005 R5).
+  // Without a session the refresher answers false and the call leaves anonymous (invitation previews).
+  if (options.auth !== false && !options.retried && !tokenStore.get() && refresher) await refresher();
   const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.rawBody) headers['Content-Type'] = options.rawBody.contentType;

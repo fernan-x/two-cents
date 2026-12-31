@@ -16,3 +16,4 @@ export * from './planning';
 export * from './import';
 export * from './tracking';
 export * from './csv';
+export * from './dashboard';

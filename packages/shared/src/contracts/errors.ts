@@ -70,6 +70,8 @@ export const ErrorCode = z.enum([
   'RECEIPT_TOO_LARGE',
   'TOO_MANY_RECEIPTS',
   'SETTLEMENT_EXCEEDS_BALANCE',
+  // Spec 005
+  'NOT_CONTRIBUTING',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

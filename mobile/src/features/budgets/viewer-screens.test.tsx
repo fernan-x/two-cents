@@ -11,6 +11,8 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: jest.fn(), push: jest.fn(), back: jest.fn() }),
 }));
 jest.mock('@/features/budgets/api', () => ({ budgetsApi: {} }));
+jest.mock('@/features/dashboard/api', () => ({ dashboardApi: { recap: async () => ({ enabled: false }) } }));
+jest.mock('@/notifications/push-registration', () => ({ registerForPush: jest.fn() }));
 
 const people = {
   members: [

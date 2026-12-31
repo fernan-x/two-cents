@@ -19,24 +19,26 @@ if (Platform.OS !== 'web')
 /**
  * Registers this session's Expo push token (spec 002 research R8). With `prompt`, asks for the
  * permission first; it is only asked after creating or joining a budget, never at launch.
- * Best effort: a refusal or a simulator just means no pushes.
+ * Best effort: a refusal or a simulator just means no pushes. Answers whether this device may show them.
  */
-export async function registerForPush({ prompt }: { prompt: boolean }): Promise<void> {
-  if (Platform.OS === 'web' || !Device.isDevice) return;
+export async function registerForPush({ prompt }: { prompt: boolean }): Promise<boolean> {
+  if (Platform.OS === 'web' || !Device.isDevice) return false;
+  let granted = false;
   try {
     const current = await Notifications.getPermissionsAsync();
-    let granted = current.granted;
+    granted = current.granted;
     if (!granted && prompt && current.canAskAgain)
       granted = (await Notifications.requestPermissionsAsync()).granted;
-    if (!granted) return;
+    if (!granted) return false;
     const projectId =
       (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ??
       Constants.easConfig?.projectId;
     const { data } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
     await budgetsApi.registerPushDevice(data, Platform.OS === 'ios' ? 'ios' : 'android');
   } catch {
-    // No pushes on this device; emails still go out.
+    // No pushes on this device for now; the next launch registers again, and emails still go out.
   }
+  return granted;
 }
 
 /** Before signing out, so this device stops receiving the account's pushes. */

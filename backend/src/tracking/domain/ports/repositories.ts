@@ -4,6 +4,8 @@ import type { TxnRecord } from '../entities/transaction';
 export interface TransactionRepository {
   findById(id: string): Promise<TxnRecord | null>;
   listForMonth(monthId: string): Promise<TxnRecord[]>;
+  /** Same rows for several months in one query per table (spec 005 trends). */
+  listForMonths(monthIds: readonly string[]): Promise<TxnRecord[]>;
   /** Inserts the transaction and its parts. */
   insert(txn: TxnRecord): Promise<void>;
   /** Updates the transaction and replaces its parts. */

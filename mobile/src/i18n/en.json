@@ -110,6 +110,10 @@
       "provider_revoked": "Access through Apple was removed. Sign in again.",
       "account_deletion": "This account was deleted.",
       "expired": "Your session expired. Sign in again."
+    },
+    "connectionNeeded": {
+      "title": "Connection needed",
+      "body": "Check your internet connection, then try again."
     }
   },
   "onboarding": {
@@ -270,19 +274,7 @@
       "account": "My account",
       "incomeReminder": "You haven’t entered your income for this month yet.",
       "incomeReminderAction": "Enter my income",
-      "noIncome": "income not entered",
-      "monthLabel": "Budget month · {{start}} – {{end}}",
-      "householdIncome": "household income",
-      "daysLeft_one": "{{count}} day to go",
-      "daysLeft_other": "{{count}} days to go",
-      "incomeEntered": "{{entered}} of {{total}} incomes entered",
-      "seeAll": "See all",
-      "manage": "Manage",
-      "membersDetail_one": "{{count}} person",
-      "membersDetail_other": "{{count}} people",
-      "settingsDetail": "Name, month start, currency",
-      "accountDetail": "Profile, security, sessions",
-      "heroA11y": "{{name}}. Household income {{amount}}. {{days}}. {{entered}}"
+      "noIncome": "income not entered"
     },
     "picker": {
       "title": "My budgets",
@@ -688,7 +680,9 @@
       "cause_recompute": "Split recalculated: {{label}}",
       "cause_propagation": "{{actor}} changed {{label}} from an earlier month",
       "cause_import": "Imported from the spreadsheet",
-      "a11y": "{{sentence}}, {{date}}"
+      "a11y": "{{sentence}}, {{date}}",
+      "transfer_done": "{{actor}} marked their transfer as done: {{amount}}",
+      "transfer_undone": "{{actor}} unticked their transfer"
     },
     "import": {
       "title": "Import a spreadsheet",
@@ -922,6 +916,179 @@
       "failed": "Some expenses could not be sent.",
       "retry": "Retry",
       "discard": "Discard"
+    }
+  },
+  "dashboard": {
+    "view": {
+      "label": "View shown",
+      "household": "Us",
+      "showing": "{{name}}’s view",
+      "showingHousehold": "Household view",
+      "householdOnly": "{{title}} · household"
+    },
+    "days": {
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left",
+      "last": "Last day",
+      "ended": "Ended, not closed yet",
+      "starts": "Starts on {{date}}",
+      "final": "Final figures"
+    },
+    "months": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "current": "Back to the current month",
+      "all": "{{month}}, see all months",
+      "openDashboard": "See the dashboard"
+    },
+    "figures": {
+      "household": "Household",
+      "income": "Income",
+      "other_income": "Income not counted",
+      "planned": "Planned",
+      "spent": "Spent",
+      "left_over": "Estimated left over at month end",
+      "left_over_final": "Left over",
+      "whats_left": "What’s left",
+      "transfer": "Transfer to the joint account",
+      "personal_spent": "Personal spending",
+      "unplanned": "Unplanned",
+      "savings_planned": "Planned savings",
+      "savings_saved": "Saved",
+      "planned_of": "{{name}}, planned",
+      "actual_of": "{{name}}, actual",
+      "a11y": "{{label}}: {{amount}}, see details",
+      "ofWhichSaved": "including {{amount}} saved"
+    },
+    "status": {
+      "updatedAt": "Last updated: {{when}}",
+      "pending": "Some transactions are waiting to sync. They are already counted here.",
+      "offlineTitle": "Nothing to show without a connection",
+      "offlineBody": "Go online once to see this month."
+    },
+    "menu": {
+      "open": "Budget menu",
+      "title": "Menu",
+      "plan": "This month’s plan",
+      "share": "Share this month"
+    },
+    "noPlan": {
+      "title": "No plan for {{month}} yet",
+      "body": "A month holds your income, your planned spending and what’s left for each of you.",
+      "create": "Create from {{month}}",
+      "scratch": "Start from scratch",
+      "import": "Import a spreadsheet",
+      "other": "Other options",
+      "offline": "You need to be online to create the month.",
+      "viewer": "The plan will show here once a member creates it."
+    },
+    "empty": {
+      "transactions": "No transactions this month. Tap “+” to record the first one.",
+      "transactionsReadOnly": "No transactions recorded this month.",
+      "unplanned": "Nothing unplanned: everything spent was in the plan.",
+      "savings": "No savings planned this month. Add a “Savings” line to the plan to follow it here.",
+      "savingsAction": "Open the plan",
+      "envelopes": "No envelopes. In the plan, turn a line such as “Groceries” into an envelope to follow what’s left of it.",
+      "trends": "Trends start next month."
+    },
+    "alerts": {
+      "title": "Needs attention",
+      "negative_plan": "{{name}}: the plan exceeds income by {{amount}}",
+      "envelope_over": "{{label}}: over budget by {{amount}}",
+      "payment_missing": "{{label}}: expected on {{date}}, not recorded yet",
+      "payment_missing_detail": "{{amount}} planned",
+      "unplanned_high": "Unplanned: {{amount}}, {{percent}} of income",
+      "envelope_warning": "{{label}}: {{percent}} of the budget used",
+      "balance": "{{from}} owes {{to}} {{amount}}",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "less": "Show less"
+    },
+    "envelopes": {
+      "title": "Envelopes",
+      "over": "Over budget by {{amount}}",
+      "warning": "Almost used up"
+    },
+    "transfer": {
+      "done": "Transfer done",
+      "notDone": "Not done yet",
+      "doneOn": "Done on {{date}}",
+      "more": "{{amount}} more to transfer",
+      "excess": "{{amount}} transferred in excess",
+      "update": "I adjusted my transfer",
+      "nothing": "Nothing to transfer this month",
+      "offline": "You need to be online to tick the transfer.",
+      "changed": "The amount just changed: check it before ticking."
+    },
+    "groups": {
+      "title": "Planned and actual by group",
+      "categories": "Planned and actual by category",
+      "uncategorized": "Uncategorized",
+      "legend": "Outline: planned. Filled: actual."
+    },
+    "unplanned": {
+      "title": "Planned and unplanned",
+      "share": "{{percent}} of spending was unplanned",
+      "top": "Largest ones"
+    },
+    "savings": {
+      "title": "Savings",
+      "rate": "Household savings rate",
+      "rateValue": "{{saved}} so far, {{planned}} planned",
+      "rateValueFinal": "{{saved}}, {{planned}} planned",
+      "notTracked_one": "{{count}} savings line not tracked",
+      "notTracked_other": "{{count}} savings lines not tracked"
+    },
+    "recent": {
+      "title": "Recent transactions",
+      "seeAll": "See all"
+    },
+    "trends": {
+      "title": "Trends",
+      "spent": "Spent and planned",
+      "income": "Income",
+      "saved": "Saved",
+      "monthSpent": "{{month}}: spent {{spent}}, planned {{planned}}",
+      "monthValue": "{{month}}: {{amount}}",
+      "changes": "What changed most",
+      "change": "{{name}} {{percent}}",
+      "new": "{{name}}: new",
+      "amounts": "{{previous}} → {{current}}",
+      "compared_one": "Compared with the first day of last month",
+      "compared_other": "Compared with the first {{count}} days of last month",
+      "comparedFull": "Compared with last month"
+    },
+    "breakdown": {
+      "title": "Details",
+      "total": "Total",
+      "empty": "Nothing behind this amount.",
+      "unavailable": "Details aren’t on this device yet. Try again online.",
+      "planned": "Planned",
+      "actual": "Actual",
+      "privateOf": "Private · {{name}}",
+      "owner": "{{basis}} · {{name}}"
+    },
+    "share": {
+      "title": "Share this month",
+      "intro": "This is exactly what will be shared. Your private lines only appear as “Private”.",
+      "image": "Share as an image",
+      "pdf": "Share as a PDF",
+      "provisional": "Provisional, as of {{date}}",
+      "unavailable": "Sharing isn’t available on this device.",
+      "failed": "The summary couldn’t be created. Try again.",
+      "private": "Of which private",
+      "spentOf": "{{spent}} of {{planned}}"
+    },
+    "recap": {
+      "title": "{{month}} recap",
+      "saved": "You saved {{amount}}.",
+      "plannedSavings": "{{amount}} of savings were planned (not tracked).",
+      "envelopes_one": "{{count}} of {{total}} envelopes stayed within budget.",
+      "envelopes_other": "{{count}} of {{total}} envelopes stayed within budget.",
+      "setting": "Tell me when a month is closed",
+      "settingHint": "One notification per month, with no amounts.",
+      "denied": "Notifications are off for Two Cents. Allow them in your phone’s settings.",
+      "openSettings": "Open settings"
     }
   }
 }

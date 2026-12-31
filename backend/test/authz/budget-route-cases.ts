@@ -264,4 +264,28 @@ export const BUDGET_ROUTE_CASES: Record<string, BudgetRouteCase> = {
     viewer: 'forbidden',
     body: { dryRun: true, account: { kind: 'joint' }, rows: [] },
   },
+  // Spec 005
+  'GET /v1/budgets/:budgetId/months/:monthStart/dashboard': {
+    viewer: 'allowed',
+    params: { monthStart: '2026-11-01' },
+  },
+  'GET /v1/budgets/:budgetId/months/:monthStart/dashboard/trends': {
+    viewer: 'allowed',
+    params: { monthStart: '2026-11-01' },
+  },
+  'PUT /v1/budgets/:budgetId/months/:monthStart/transfers/me': {
+    viewer: 'forbidden',
+    params: { monthStart: '2026-11-01' },
+    body: { amountMinor: '100' },
+  },
+  'DELETE /v1/budgets/:budgetId/months/:monthStart/transfers/me': {
+    viewer: 'forbidden',
+    params: { monthStart: '2026-11-01' },
+  },
+  'GET /v1/budgets/:budgetId/recap-preference': { viewer: 'allowed' },
+  // Changes only the caller's own notifications.
+  'PUT /v1/budgets/:budgetId/recap-preference': {
+    viewer: 'allowed',
+    body: { enabled: true },
+  },
 };

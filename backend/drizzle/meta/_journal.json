@@ -57,6 +57,13 @@
       "when": 1794940278310,
       "tag": "0007_transactions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798725259671,
+      "tag": "0008_dashboard",
+      "breakpoints": true
     }
   ]
 }

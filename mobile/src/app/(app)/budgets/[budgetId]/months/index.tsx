@@ -65,6 +65,7 @@ export default function MonthListScreen() {
           name={name}
           a11yAmount={(minor) => formatMinor(minor, currency, i18n.language)}
           onOpen={() => go(`/budgets/${budgetId}/months/${m.start}`)}
+          onDashboard={() => router.dismissTo(`/budgets/${budgetId}?month=${m.start}` as Href)}
           onUseAsBase={canCreate ? () => go(`/budgets/${budgetId}/months/new?from=${m.start}`) : undefined}
         />
       ))}
@@ -87,6 +88,7 @@ function MonthCard({
   name,
   a11yAmount,
   onOpen,
+  onDashboard,
   onUseAsBase,
 }: {
   month: MonthListItem;
@@ -95,6 +97,7 @@ function MonthCard({
   name: (id: string) => string;
   a11yAmount: (minor: string) => string;
   onOpen: () => void;
+  onDashboard: () => void;
   onUseAsBase?: () => void;
 }) {
   const { t } = useTranslation();
@@ -132,6 +135,7 @@ function MonthCard({
         </View>
         <Icon name="chevR" size={16} themeColor="textSecondary" />
       </Pressable>
+      <Button variant="link" label={t('dashboard.months.openDashboard')} accessibilityLabel={`${t('dashboard.months.openDashboard')}, ${title}`} onPress={onDashboard} />
       {onUseAsBase ? <Button variant="link" label={t('planning.list.useAsBase')} onPress={onUseAsBase} /> : null}
     </Card>
   );

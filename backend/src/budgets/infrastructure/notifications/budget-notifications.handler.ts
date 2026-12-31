@@ -107,6 +107,12 @@ export class BudgetNotificationsHandler {
     return this.pushTo(p.recipientUserIds, budgetPush.ownerChanged(p));
   }
 
+  /** Spec 005 FR-029: only those who asked for it are in the message. */
+  @OnOutboxMessage('month.closed', { consumer: 'month-recap-push' })
+  monthClosedPush(p: OutboxPayloads['month.closed']): Promise<void> {
+    return this.pushTo(p.recipientUserIds, budgetPush.monthClosed(p));
+  }
+
   private async mailEach(
     ctx: OutboxHandlerContext,
     userIds: string[],

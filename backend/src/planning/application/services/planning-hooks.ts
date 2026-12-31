@@ -6,6 +6,8 @@ export interface PlanningHandler {
   lineDeleting?(lineId: string): Promise<void>;
   /** After a month is created or filled, inside its transaction (spec 004 FR-037). */
   monthCreated?(ctx: MonthContext): Promise<void>;
+  /** The first time a month is closed, inside its transaction (spec 005 FR-029). */
+  monthClosed?(ctx: MonthContext): Promise<void>;
 }
 
 /**
@@ -27,5 +29,9 @@ export class PlanningHooks {
 
   async monthCreated(ctx: MonthContext): Promise<void> {
     for (const h of this.handlers) await h.monthCreated?.(ctx);
+  }
+
+  async monthClosed(ctx: MonthContext): Promise<void> {
+    for (const h of this.handlers) await h.monthClosed?.(ctx);
   }
 }
