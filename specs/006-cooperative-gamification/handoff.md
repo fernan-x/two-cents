@@ -5,9 +5,8 @@
 ## Where things stand
 
 - **Releases 1 and 2 are built**: T001–T025 and T027–T036 in [tasks.md](./tasks.md).
-- Release 1 is committed and pushed. **Release 2 is not committed yet**, unless git says otherwise.
+- Both are committed and pushed, in one pull request to `main`.
 - **Never run on a phone or simulator.** T026 and scenarios 11–18 of [quickstart.md](./quickstart.md) are still to do.
-- No pull request was opened.
 
 ## Artwork
 
