@@ -304,4 +304,28 @@ export const BUDGET_ROUTE_CASES: Record<string, BudgetRouteCase> = {
     params: { monthStart: '2026-11-01' },
     body: { tag: 'x', nextRevision: null, adjustments: [] },
   },
+  'PUT /v1/budgets/:budgetId/mascot': {
+    viewer: 'forbidden',
+    body: { name: 'Neige', collar: 'red' },
+  },
+  // Marks only what the caller has seen.
+  'POST /v1/budgets/:budgetId/celebrations/seen': {
+    viewer: 'allowed',
+    body: { keys: ['streak:2026-11-02'] },
+  },
+  'GET /v1/budgets/:budgetId/goals': { viewer: 'allowed' },
+  'GET /v1/budgets/:budgetId/goals/history': { viewer: 'allowed' },
+  'POST /v1/budgets/:budgetId/goals': {
+    viewer: 'forbidden',
+    body: { name: 'Vacances', targetMinor: '200000' },
+  },
+  'PATCH /v1/budgets/:budgetId/goals/:goalId': {
+    viewer: 'forbidden',
+    params: { goalId: ID },
+    body: { expectedVersion: 1, name: 'Vacances' },
+  },
+  'DELETE /v1/budgets/:budgetId/goals/:goalId': {
+    viewer: 'forbidden',
+    params: { goalId: ID },
+  },
 };

@@ -7,7 +7,13 @@ import { seedHousehold, type Household } from '../support/planning';
 import { NOV, seedNovemberLines } from '../support/tracking';
 import { as, type TestUser } from '../support/users';
 
-const PREFS = { streak: true, badges: true, nudges: true, nudgeHour: 19 };
+const PREFS = {
+  mascot: true,
+  streak: true,
+  badges: true,
+  nudges: true,
+  nudgeHour: 19,
+};
 
 /** US4: personal settings, and at most one gentle push a day (FR-025 to FR-028). */
 describe('preferences and nudges', () => {
@@ -67,6 +73,20 @@ describe('preferences and nudges', () => {
     expect(await evening(17)).toEqual([]);
     await set(h.maelle, { nudgeHour: 20 });
     expect(await at('2026-11-17T19:10:00Z')).toEqual([]);
+  });
+
+  it('speaks in the dog’s name, unless the member turned it off (FR-028)', async () => {
+    await as(e2e, h.fabien).put(habitsUrl(h, 'mascot'), {
+      name: 'Neige',
+      collar: 'red',
+    });
+    await set(h.maelle);
+    expect(await evening(17)).toEqual([
+      '🐾 Neige : Une dépense à noter, ou rien aujourd’hui ?',
+    ]);
+    await travel(e2e, '2026-11-18T10:00:00Z', h.maelle);
+    expect((await set(h.maelle, { mascot: false })).status).toBe(200);
+    expect(await evening(18)).toEqual([CHECK_IN]);
   });
 
   it('follows the member’s time zone', async () => {

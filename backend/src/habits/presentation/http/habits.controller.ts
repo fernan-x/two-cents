@@ -12,6 +12,8 @@ import {
   HabitPreferences,
   type HabitsView,
   LocalDate,
+  Mascot,
+  SeenCelebrationsRequest,
 } from '@two-cents/shared/contracts';
 import type { z } from 'zod';
 import {
@@ -70,6 +72,29 @@ export class HabitsController {
     @ZodBody(HabitPreferences) body: z.infer<typeof HabitPreferences>,
   ): Promise<HabitPreferences> {
     return this.habits.setPreferences(auth, budgetId, body);
+  }
+
+  @Put('mascot')
+  @RequirePermission('entries.write')
+  setMascot(
+    @CurrentAuth() auth: AuthContext,
+    @BudgetId() budgetId: string,
+    @ZodBody(Mascot) body: z.infer<typeof Mascot>,
+  ): Promise<Mascot> {
+    return this.habits.setMascot(auth, budgetId, body);
+  }
+
+  /** What the caller has seen; changes nothing for anyone else. */
+  @Post('celebrations/seen')
+  @HttpCode(204)
+  @RequirePermission('budget.read')
+  markSeen(
+    @CurrentAuth() auth: AuthContext,
+    @BudgetId() budgetId: string,
+    @ZodBody(SeenCelebrationsRequest)
+    body: z.infer<typeof SeenCelebrationsRequest>,
+  ): Promise<void> {
+    return this.habits.markSeen(auth, budgetId, body.keys);
   }
 
   @Post('months/:monthStart/review')

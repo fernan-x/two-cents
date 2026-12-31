@@ -1,9 +1,12 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   date,
   index,
+  integer,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -48,6 +51,7 @@ export const habitPreferences = pgTable(
     membershipId: uuid('membership_id')
       .primaryKey()
       .references(() => memberships.id, { onDelete: 'cascade' }),
+    mascot: boolean('mascot').notNull().default(true),
     streak: boolean('streak').notNull().default(true),
     badges: boolean('badges').notNull().default(true),
     nudges: boolean('nudges').notNull().default(false),
@@ -86,4 +90,97 @@ export const nudgeLog = pgTable(
       sql`(${t.kind} = 'review' AND ${t.monthId} IS NOT NULL) OR (${t.kind} = 'check_in' AND ${t.monthId} IS NULL)`,
     ),
   ],
+);
+
+/** The household's Samoyed (FR-018). No row = unnamed, with the default collar. */
+export const mascots = pgTable('mascot', {
+  budgetId: uuid('budget_id')
+    .primaryKey()
+    .references(() => budgets.id, { onDelete: 'cascade' }),
+  name: text('name'),
+  collar: text('collar').notNull(),
+  updatedAt: ts('updated_at').notNull(),
+});
+
+/** What a member has already seen celebrated (FR-021): each one shows once, on any device. */
+export const celebrationsSeen = pgTable(
+  'celebration_seen',
+  {
+    membershipId: uuid('membership_id')
+      .notNull()
+      .references(() => memberships.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    seenAt: ts('seen_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.membershipId, t.key] })],
+);
+
+/** A shared savings goal (FR-029). What is saved is never stored: it follows the linked lines (FR-031). */
+export const savingsGoals = pgTable(
+  'savings_goal',
+  {
+    id: uuid('id').primaryKey(),
+    budgetId: uuid('budget_id')
+      .notNull()
+      .references(() => budgets.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    targetMinor: bigint('target_minor', { mode: 'bigint' }).notNull(),
+    targetDate: date('target_date', { mode: 'string' }),
+    startingMinor: bigint('starting_minor', { mode: 'bigint' }).notNull(),
+    archivedAt: ts('archived_at'),
+    version: integer('version').notNull().default(1),
+    createdAt: ts('created_at').notNull(),
+    updatedAt: ts('updated_at').notNull(),
+  },
+  (t) => [
+    index('savings_goal_budget_idx').on(t.budgetId),
+    check('savings_goal_target', sql`${t.targetMinor} > 0`),
+    check('savings_goal_starting', sql`${t.startingMinor} >= 0`),
+  ],
+);
+
+/**
+ * A savings line feeding a goal. It is linked by series, which a recurring line keeps from month to
+ * month (FR-030); the key allows one goal at most per line.
+ */
+export const goalLines = pgTable(
+  'goal_line',
+  {
+    budgetId: uuid('budget_id')
+      .notNull()
+      .references(() => budgets.id, { onDelete: 'cascade' }),
+    seriesId: uuid('series_id').notNull(),
+    goalId: uuid('goal_id')
+      .notNull()
+      .references(() => savingsGoals.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.budgetId, t.seriesId] }),
+    index('goal_line_goal_idx').on(t.goalId),
+  ],
+);
+
+/** History of goals (FR-029); kept when the goal is deleted, so `goalId` has no foreign key. */
+export const goalChanges = pgTable(
+  'goal_change',
+  {
+    id: uuid('id').primaryKey(),
+    budgetId: uuid('budget_id')
+      .notNull()
+      .references(() => budgets.id, { onDelete: 'cascade' }),
+    goalId: uuid('goal_id').notNull(),
+    goalName: text('goal_name').notNull(),
+    actorMembershipId: uuid('actor_membership_id').references(
+      () => memberships.id,
+      { onDelete: 'set null' },
+    ),
+    action: text('action', {
+      enum: ['created', 'updated', 'deleted'],
+    }).notNull(),
+    changes: jsonb('changes')
+      .$type<Array<{ field: string; old: string | null; new: string | null }>>()
+      .notNull(),
+    createdAt: ts('created_at').notNull(),
+  },
+  (t) => [index('goal_change_budget_idx').on(t.budgetId, t.createdAt)],
 );

@@ -1,4 +1,4 @@
-import type { HabitPreferences } from '@two-cents/shared/contracts';
+import type { HabitPreferences, Mascot } from '@two-cents/shared/contracts';
 
 /** What is needed to know the day of an entry (research R2). */
 export interface Entry {
@@ -26,6 +26,17 @@ export interface HabitsRepository {
   activeMonths(budgetId: string): Promise<ReviewMonth[]>;
   /** Starts of the Closed months that were reviewed, newest first. */
   reviewedMonths(budgetId: string): Promise<string[]>;
+  /** Months closed since `since`, newest first; imported ones apart. */
+  closedSince(budgetId: string, since: Date): Promise<ReviewMonth[]>;
+  mascot(budgetId: string): Promise<Mascot>;
+  saveMascot(budgetId: string, mascot: Mascot, now: Date): Promise<void>;
+  /** Keys of the celebrations a member already saw. */
+  seen(membershipId: string): Promise<Set<string>>;
+  markSeen(
+    membershipId: string,
+    keys: readonly string[],
+    now: Date,
+  ): Promise<void>;
   /** Keeps the first completion. */
   saveReview(monthId: string, now: Date): Promise<void>;
   preferences(membershipId: string): Promise<HabitPreferences>;
@@ -43,6 +54,8 @@ export interface NudgeCandidate {
   budgetId: string;
   hour: number;
   streak: boolean;
+  /** Null when unnamed, or when the member turned the mascot off. */
+  mascotName: string | null;
   /** Of their latest signed-in device, else of the budget. */
   timeZone: string;
 }

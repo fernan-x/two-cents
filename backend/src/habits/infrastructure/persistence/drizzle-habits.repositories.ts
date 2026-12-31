@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import type { HabitPreferences } from '@two-cents/shared/contracts';
+import type { HabitPreferences, Mascot } from '@two-cents/shared/contracts';
 import { NUDGE_HOURS } from '@two-cents/shared/domain';
-import { and, asc, desc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ne, sql } from 'drizzle-orm';
 import { DrizzleTransactionRunner } from '../../../shared-kernel/infrastructure/db/drizzle-transaction-runner';
 import {
   budgetMonths,
   budgets,
+  celebrationsSeen,
   habitPreferences,
+  mascots,
   monthReviews,
   nothingSpentDays,
   nudgeLog,
@@ -22,6 +24,7 @@ import type {
 } from '../../domain/ports/repositories';
 
 const DEFAULTS: HabitPreferences = {
+  mascot: true,
   streak: true,
   badges: true,
   nudges: false,
@@ -133,10 +136,72 @@ export class DrizzleHabitsRepository implements HabitsRepository {
       .onConflictDoNothing();
   }
 
+  async mascot(budgetId: string): Promise<Mascot> {
+    const [row] = await this.db
+      .executor()
+      .select({ name: mascots.name, collar: mascots.collar })
+      .from(mascots)
+      .where(eq(mascots.budgetId, budgetId));
+    return row
+      ? { name: row.name, collar: row.collar as Mascot['collar'] }
+      : { name: null, collar: 'red' };
+  }
+
+  async saveMascot(budgetId: string, mascot: Mascot, now: Date): Promise<void> {
+    const values = { ...mascot, updatedAt: now };
+    await this.db
+      .executor()
+      .insert(mascots)
+      .values({ budgetId, ...values })
+      .onConflictDoUpdate({ target: mascots.budgetId, set: values });
+  }
+
+  async seen(membershipId: string): Promise<Set<string>> {
+    const rows = await this.db
+      .executor()
+      .select({ key: celebrationsSeen.key })
+      .from(celebrationsSeen)
+      .where(eq(celebrationsSeen.membershipId, membershipId));
+    return new Set(rows.map((r) => r.key));
+  }
+
+  async markSeen(
+    membershipId: string,
+    keys: readonly string[],
+    now: Date,
+  ): Promise<void> {
+    await this.db
+      .executor()
+      .insert(celebrationsSeen)
+      .values(keys.map((key) => ({ membershipId, key, seenAt: now })))
+      .onConflictDoNothing();
+  }
+
+  closedSince(budgetId: string, since: Date): Promise<ReviewMonth[]> {
+    return this.db
+      .executor()
+      .select({
+        id: budgetMonths.id,
+        periodStart: budgetMonths.periodStart,
+        periodEnd: budgetMonths.periodEnd,
+      })
+      .from(budgetMonths)
+      .where(
+        and(
+          eq(budgetMonths.budgetId, budgetId),
+          eq(budgetMonths.status, 'closed'),
+          ne(budgetMonths.createdFrom, 'import'),
+          gte(budgetMonths.closedAt, since),
+        ),
+      )
+      .orderBy(desc(budgetMonths.periodStart));
+  }
+
   async preferences(membershipId: string): Promise<HabitPreferences> {
     const [row] = await this.db
       .executor()
       .select({
+        mascot: habitPreferences.mascot,
         streak: habitPreferences.streak,
         badges: habitPreferences.badges,
         nudges: habitPreferences.nudges,
@@ -175,9 +240,11 @@ export class DrizzleNudgeRepository implements NudgeRepository {
       budget_id: string;
       hour: number;
       streak: boolean;
+      mascot: string | null;
       time_zone: string;
     }>(sql`
       SELECT m.user_id, m.budget_id, p.nudge_hour AS hour, p.streak,
+             CASE WHEN p.mascot THEN pet.name END AS mascot,
              coalesce(d.time_zone, b.time_zone) AS time_zone
       FROM habit_preference p
       JOIN membership m ON m.id = p.membership_id AND m.left_at IS NULL AND m.role <> 'viewer'
@@ -187,6 +254,7 @@ export class DrizzleNudgeRepository implements NudgeRepository {
         JOIN sessions s ON s.id = pd.session_id AND s.revoked_at IS NULL
         WHERE pd.user_id = m.user_id ORDER BY pd.updated_at DESC LIMIT 1
       ) d ON true
+      LEFT JOIN mascot pet ON pet.budget_id = m.budget_id
       WHERE p.nudges
       ORDER BY m.user_id, m.joined_at, m.id`);
     return rows.map((r) => ({
@@ -194,6 +262,7 @@ export class DrizzleNudgeRepository implements NudgeRepository {
       budgetId: r.budget_id,
       hour: r.hour,
       streak: r.streak,
+      mascotName: r.mascot,
       timeZone: r.time_zone,
     }));
   }

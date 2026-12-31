@@ -53,11 +53,22 @@ describe('habits in the export', () => {
     await e2e.db
       .execute(sql`INSERT INTO nudge_log (user_id, sent_on, budget_id, kind)
       VALUES (${h.maelle.userId}, '2026-11-15', ${h.budgetId}, 'check_in')`);
+    await as(e2e, h.maelle).put(habitsUrl(h, 'mascot'), {
+      name: 'Neige',
+      collar: 'red',
+    });
+    await as(e2e, h.maelle).post(habitsUrl(h, 'goals'), {
+      name: 'Vacances',
+      targetMinor: '200000',
+    });
     const hers = await files(h.maelle.token);
     const his = await files(h.fabien.token);
     for (const csv of [hers, his]) {
       expect(csv('nothing_spent_days.csv')).toContain('2026-11-16');
       expect(csv('month_reviews.csv')).toContain(NOV);
+      expect(csv('mascot.csv')).toContain('Neige');
+      expect(csv('savings_goals.csv')).toContain('200000');
+      expect(csv('savings_goal_history.csv')).toContain('Vacances');
     }
     expect(hers('habit_preferences.csv')).toContain('11');
     expect(hers('nudges.csv')).toContain('check_in');

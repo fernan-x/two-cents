@@ -27,15 +27,23 @@ import {
 } from '../../domain/ports/repositories';
 import { HabitsStates } from '../services/habits-state';
 
-/** Push texts (French, like every push). Never an amount, a label or a name (FR-028). */
-export const nudgePush = (nudge: Nudge, latePayments: number) => ({
+/**
+ * Push texts (French, like every push). Never an amount, a label or a member's name; the dog's name
+ * is the one exception (FR-028).
+ */
+export const nudgePush = (
+  nudge: Nudge,
+  latePayments: number,
+  mascotName: string | null,
+) => ({
   title: 'Two Cents',
   body:
-    nudge.kind === 'review'
-      ? '🐾 Le bilan du mois vous attend'
+    `🐾 ${mascotName ? `${mascotName} : ` : ''}` +
+    (nudge.kind === 'review'
+      ? 'Le bilan du mois vous attend'
       : latePayments === 0
-        ? '🐾 Une dépense à noter, ou rien aujourd’hui ?'
-        : `🐾 ${latePayments} transaction${latePayments > 1 ? 's' : ''} à noter aujourd’hui`,
+        ? 'Une dépense à noter, ou rien aujourd’hui ?'
+        : `${latePayments} transaction${latePayments > 1 ? 's' : ''} à noter aujourd’hui`),
   data: { url: `/budgets/${nudge.budgetId}` },
 });
 
@@ -103,9 +111,12 @@ export class SendNudges {
       monthId: nudge.kind === 'review' ? nudge.monthId : null,
     });
     if (!claimed) return false;
+    const { mascotName } = candidates.find(
+      (c) => c.budgetId === nudge.budgetId,
+    )!;
     const to = await this.devices.tokensForUsers([userId]);
     if (to.length > 0)
-      await this.push.send([{ to, ...nudgePush(nudge, late) }]);
+      await this.push.send([{ to, ...nudgePush(nudge, late, mascotName) }]);
     return true;
   }
 
@@ -117,7 +128,7 @@ export class SendNudges {
     const budget = await this.budgets.findById(c.budgetId);
     if (!budget || budget.isDeleted) return null;
     const state = await this.states.of(budget, now);
-    const lastDay = [...state.days].sort().pop() ?? '';
+    const lastDay = state.lastCheckIn ?? '';
     const checkIns = history.filter(
       (n) => n.kind === 'check_in' && n.budgetId === c.budgetId,
     );

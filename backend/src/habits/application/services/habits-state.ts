@@ -5,6 +5,7 @@ import {
   isReviewable,
   type LocalDate,
   type Streak,
+  streakRecord,
 } from '@two-cents/shared/domain';
 import type { Budget } from '../../../budgets/domain/entities/budget';
 import {
@@ -21,6 +22,11 @@ export interface HabitsState {
   /** Every day someone checked in. */
   days: Set<LocalDate>;
   streak: Streak;
+  /** First day of the running streak when it is a new record (FR-021). */
+  record: LocalDate | null;
+  lastCheckIn: LocalDate | null;
+  /** Nothing before this day counts for this household; null = no limit. */
+  since: Date | null;
   /** Past days left without an entry by a recent deletion, latest first (FR-010). */
   correctable: LocalDate[];
   /** The oldest month ready for its review (FR-012). */
@@ -63,6 +69,13 @@ export class HabitsStates {
       today,
       days,
       streak: computeStreak(days, today),
+      record: streakRecord(days, today),
+      lastCheckIn:
+        [...days]
+          .filter((d) => d <= today)
+          .sort()
+          .pop() ?? null,
+      since,
       correctable,
       review:
         months.find((m) =>

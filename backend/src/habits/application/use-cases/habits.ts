@@ -1,5 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { HabitPreferences, HabitsView } from '@two-cents/shared/contracts';
+import type {
+  HabitPreferences,
+  HabitsView,
+  Mascot,
+} from '@two-cents/shared/contracts';
 import { resolveConfirmedDay } from '@two-cents/shared/domain';
 import {
   BudgetAccess,
@@ -17,6 +21,7 @@ import {
   HABITS_REPOSITORY,
   type HabitsRepository,
 } from '../../domain/ports/repositories';
+import { Celebrations } from '../services/celebrations';
 import { HabitsStates } from '../services/habits-state';
 
 /** US1 and US4: the shared streak and each member's own preferences. */
@@ -25,6 +30,7 @@ export class Habits {
   constructor(
     private readonly access: BudgetAccess,
     private readonly states: HabitsStates,
+    private readonly celebrations: Celebrations,
     @Inject(HABITS_REPOSITORY) private readonly habits: HabitsRepository,
     @Inject(TRANSACTION_RUNNER) private readonly tx: TransactionRunner,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -79,13 +85,42 @@ export class Habits {
     return preferences;
   }
 
-  async view({ budget, membership }: BudgetAccessGrant): Promise<HabitsView> {
-    const state = await this.states.of(budget, this.clock.now());
+  /** Everyone in the budget sees the same dog (FR-018). */
+  async setMascot(
+    auth: AuthContext,
+    budgetId: string,
+    mascot: Mascot,
+  ): Promise<Mascot> {
+    await this.access.require(budgetId, auth.userId, 'entries.write');
+    await this.habits.saveMascot(budgetId, mascot, this.clock.now());
+    return mascot;
+  }
+
+  async markSeen(
+    auth: AuthContext,
+    budgetId: string,
+    keys: readonly string[],
+  ): Promise<void> {
+    const { membership } = await this.access.require(
+      budgetId,
+      auth.userId,
+      'budget.read',
+    );
+    await this.habits.markSeen(membership.id, keys, this.clock.now());
+  }
+
+  async view(grant: BudgetAccessGrant): Promise<HabitsView> {
+    const { budget, membership } = grant;
+    const now = this.clock.now();
+    const state = await this.states.of(budget, now);
     const reviewedMonths = await this.habits.reviewedMonths(budget.id);
     const preferences = await this.habits.preferences(membership.id);
     return {
       today: state.today,
       streak: state.streak,
+      lastCheckIn: state.lastCheckIn,
+      mascot: await this.habits.mascot(budget.id),
+      celebrations: await this.celebrations.unseen(grant, state, now),
       correctableDay: state.correctable[0] ?? null,
       review: state.review && {
         monthStart: state.review.periodStart,

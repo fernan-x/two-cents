@@ -8,7 +8,7 @@ import {
 import { DrizzleTransactionRunner } from '../../../shared-kernel/infrastructure/db/drizzle-transaction-runner';
 
 /**
- * Principle III: adds the household's "nothing spent" days and reviews, and the user's own
+ * Principle III: adds the household's "nothing spent" days, reviews, dog and goals, and the user's own
  * preferences and nudges, to the GDPR export.
  */
 @Injectable()
@@ -33,6 +33,9 @@ export class HabitsExportContributor
         month_reviews: [],
         habit_preferences: [],
         nudges: [],
+        mascot: [],
+        savings_goals: [],
+        savings_goal_history: [],
       },
       files: [],
     };
@@ -60,8 +63,24 @@ export class HabitsExportContributor
       );
       await add(
         'habit_preferences',
-        sql`SELECT streak, badges, nudges, nudge_hour, updated_at::text AS updated_at
+        sql`SELECT mascot, streak, badges, nudges, nudge_hour, updated_at::text AS updated_at
             FROM habit_preference WHERE membership_id = ${m.membershipId}`,
+      );
+      await add(
+        'mascot',
+        sql`SELECT coalesce(name, '') AS name, collar FROM mascot WHERE budget_id = ${m.budgetId}`,
+      );
+      await add(
+        'savings_goals',
+        sql`SELECT name, target_minor::text AS target_minor, coalesce(target_date::text, '') AS target_date,
+              starting_minor::text AS starting_minor, (archived_at IS NOT NULL) AS archived
+            FROM savings_goal WHERE budget_id = ${m.budgetId} ORDER BY created_at`,
+      );
+      await add(
+        'savings_goal_history',
+        sql`SELECT goal_name, action, changes::text AS changes, created_at::text AS created_at,
+              (actor_membership_id = ${m.membershipId}) IS TRUE AS by_me
+            FROM goal_change WHERE budget_id = ${m.budgetId} ORDER BY created_at`,
       );
       await add(
         'nudges',
