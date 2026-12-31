@@ -39,6 +39,13 @@ export interface OutboxPayloads {
     newOwnerFirstName: string;
     recipientUserIds: string[];
   };
+  /** Spec 005: the recap of a month closed for the first time. No amount, count or label (FR-030). */
+  'month.closed': {
+    budgetId: string;
+    monthStart: string;
+    monthEnd: string;
+    recipientUserIds: string[];
+  };
 }
 
 export type OutboxTopic = keyof OutboxPayloads;

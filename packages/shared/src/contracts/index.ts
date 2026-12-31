@@ -18,3 +18,4 @@ export * from './tracking';
 export * from './transaction-hints';
 export * from './recurring';
 export * from './transaction-imports';
+export * from './dashboard';
