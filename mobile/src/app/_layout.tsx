@@ -7,9 +7,8 @@ import {
   Geist_700Bold,
   useFonts,
 } from '@expo-google-fonts/geist';
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
-import type { SessionEndReason } from '@two-cents/shared/contracts';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
@@ -18,12 +17,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { setRefresher, setSessionEndedHandler } from '@/auth/api-client';
 import { AuthProvider, useAuth } from '@/auth/auth-store';
-import { bootstrapSession, refreshTokens } from '@/auth/bootstrap';
+import { renewSession, startSession } from '@/auth/bootstrap';
+import { ConnectionNeeded } from '@/auth/connection-needed';
 import { Colors } from '@/constants/theme';
 import { registerTrackingMutations } from '@/features/tracking/mutations';
-import { trackingPersistOptions } from '@/features/tracking/persist';
+import { appPersistOptions, SAVED_QUERY_MAX_AGE } from '@/features/tracking/persist';
 import { setTrackingClient } from '@/features/tracking/client';
-import Constants from 'expo-constants';
 import { LockScreen } from '@/lock/lock-screen';
 import { useAppLock } from '@/lock/use-app-lock';
 
@@ -33,37 +32,42 @@ function RootNavigator() {
   const auth = useAuth();
   const [fontsLoaded, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
   const fontsReady = fontsLoaded || fontError != null;
-  const [booted, setBooted] = useState(false);
+  // The saved cache is read first, so the first frame already has figures (spec 005 R5).
+  const restoring = useIsRestoring();
+  const [boot, setBoot] = useState<'starting' | 'ready' | 'unreachable'>('starting');
   useAppLock();
+
+  const start = () =>
+    startSession({
+      signedIn: (me, { locked }) => {
+        auth.dispatch({ type: 'signedIn', me });
+        if (locked) auth.lock();
+        setBoot('ready');
+      },
+      updated: auth.setMe,
+      signedOut: () => {
+        auth.dispatch({ type: 'signedOut' });
+        setBoot('ready');
+      },
+      ended: (reason) => void auth.signOutLocally(reason ?? 'expired').then(() => setBoot('ready')),
+      unreachable: () => setBoot('unreachable'),
+    });
 
   useEffect(() => {
     setSessionEndedHandler((reason) => void auth.signOutLocally(reason ?? 'expired'));
-    setRefresher(async () => {
-      try {
-        return await refreshTokens();
-      } catch (error) {
-        const reason = (error as { details?: { reason?: SessionEndReason } }).details?.reason;
-        await auth.signOutLocally(reason ?? 'expired');
-        return false;
-      }
-    });
-    void (async () => {
-      const result = await bootstrapSession();
-      if (result.kind === 'signedIn') auth.dispatch({ type: 'signedIn', me: result.me });
-      else if (result.kind === 'ended') await auth.signOutLocally(result.reason);
-      else auth.dispatch({ type: 'signedOut' });
-      setBooted(true);
-    })();
+    setRefresher(() => renewSession((reason) => auth.signOutLocally(reason)));
+    void start();
     // Runs once at startup.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const ready = booted && fontsReady;
+  const ready = boot !== 'starting' && !restoring && fontsReady;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
   if (!ready) return null;
+  if (boot === 'unreachable') return <ConnectionNeeded onRetry={start} />;
 
   const signedIn = auth.status === 'signedIn' || auth.status === 'locked';
   const locked = auth.status === 'locked';
@@ -95,11 +99,16 @@ function RootNavigator() {
 
 const styles = StyleSheet.create({ fill: { flex: 1 } });
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
+const queryClient = new QueryClient({
+  defaultOptions: {
+    // Kept in memory as long as they are saved: a query dropped from memory is dropped from the saved cache.
+    queries: { retry: 1, staleTime: 30_000, gcTime: SAVED_QUERY_MAX_AGE },
+  },
+});
 // Spec 004 research R3: the writes queued offline must know how to run before they are restored.
 registerTrackingMutations(queryClient);
 setTrackingClient(queryClient);
-const persistOptions = trackingPersistOptions(Constants.expoConfig?.version ?? 'dev');
+const persistOptions = appPersistOptions();
 
 const navLight = {
   ...DefaultTheme,

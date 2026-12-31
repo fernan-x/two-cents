@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { errorMessage } from '@/auth/error-message';
+import { Button, ErrorBanner, FormScreen } from '@/components/form';
 import { pickActiveBudget } from '@/features/budgets/active-budget';
 import { budgetsApi } from '@/features/budgets/api';
 import { pendingInvite, signUpPrompt } from '@/features/budgets/pending-invite';
@@ -30,7 +32,16 @@ export default function AppHome() {
       </View>
     );
   }
-  const active = mine.data ? pickActiveBudget(mine.data.budgets) : null;
+  // Unreachable server with nothing saved: never "create or join" for someone who has budgets.
+  if (!mine.data) {
+    return (
+      <FormScreen>
+        <ErrorBanner message={errorMessage(t, mine.error)} />
+        <Button label={t('common.retry')} loading={mine.isFetching} onPress={() => void mine.refetch()} />
+      </FormScreen>
+    );
+  }
+  const active = pickActiveBudget(mine.data.budgets);
   if (active) return <Redirect href={`/budgets/${active.id}` as Href} />;
   if (signUpPrompt.consume()) return <Redirect href={'/onboarding/join-code?afterSignUp=1' as Href} />;
   return <Redirect href={'/onboarding/choose' as Href} />;

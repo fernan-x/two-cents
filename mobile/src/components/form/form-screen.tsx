@@ -12,7 +12,8 @@ export function FormScreen({ title, subtitle, children }: { title?: string; subt
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]} edges={['bottom', 'left', 'right']}>
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {/* iOS headers are see-through: without this, the top of the page starts under them. */}
+        <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {title ? (
             <ThemedText type="subtitle" accessibilityRole="header">
               {title}

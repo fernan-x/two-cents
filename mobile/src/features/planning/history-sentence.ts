@@ -60,8 +60,14 @@ export function historySentence(
         return t('planning.history.income_updated', { actor, old: money(amount.old), new: money(amount.new) });
       return t('planning.history.income_updated_other', { actor, label: label || t('planning.defaultIncome') });
     }
-    case 'month':
+    case 'month': {
+      const transfer = field('transferDone');
+      if (transfer)
+        return transfer.new
+          ? t('planning.history.transfer_done', { actor, amount: money(transfer.new) })
+          : t('planning.history.transfer_undone', { actor });
       return t(`planning.history.month_${change.action}`, { actor });
+    }
     case 'order':
       return t('planning.history.order_reordered', { actor });
   }

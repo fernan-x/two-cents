@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useMemo, useRed
 
 import { secureStorage } from './secure-storage';
 import { trackingClient } from '@/features/tracking/client';
-import { clearPersistedTracking } from '@/features/tracking/persist';
+import { clearPersistedCache } from '@/features/tracking/persist';
 import { tokenStore } from './token-store';
 
 export type AuthStatus = 'booting' | 'signedOut' | 'signedIn' | 'locked' | 'pendingDeletion';
@@ -63,14 +63,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const acceptAuthResult = useCallback(async (result: AuthResult) => {
     tokenStore.set(result.tokens.accessToken);
     await secureStorage.setRefreshToken(result.tokens.refreshToken);
+    await secureStorage.setMe(result.me);
     dispatch({ type: 'signedIn', me: result.me });
+  }, []);
+
+  const setMe = useCallback((me: Me) => {
+    void secureStorage.setMe(me).catch(() => undefined);
+    dispatch({ type: 'meUpdated', me });
   }, []);
 
   const signOutLocally = useCallback(async (reason?: SessionEndReason) => {
     tokenStore.set(null);
     await secureStorage.clearRefreshToken();
-    // Spec 004 R3: no transaction of the previous person stays on the device.
-    await clearPersistedTracking(trackingClient() ?? undefined);
+    await secureStorage.clearMe();
+    // Spec 004 R3, spec 005 R5: no figure of the previous person stays on the device.
+    await clearPersistedCache(trackingClient() ?? undefined);
     dispatch({ type: 'signedOut', reason });
   }, []);
 
@@ -79,13 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ...state,
       acceptAuthResult,
       signOutLocally,
-      setMe: (me) => dispatch({ type: 'meUpdated', me }),
+      setMe,
       lock: () => dispatch({ type: 'locked' }),
       unlock: () => dispatch({ type: 'unlocked' }),
       clearEndReason: () => dispatch({ type: 'endReasonShown' }),
       dispatch,
     }),
-    [state, acceptAuthResult, signOutLocally],
+    [state, acceptAuthResult, setMe, signOutLocally],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

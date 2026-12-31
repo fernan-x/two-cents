@@ -110,6 +110,10 @@
       "provider_revoked": "L’accès via Apple a été retiré. Reconnectez-vous.",
       "account_deletion": "Ce compte a été supprimé.",
       "expired": "Votre session a expiré. Reconnectez-vous."
+    },
+    "connectionNeeded": {
+      "title": "Connexion nécessaire",
+      "body": "Vérifiez votre connexion internet, puis réessayez."
     }
   },
   "onboarding": {
@@ -270,19 +274,7 @@
       "account": "Mon compte",
       "incomeReminder": "Vous n’avez pas encore indiqué vos revenus de ce mois.",
       "incomeReminderAction": "Indiquer mes revenus",
-      "noIncome": "revenus non indiqués",
-      "monthLabel": "Mois budgétaire · {{start}} – {{end}}",
-      "householdIncome": "revenus du foyer",
-      "daysLeft_one": "{{count}} jour restant",
-      "daysLeft_other": "{{count}} jours restants",
-      "incomeEntered": "{{entered}} revenus sur {{total}} indiqués",
-      "seeAll": "Tout voir",
-      "manage": "Gérer",
-      "membersDetail_one": "{{count}} personne",
-      "membersDetail_other": "{{count}} personnes",
-      "settingsDetail": "Nom, début du mois, devise",
-      "accountDetail": "Profil, sécurité, sessions",
-      "heroA11y": "{{name}}. Revenus du foyer {{amount}}. {{days}}. {{entered}}"
+      "noIncome": "revenus non indiqués"
     },
     "picker": {
       "title": "Mes budgets",
@@ -688,7 +680,9 @@
       "cause_recompute": "Répartition recalculée : {{label}}",
       "cause_propagation": "{{actor}} a modifié {{label}} à partir d'un mois précédent",
       "cause_import": "Importé depuis le tableur",
-      "a11y": "{{sentence}}, {{date}}"
+      "a11y": "{{sentence}}, {{date}}",
+      "transfer_done": "{{actor}} a marqué son virement comme fait : {{amount}}",
+      "transfer_undone": "{{actor}} a décoché son virement"
     },
     "import": {
       "title": "Importer un tableur",
@@ -922,6 +916,179 @@
       "failed": "Certaines dépenses n’ont pas pu être envoyées.",
       "retry": "Réessayer",
       "discard": "Abandonner"
+    }
+  },
+  "dashboard": {
+    "view": {
+      "label": "Vue affichée",
+      "household": "Nous",
+      "showing": "Vue de {{name}}",
+      "showingHousehold": "Vue du foyer",
+      "householdOnly": "{{title}} · foyer"
+    },
+    "days": {
+      "left_one": "{{count}} jour restant",
+      "left_other": "{{count}} jours restants",
+      "last": "Dernier jour",
+      "ended": "Terminé, pas encore clôturé",
+      "starts": "Commence le {{date}}",
+      "final": "Chiffres définitifs"
+    },
+    "months": {
+      "previous": "Mois précédent",
+      "next": "Mois suivant",
+      "current": "Revenir au mois en cours",
+      "all": "{{month}}, voir tous les mois",
+      "openDashboard": "Voir le bilan"
+    },
+    "figures": {
+      "household": "Foyer",
+      "income": "Revenus",
+      "other_income": "Revenus non comptés",
+      "planned": "Prévu",
+      "spent": "Dépensé",
+      "left_over": "Reste estimé en fin de mois",
+      "left_over_final": "Reste du mois",
+      "whats_left": "Reste à vivre",
+      "transfer": "Virement au compte joint",
+      "personal_spent": "Dépenses personnelles",
+      "unplanned": "Imprévus",
+      "savings_planned": "Épargne prévue",
+      "savings_saved": "Épargné",
+      "planned_of": "{{name}}, prévu",
+      "actual_of": "{{name}}, réel",
+      "a11y": "{{label}} : {{amount}}, voir le détail",
+      "ofWhichSaved": "dont {{amount}} d’épargne"
+    },
+    "status": {
+      "updatedAt": "Dernière mise à jour : {{when}}",
+      "pending": "Des dépenses attendent la synchro. Elles sont déjà comptées ici.",
+      "offlineTitle": "Rien à afficher sans connexion",
+      "offlineBody": "Connectez-vous à internet une première fois pour voir ce mois."
+    },
+    "menu": {
+      "open": "Menu du budget",
+      "title": "Menu",
+      "plan": "Plan du mois",
+      "share": "Partager le mois"
+    },
+    "noPlan": {
+      "title": "Pas encore de plan pour {{month}}",
+      "body": "Un mois regroupe vos revenus, vos dépenses prévues et ce qu’il reste à chacun.",
+      "create": "Créer à partir de {{month}}",
+      "scratch": "Partir de zéro",
+      "import": "Importer un tableur",
+      "other": "Autres options",
+      "offline": "Une connexion est nécessaire pour créer le mois.",
+      "viewer": "Le plan apparaîtra ici dès qu’un membre l’aura créé."
+    },
+    "empty": {
+      "transactions": "Aucune dépense ce mois-ci. Touchez « + » pour enregistrer la première.",
+      "transactionsReadOnly": "Aucune dépense enregistrée ce mois-ci.",
+      "unplanned": "Aucun imprévu : tout ce qui a été dépensé était prévu.",
+      "savings": "Aucune épargne prévue ce mois-ci. Ajoutez une ligne « Épargne » au plan pour la suivre ici.",
+      "savingsAction": "Ouvrir le plan",
+      "envelopes": "Aucune enveloppe. Dans le plan, transformez une ligne comme « Courses » en enveloppe pour suivre ce qu’il en reste.",
+      "trends": "Les tendances apparaîtront dès le mois prochain."
+    },
+    "alerts": {
+      "title": "À surveiller",
+      "negative_plan": "{{name}} : le plan dépasse les revenus de {{amount}}",
+      "envelope_over": "{{label}} : budget dépassé de {{amount}}",
+      "payment_missing": "{{label}} : attendu le {{date}}, pas encore enregistré",
+      "payment_missing_detail": "{{amount}} prévus",
+      "unplanned_high": "Imprévus : {{amount}}, soit {{percent}} des revenus",
+      "envelope_warning": "{{label}} : {{percent}} du budget utilisé",
+      "balance": "{{from}} doit {{amount}} à {{to}}",
+      "more_one": "{{count}} autre",
+      "more_other": "{{count}} autres",
+      "less": "Réduire"
+    },
+    "envelopes": {
+      "title": "Enveloppes",
+      "over": "Budget dépassé de {{amount}}",
+      "warning": "Bientôt épuisée"
+    },
+    "transfer": {
+      "done": "Virement fait",
+      "notDone": "Pas encore fait",
+      "doneOn": "Fait le {{date}}",
+      "more": "Encore {{amount}} à virer",
+      "excess": "{{amount}} virés en trop",
+      "update": "J’ai ajusté mon virement",
+      "nothing": "Rien à virer ce mois-ci",
+      "offline": "Une connexion est nécessaire pour cocher le virement.",
+      "changed": "Le montant vient de changer : vérifiez-le avant de cocher."
+    },
+    "groups": {
+      "title": "Prévu et réel par groupe",
+      "categories": "Prévu et réel par catégorie",
+      "uncategorized": "Sans catégorie",
+      "legend": "Contour : prévu. Plein : réel."
+    },
+    "unplanned": {
+      "title": "Prévu et imprévu",
+      "share": "{{percent}} des dépenses étaient imprévues",
+      "top": "Les plus grosses"
+    },
+    "savings": {
+      "title": "Épargne",
+      "rate": "Taux d’épargne du foyer",
+      "rateValue": "{{saved}} pour l’instant, {{planned}} prévu",
+      "rateValueFinal": "{{saved}}, {{planned}} prévu",
+      "notTracked_one": "{{count}} ligne d’épargne non suivie",
+      "notTracked_other": "{{count}} lignes d’épargne non suivies"
+    },
+    "recent": {
+      "title": "Dernières dépenses",
+      "seeAll": "Tout voir"
+    },
+    "trends": {
+      "title": "Tendances",
+      "spent": "Dépensé et prévu",
+      "income": "Revenus",
+      "saved": "Épargné",
+      "monthSpent": "{{month}} : dépensé {{spent}}, prévu {{planned}}",
+      "monthValue": "{{month}} : {{amount}}",
+      "changes": "Ce qui a le plus changé",
+      "change": "{{name}} {{percent}}",
+      "new": "{{name}} : nouveau",
+      "amounts": "{{previous}} → {{current}}",
+      "compared_one": "Comparé au premier jour du mois précédent",
+      "compared_other": "Comparé aux {{count}} premiers jours du mois précédent",
+      "comparedFull": "Comparé au mois précédent"
+    },
+    "breakdown": {
+      "title": "Détail",
+      "total": "Total",
+      "empty": "Aucun élément derrière ce montant.",
+      "unavailable": "Le détail n’est pas encore disponible sur cet appareil. Réessayez avec une connexion.",
+      "planned": "Prévu",
+      "actual": "Réel",
+      "privateOf": "Privé · {{name}}",
+      "owner": "{{basis}} · {{name}}"
+    },
+    "share": {
+      "title": "Partager le mois",
+      "intro": "Voici exactement ce qui sera partagé. Vos lignes privées n’y figurent que sous « Privé ».",
+      "image": "Partager en image",
+      "pdf": "Partager en PDF",
+      "provisional": "Provisoire, au {{date}}",
+      "unavailable": "Le partage n’est pas disponible sur cet appareil.",
+      "failed": "Le résumé n’a pas pu être créé. Réessayez.",
+      "private": "Dont privé",
+      "spentOf": "{{spent}} sur {{planned}}"
+    },
+    "recap": {
+      "title": "Bilan de {{month}}",
+      "saved": "Vous avez épargné {{amount}}.",
+      "plannedSavings": "{{amount}} d’épargne étaient prévus (non suivis).",
+      "envelopes_one": "{{count}} enveloppe sur {{total}} a tenu son budget.",
+      "envelopes_other": "{{count}} enveloppes sur {{total}} ont tenu leur budget.",
+      "setting": "Me prévenir quand un mois est clôturé",
+      "settingHint": "Une seule notification par mois, sans aucun montant.",
+      "denied": "Les notifications sont désactivées pour Two Cents. Autorisez-les dans les réglages du téléphone.",
+      "openSettings": "Ouvrir les réglages"
     }
   }
 }

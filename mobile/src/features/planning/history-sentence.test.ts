@@ -52,6 +52,13 @@ describe('historySentence (FR-035)', () => {
     expect(say(change({ entity: 'income', action: 'confirmed' }))).toBe('Fabien a confirmé ses revenus');
   });
 
+  it('describes the transfer to the joint account (spec 005 US4)', () => {
+    const transfer = (old: string | null, next: string | null) =>
+      normalize(say(change({ entity: 'month', label: null, changes: [{ field: 'transferDone', old, new: next }] })));
+    expect(transfer(null, '186252')).toBe('Fabien a marqué son virement comme fait : 1 862,52 €');
+    expect(transfer('186252', null)).toBe('Fabien a décoché son virement');
+  });
+
   it('names an anonymous former member', () => {
     expect(
       say(change({ actor: { membershipId: FABIEN.membershipId, displayName: null, formerMember: true }, action: 'created' })),

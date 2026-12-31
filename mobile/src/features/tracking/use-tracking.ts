@@ -1,10 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MonthDetail, MonthTransactionsView, TrackingView, TransactionHints } from '@two-cents/shared/contracts';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { AppState } from 'react-native';
+import { useMemo } from 'react';
 
-import { useMonth } from '@/features/planning/use-month';
+import { useAppActive, useMonth } from '@/features/planning/use-month';
 
 import { trackingApi } from './api';
 import { localTracking } from './local-tracking';
@@ -14,19 +13,14 @@ import { trackingKeys } from './query-keys';
 /** Same cadence as the 003 month screen: the partner's changes appear within 5 s (FR-021). */
 export const TRACKING_POLL_MS = 2000;
 
-function useAppActive(): boolean {
-  const [active, setActive] = useState(AppState.currentState === 'active');
-  useEffect(() => {
-    const s = AppState.addEventListener('change', (state) => setActive(state === 'active'));
-    return () => s.remove();
-  }, []);
-  return active;
-}
-
 export type ListData = Omit<MonthTransactionsView, 'transactions'> & { transactions: LocalTransaction[] };
 
 /** A month's transactions, polled with ETag; pending rows from offline writes are kept (R3, R4). */
-export function useMonthTransactions(budgetId: string, monthStart: string) {
+export function useMonthTransactions(
+  budgetId: string,
+  monthStart: string,
+  { poll = true, enabled = true }: { poll?: boolean; enabled?: boolean } = {},
+) {
   const client = useQueryClient();
   const focused = useIsFocused();
   const active = useAppActive();
@@ -44,7 +38,8 @@ export function useMonthTransactions(budgetId: string, monthStart: string) {
       const pending = (cached?.transactions ?? []).filter((r) => r._pending && !result.data.transactions.some((t) => t.id === r.id));
       return { ...result.data, transactions: [...pending, ...result.data.transactions] };
     },
-    refetchInterval: focused && active ? TRACKING_POLL_MS : false,
+    enabled,
+    refetchInterval: poll && focused && active ? TRACKING_POLL_MS : false,
     refetchIntervalInBackground: false,
   });
 }

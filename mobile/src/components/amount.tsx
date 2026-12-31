@@ -1,4 +1,5 @@
 import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import type { TFunction } from 'i18next';
 import { minorDigits } from '@two-cents/shared/domain';
 import { useTranslation } from 'react-i18next';
 
@@ -25,18 +26,23 @@ export function Amount({
   themeColor?: ThemedTextProps['themeColor'];
 }) {
   const { t, i18n } = useTranslation();
-  const negative = minor.startsWith('-') && /[1-9]/.test(minor);
   const text = formatMinor(minor, currency, i18n.language);
-  const absolute = spoken(minor.replace(/^-/, ''), currency, i18n.language);
   return (
     <ThemedText
       type={type}
       themeColor={themeColor}
-      accessibilityLabel={negative ? t('planning.amount.negative', { amount: absolute }) : absolute}
+      accessibilityLabel={spokenAmount(t, minor, currency, i18n.language)}
       style={[styles.tabular, style]}>
       {text}
     </ThemedText>
   );
+}
+
+/** How a screen reader says an amount: "moins 6,84 euros". For controls that carry an amount in their label. */
+export function spokenAmount(t: TFunction, minor: string, currency: string, language: string): string {
+  const negative = minor.startsWith('-') && /[1-9]/.test(minor);
+  const absolute = spoken(minor.replace(/^-/, ''), currency, language);
+  return negative ? t('planning.amount.negative', { amount: absolute }) : absolute;
 }
 
 /** "684" → "6,84 euros": the currency name reads better than its symbol with a screen reader. */

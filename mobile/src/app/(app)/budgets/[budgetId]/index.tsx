@@ -1,192 +1,195 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { daysBetween, localDateIn } from '@two-cents/shared/domain';
+import type { BudgetDetail } from '@two-cents/shared/contracts';
+import { addDays, localDateIn } from '@two-cents/shared/domain';
 import { type Href, Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { errorMessage } from '@/auth/error-message';
 import { Button, ErrorBanner, FormScreen } from '@/components/form';
-import { ThemedText } from '@/components/themed-text';
 import { Icon } from '@/components/icon';
-import { HomeBalance } from '@/features/tracking/home-balance';
-import { Card as UiCard, HeroCard, IconBubble, ListRow, SectionHeader } from '@/components/ui';
-import { FontFamily, MinTouchTarget, Spacing } from '@/constants/theme';
+import { ThemedText } from '@/components/themed-text';
+import { Card, IconBubble } from '@/components/ui';
+import { MinTouchTarget, Spacing } from '@/constants/theme';
 import { budgetsApi } from '@/features/budgets/api';
-import { Card, MemberRow } from '@/features/budgets/components';
-import { formatDay, formatMoney, sumMoney } from '@/features/budgets/format';
 import { budgetKeys } from '@/features/budgets/query-keys';
 import { useBudget, useCan } from '@/features/budgets/use-can';
+import { AlertsSection } from '@/features/dashboard/alerts-section';
+import { DashProvider, useNames } from '@/features/dashboard/context';
+import { EmptySection } from '@/features/dashboard/empty-section';
+import { EnvelopesSection } from '@/features/dashboard/envelopes-section';
+import { GroupsSection } from '@/features/dashboard/groups-section';
+import { Headline } from '@/features/dashboard/headline';
+import { currentMonthOf } from '@/features/dashboard/month-dates';
+import { MonthHeader, ViewSwitch } from '@/features/dashboard/month-header';
+import { NoPlanCard } from '@/features/dashboard/no-plan-card';
+import { RecapLine } from '@/features/dashboard/recap-line';
+import { RecentSection } from '@/features/dashboard/recent-section';
+import { SavingsSection } from '@/features/dashboard/savings-section';
+import { TrendsSection } from '@/features/dashboard/trends-section';
+import { UnplannedSection } from '@/features/dashboard/unplanned-section';
+import { useDashboard } from '@/features/dashboard/use-dashboard';
+import { useIsOnline } from '@/features/planning/online';
+import { QUICK_ADD_SIZE } from '@/features/tracking/quick-add-button';
+import { SyncBanner } from '@/features/tracking/sync-banner';
+import { StateBadge } from '@/features/tracking/tracking-cards';
 
-/** Members shown on the home card before "See all". */
-const MEMBER_PREVIEW = 3;
-
-/** The budget's home: who is in it and the current budget month. Later features add lines and spending. */
+/** The app's home (spec 005): how is this month going, for me and for us? */
 export default function BudgetHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const client = useQueryClient();
   const { budgetId } = useLocalSearchParams<{ budgetId: string }>();
   const budget = useBudget(budgetId);
-  const canEditSettings = useCan(budgetId, 'budget.settings.edit');
 
-  // FR-036: this is now the budget to reopen, on every device.
+  // Spec 002 FR-036: this is now the budget to reopen, on every device.
   useFocusEffect(
     useCallback(() => {
       void budgetsApi
         .open(budgetId)
-        .then(() => queryClient.invalidateQueries({ queryKey: budgetKeys.mine }))
+        .then(() => client.invalidateQueries({ queryKey: budgetKeys.mine }))
         .catch(() => undefined);
-    }, [budgetId, queryClient]),
+    }, [budgetId, client]),
   );
 
-  const data = budget.data;
-  const goTo = (path: string) => router.push(path as Href);
+  if (budget.data) return <MonthDashboard budget={budget.data} />;
+  return (
+    <FormScreen>
+      <Stack.Screen options={{ title: '' }} />
+      {budget.error ? (
+        <>
+          <ErrorBanner message={errorMessage(t, budget.error)} />
+          <Button label={t('common.retry')} loading={budget.isFetching} onPress={() => void budget.refetch()} />
+          <Button variant="link" label={t('budgets.home.switch')} onPress={() => router.push(`/budgets/picker?current=${budgetId}` as Href)} />
+        </>
+      ) : (
+        <ActivityIndicator accessibilityLabel={t('common.loading')} />
+      )}
+    </FormScreen>
+  );
+}
 
-  let hero = null;
-  if (data) {
-    const { start, end } = data.currentMonth;
-    const today = localDateIn(new Date(), data.timeZone);
-    const totalDays = daysBetween(start, end) + 1;
-    const daysLeft = Math.max(0, daysBetween(today, end) + 1);
-    const earners = data.members.filter((m) => m.role !== 'viewer');
-    const entered = earners.filter((m) => m.currentMonthIncome != null).length;
-    const amount = formatMoney(
-      sumMoney(
-        earners.map((m) => m.currentMonthIncome),
-        data.currency,
-      ),
-      i18n.language,
-    );
-    const days = t('budgets.home.daysLeft', { count: daysLeft });
-    const enteredText = t('budgets.home.incomeEntered', { entered, total: earners.length });
-    hero = (
-      <HeroCard
-        label={t('budgets.home.monthLabel', {
-          start: formatDay(start, i18n.language),
-          end: formatDay(end, i18n.language),
-        })}
-        amount={amount}
-        amountSuffix={t('budgets.home.householdIncome')}
-        progress={(totalDays - daysLeft) / totalDays}
-        footerStart={enteredText}
-        footerEnd={days}
-        accessibilityLabel={t('budgets.home.heroA11y', { name: data.name, amount, days, entered: enteredText })}
-      />
-    );
-  }
+function MonthDashboard({ budget }: { budget: BudgetDetail }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const client = useQueryClient();
+  const budgetId = budget.id;
+  const params = useLocalSearchParams<{ month?: string }>();
+  const online = useIsOnline();
+  const canWrite = useCan(budgetId, 'entries.write');
+  const names = useNames(budgetId);
+  const [who, setWho] = useState<string | null>(null);
+
+  const today = localDateIn(new Date(), budget.timeZone);
+  const current = currentMonthOf(budget, today);
+  // A new month began since the budget was saved: ask for it again.
+  const outdated = current.start !== budget.currentMonth.start;
+  useEffect(() => {
+    if (outdated) void client.invalidateQueries({ queryKey: budgetKeys.detail(budgetId) });
+  }, [outdated, budgetId, client]);
+
+  const monthStart = params.month ?? current.start;
+  const { data, month, pending, isPending, error, updatedAt, refetch } = useDashboard(budgetId, monthStart);
+  const d = data?.state === 'ready' ? data : null;
+  const invite = data?.state === 'no_plan' ? data.invite : (d?.planInvite ?? null);
+  const period = data
+    ? { start: data.monthStart, end: data.monthEnd }
+    : monthStart === current.start
+      ? current
+      : { start: monthStart, end: addDays(monthStart, 27) };
+  const setMonth = (start: string) => router.setParams({ month: start === current.start ? undefined : start });
+  // Someone who left the household cannot stay selected.
+  const shown = who !== null && d?.members.some((m) => m.membershipId === who) ? who : null;
+  const stale = !!data && (!!error || !online);
 
   return (
     <FormScreen>
       <Stack.Screen
         options={{
-          title: '',
+          title: budget.name,
           headerShadowVisible: false,
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('budgets.home.switch')}
+              accessibilityLabel={t('dashboard.menu.open')}
               hitSlop={8}
               style={styles.headerButton}
-              onPress={() => goTo(`/budgets/picker?current=${budgetId}`)}>
-              <Icon name="switch" size={22} themeColor="primary" />
+              onPress={() => router.push(`/budgets/${budgetId}/menu?month=${monthStart}` as Href)}>
+              <Icon name="more" size={22} themeColor="primary" />
             </Pressable>
           ),
         }}
       />
-      {budget.isPending ? <ActivityIndicator accessibilityLabel={t('common.loading')} /> : null}
-      <ErrorBanner message={budget.error ? errorMessage(t, budget.error) : null} />
-      {data ? (
-        <>
-          <ThemedText accessibilityRole="header" style={styles.title}>
-            {data.name}
-          </ThemedText>
-          {hero}
+      <MonthHeader budgetId={budgetId} period={period} status={d?.status ?? null} today={today} currentStart={current.start} onMonth={setMonth} />
 
-          {data.myIncomeMissing ? (
-            <UiCard style={styles.reminder}>
-              <View style={styles.reminderRow} accessible accessibilityRole="summary">
-                <IconBubble icon="alert" tone="warning" />
-                <ThemedText style={styles.reminderText}>{t('budgets.home.incomeReminder')}</ThemedText>
-              </View>
-              <Button
-                label={t('budgets.home.incomeReminderAction')}
-                onPress={() => goTo(`/budgets/${budgetId}/income`)}
-              />
-            </UiCard>
-          ) : null}
-
-          <SectionHeader
-            title={t('budgets.home.members')}
-            action={data.members.length > MEMBER_PREVIEW ? t('budgets.home.seeAll') : t('budgets.home.manage')}
-            onAction={() => goTo(`/budgets/${budgetId}/members`)}
-          />
-          <Card accessibilityLabel={t('budgets.home.members')}>
-            {data.members.slice(0, MEMBER_PREVIEW).map((m) => (
-              <MemberRow key={m.membershipId} member={m} />
-            ))}
-          </Card>
-
-          {/* Spec 004 US6: an open balance between members shows on the budget home. */}
-          <HomeBalance budgetId={budgetId} monthStart={data.currentMonth.start} />
-          <UiCard style={styles.links}>
-            <ListRow
-              icon="chart"
-              tone="primary"
-              title={t('planning.month.homeEntry')}
-              detail={t('planning.month.homeEntryDetail')}
-              onPress={() => goTo(`/budgets/${budgetId}/months/${data.currentMonth.start}`)}
-            />
-            <ListRow
-              divider
-              icon="trend"
-              tone="primary"
-              title={t('tracking.screen.openTracking')}
-              onPress={() => goTo(`/budgets/${budgetId}/months/${data.currentMonth.start}/tracking`)}
-            />
-            <ListRow
-              divider
-              icon="calendar"
-              tone="primary"
-              title={t('planning.month.allMonths')}
-              onPress={() => goTo(`/budgets/${budgetId}/months`)}
-            />
-            <ListRow
-              divider
-              icon="users"
-              tone="info"
-              title={t('budgets.home.members')}
-              detail={t('budgets.home.membersDetail', { count: data.members.length })}
-              onPress={() => goTo(`/budgets/${budgetId}/members`)}
-            />
-            <ListRow
-              icon="settings"
-              tone="primary"
-              title={t('budgets.home.settings')}
-              detail={canEditSettings ? t('budgets.home.settingsDetail') : undefined}
-              onPress={() => goTo(`/budgets/${budgetId}/settings`)}
-              divider
-            />
-            <ListRow
-              icon="account"
-              tone="success"
-              title={t('budgets.home.account')}
-              detail={t('budgets.home.accountDetail')}
-              onPress={() => goTo('/settings')}
-              divider
-            />
-          </UiCard>
-        </>
+      {stale ? (
+        <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+          {t('dashboard.status.updatedAt', {
+            when: new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(updatedAt),
+          })}
+        </ThemedText>
       ) : null}
+      {pending ? <StateBadge icon="clock" tone="primary" label={t('dashboard.status.pending')} /> : null}
+      <SyncBanner budgetId={budgetId} />
+
+      {budget.myIncomeMissing ? (
+        <Card style={styles.reminder}>
+          <View style={styles.reminderRow} accessible accessibilityRole="summary">
+            <IconBubble icon="alert" tone="warning" />
+            <ThemedText style={styles.flex}>{t('budgets.home.incomeReminder')}</ThemedText>
+          </View>
+          <Button label={t('budgets.home.incomeReminderAction')} onPress={() => router.push(`/budgets/${budgetId}/income` as Href)} />
+        </Card>
+      ) : null}
+
+      {!data && !online ? (
+        <Card>
+          <ThemedText type="smallBold">{t('dashboard.status.offlineTitle')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('dashboard.status.offlineBody')}</ThemedText>
+        </Card>
+      ) : !data && error ? (
+        <>
+          <ErrorBanner message={errorMessage(t, error)} />
+          <Button label={t('common.retry')} onPress={() => void refetch()} />
+        </>
+      ) : isPending ? (
+        <ActivityIndicator accessibilityLabel={t('common.loading')} />
+      ) : null}
+
+      {invite ? <NoPlanCard budgetId={budgetId} period={period} invite={invite} /> : null}
+
+      {d ? (
+        <DashProvider budgetId={budgetId} d={d} who={shown} month={month} canWrite={canWrite} online={online}>
+          {d.members.length > 1 ? (
+            <ViewSwitch
+              members={d.members.map((m) => ({ membershipId: m.membershipId, name: names.nameOf(m.membershipId) }))}
+              who={shown}
+              onChange={setWho}
+            />
+          ) : null}
+          <RecapLine />
+          <Headline />
+          {/* A plan without any transaction: say how to start, right under the planned figures. */}
+          {d.recent.length === 0 && d.status !== 'closed' && canWrite ? <EmptySection text={t('dashboard.empty.transactions')} /> : null}
+          <AlertsSection />
+          <EnvelopesSection />
+          <GroupsSection />
+          <UnplannedSection />
+          <SavingsSection />
+          {d.recent.length > 0 || d.status === 'closed' || !canWrite ? <RecentSection /> : null}
+          <TrendsSection onMonth={setMonth} />
+        </DashProvider>
+      ) : null}
+      {/* The last row stays reachable under the "+". */}
+      <View style={{ height: QUICK_ADD_SIZE }} />
     </FormScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   headerButton: { minWidth: MinTouchTarget, minHeight: MinTouchTarget, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 28, lineHeight: 34, fontFamily: FontFamily.bold, letterSpacing: -0.56 },
   reminder: { gap: Spacing.three },
   reminderRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + Spacing.one },
-  reminderText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  links: { paddingVertical: Spacing.one, gap: 0 },
 });

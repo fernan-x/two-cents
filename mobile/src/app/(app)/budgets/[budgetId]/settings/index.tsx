@@ -14,6 +14,7 @@ import { budgetsApi } from '@/features/budgets/api';
 import { DayStepper } from '@/features/budgets/components';
 import { formatDay } from '@/features/budgets/format';
 import { budgetKeys } from '@/features/budgets/query-keys';
+import { RecapSetting } from '@/features/dashboard/recap-setting';
 import { useBudget, useCan } from '@/features/budgets/use-can';
 
 /** US6: name, month start day (from next month, FR-005), currency (until amounts exist, FR-006). */
@@ -116,6 +117,7 @@ export function SettingsForm({ budget }: { budget: BudgetDetail }) {
           onPress={() => save.mutate()}
         />
       ) : null}
+      <RecapSetting budgetId={budget.id} />
       {canDelete ? (
         <Button
           label={t('budgets.settings.delete')}

@@ -1,3 +1,4 @@
+import { Me } from '@two-cents/shared/contracts';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
@@ -5,6 +6,7 @@ import { Platform } from 'react-native';
 const REFRESH_TOKEN = 'refresh_token';
 const LOCK_SETTINGS = 'lock_settings';
 const PENDING_INVITE = 'pending_invite_code';
+const ME = 'me';
 
 const options: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
@@ -49,6 +51,19 @@ export const secureStorage = {
   },
   setLockSettings: (settings: LockSettings) => store.setItemAsync(LOCK_SETTINGS, JSON.stringify(settings)),
   clearLockSettings: () => store.deleteItemAsync(LOCK_SETTINGS),
+
+  /** Spec 005 R5: the profile, so the app opens at once and offline. Unreadable or outdated: null. */
+  async getMe(): Promise<Me | null> {
+    const raw = await store.getItemAsync(ME);
+    if (!raw) return null;
+    try {
+      return Me.parse(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  },
+  setMe: (me: Me) => store.setItemAsync(ME, JSON.stringify(me)),
+  clearMe: () => store.deleteItemAsync(ME),
 
   /** Spec 002 FR-015: an invitation code opened while signed out, kept through sign-up. */
   getPendingInvite: () => store.getItemAsync(PENDING_INVITE),

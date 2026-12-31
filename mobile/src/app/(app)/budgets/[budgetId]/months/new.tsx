@@ -31,7 +31,7 @@ export default function NewMonthSheet() {
   const theme = useTheme();
   const router = useRouter();
   const client = useQueryClient();
-  const params = useLocalSearchParams<{ budgetId: string; period?: string; from?: string }>();
+  const params = useLocalSearchParams<{ budgetId: string; period?: string; from?: string; source?: 'scratch' }>();
   const { budgetId } = params;
   const budget = useBudget(budgetId);
   const templates = useQuery({ queryKey: planningKeys.templates(budgetId), queryFn: () => planningApi.templates(budgetId) });
@@ -43,7 +43,7 @@ export default function NewMonthSheet() {
       ? [params.period]
       : [];
   const [period, setPeriod] = useState<string | null>(params.period ?? null);
-  const [source, setSource] = useState<SourceKind>(params.from ? 'month' : 'previous');
+  const [source, setSource] = useState<SourceKind>(params.from ? 'month' : (params.source ?? 'previous'));
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [includeOneOff, setIncludeOneOff] = useState(false);
   const [error, setError] = useState<unknown>(null);

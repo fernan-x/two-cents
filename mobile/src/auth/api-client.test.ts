@@ -61,6 +61,35 @@ describe('apiRequest', () => {
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer access-2');
   });
 
+  it('waits for the first refresh instead of leaving without a token (spec 005 R5)', async () => {
+    tokenStore.set(null);
+    fetchMock.mockImplementation(async () => json(200, { ok: true }));
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    let inFlight: Promise<boolean> | null = null;
+    const refresh = jest.fn(async () => {
+      await gate;
+      tokenStore.set('access-9');
+      return true;
+    });
+    // Single flight, like refreshTokens().
+    setRefresher(() => (inFlight ??= refresh()));
+    const both = Promise.all([apiRequest('GET', '/v1/a'), apiRequest('GET', '/v1/b')]);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchMock).not.toHaveBeenCalled();
+    release();
+    await both;
+    expect(refresh).toHaveBeenCalledTimes(1);
+    for (const [, init] of fetchMock.mock.calls) expect(init.headers.Authorization).toBe('Bearer access-9');
+  });
+
+  it('fails like a network error when the refresh cannot reach the server', async () => {
+    tokenStore.set(null);
+    setRefresher(() => Promise.reject(new ApiError('NETWORK', 0)));
+    await expect(apiRequest('GET', '/v1/a')).rejects.toMatchObject({ code: 'NETWORK' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   describe('apiConditionalGet (spec 003 research R4)', () => {
     const schema = z.object({ v: z.number() });
 

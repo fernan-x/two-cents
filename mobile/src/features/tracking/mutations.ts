@@ -9,6 +9,8 @@ import type {
 
 import { ApiError } from '@/auth/api-client';
 
+import { dashboardKeys } from '@/features/dashboard/query-keys';
+
 import { trackingApi } from './api';
 import { trackingKeys } from './query-keys';
 
@@ -97,6 +99,7 @@ function settle(client: QueryClient, budgetId: string, monthStarts: string[]) {
     void client.invalidateQueries({ queryKey: trackingKeys.tracking(budgetId, start) });
   }
   void client.invalidateQueries({ queryKey: trackingKeys.hints(budgetId) });
+  void client.invalidateQueries({ queryKey: dashboardKeys.all(budgetId) });
 }
 
 const placeServerRow = (client: QueryClient, v: Base, view: TransactionView) => {
