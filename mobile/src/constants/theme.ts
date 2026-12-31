@@ -147,4 +147,13 @@ export const AvatarColors = {
   },
 } as const;
 
+/** The dog's collar. The same in light and dark: it is part of the drawing. */
+export const CollarColors = {
+  red: '#E8604C',
+  yellow: '#F2B33D',
+  green: '#3FA66B',
+  purple: '#8A63D2',
+  blue: '#3E7BD6',
+} as const;
+
 export const AvatarTextColor = { light: '#FFFFFF', dark: '#0B0B0F' } as const;

@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Card, ListRow } from '@/components/ui';
 import { FontFamily, MinTouchTarget, Radius, Spacing } from '@/constants/theme';
 import { formatMinor } from '@/features/budgets/format';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { useMonth } from '@/features/planning/use-month';
 import { byDay, filterTransactions, type TransactionFilters } from '@/features/tracking/transaction-filters';
 import { TransactionRow } from '@/features/tracking/transaction-row';
@@ -104,7 +105,7 @@ export default function TransactionsScreen() {
       <ThemedText style={styles.total} accessibilityRole="summary">
         {t('tracking.list.total', { amount: formatMinor(result.totalMinor, month.currency, i18n.language) })}
       </ThemedText>
-      {result.rows.length === 0 ? <ThemedText themeColor="textSecondary">{t('tracking.list.empty')}</ThemedText> : null}
+      {result.rows.length === 0 ? <EmptyNote budgetId={budgetId} text={t('tracking.list.empty')} /> : null}
       {byDay(result.rows).map((day) => (
         <Card key={day.date}>
           <ThemedText type="smallBold" accessibilityRole="header">

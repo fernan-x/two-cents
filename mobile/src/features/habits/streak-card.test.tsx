@@ -34,7 +34,7 @@ describe('Streak on the dashboard (US1)', () => {
     onlineManager.setOnline(true);
   });
   const home = async (over: Parameters<typeof habitsEntry>[0] = {}, detail = household()) => {
-    const client = await renderWith(<BudgetHome />, [...loaded(november({ today: '2026-11-28' })), habitsEntry(over)], detail);
+    const client = await renderWith(<BudgetHome />, [...loaded(november({ today: '2026-11-28' })), habitsEntry({ preferences: { ...habitsView().preferences, mascot: false }, ...over })], detail);
     registerTrackingMutations(client);
     return client;
   };

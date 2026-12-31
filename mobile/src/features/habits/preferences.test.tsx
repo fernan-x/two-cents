@@ -53,7 +53,7 @@ describe('My own settings (US4)', () => {
   it('turns everything off at once', async () => {
     await show({ nudges: true });
     await fireEvent.press(screen.getByRole('button', { name: 'Tout désactiver' }));
-    await waitFor(() => expect(save).toHaveBeenCalledWith(BUDGET_ID, { streak: false, badges: false, nudges: false, nudgeHour: 19 }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith(BUDGET_ID, { mascot: false, streak: false, badges: false, nudges: false, nudgeHour: 19 }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Tout désactiver' })).toBeNull());
   });
 });

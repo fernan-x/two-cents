@@ -50,7 +50,8 @@ export function StreakCard({ budgetId, today, canWrite }: { budgetId: string; to
         <View accessibilityLiveRegion="polite">
           <IconLabel icon="check" label={t('habits.streak.today')} />
         </View>
-      ) : canWrite ? (
+      ) : canWrite && !data.preferences.mascot ? (
+        // With the dog on, brushing it is this button (FR-022).
         <Button variant="secondary" label={t('habits.streak.nothing')} onPress={() => confirm(today)} />
       ) : null}
       {correctableDay && canWrite ? (

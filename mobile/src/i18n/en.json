@@ -1161,6 +1161,7 @@
     "settings": {
       "title": "Motivation",
       "hint": "These settings are only for you.",
+      "mascot": "Samoyed",
       "streak": "Days in a row",
       "badges": "Badges",
       "nudges": "One small reminder a day",
@@ -1168,6 +1169,98 @@
       "hour": "Reminder time",
       "hourValue": "{{hour}}:00",
       "allOff": "Turn everything off"
+    }
+  },
+  "mascot": {
+    "unnamed": "Your Samoyed",
+    "mood": {
+      "zoomies": "{{name}} is celebrating!",
+      "asleep": "{{name}} is asleep on the sofa.",
+      "puppy_eyes": "{{name}} is looking at you: let’s look at this together.",
+      "smile": "{{name}} is all smiles.",
+      "calm": "{{name}} is relaxed."
+    },
+    "wake": "Wake {{name}} and add an expense",
+    "look": "See {{label}}",
+    "brushNothing": "Nothing spent today: brush {{name}}",
+    "brush": "Brush {{name}}",
+    "brushed": "Brushed, and so soft.",
+    "giveName": "Give it a name",
+    "celebration": {
+      "month": "{{month}} ended within budget.",
+      "streak_one": "{{count}} day in a row: a new record together!",
+      "streak_other": "{{count}} days in a row: a new record together!",
+      "goal": "{{goal}}: {{percent}}% reached!",
+      "close": "Continue"
+    },
+    "edit": {
+      "title": "Your Samoyed",
+      "name": "Its name",
+      "nameHint": "20 characters at most. The whole household sees it.",
+      "collar": "Its collar",
+      "collars": {
+        "red": "Red",
+        "yellow": "Yellow",
+        "green": "Green",
+        "purple": "Purple",
+        "blue": "Blue"
+      },
+      "save": "Save",
+      "icon": "As the app icon",
+      "iconHint": "On this phone only.",
+      "iconFailed": "The icon could not be changed. Try again."
+    }
+  },
+  "goals": {
+    "title": "Savings goals",
+    "all": "See all",
+    "first": "Create a savings goal",
+    "empty": "Holidays, renovation, rainy days: create a goal and watch the jar fill.",
+    "create": "New goal",
+    "edit": "Edit goal",
+    "archived": "Archived",
+    "gone": "This goal no longer exists.",
+    "savedOf": "{{saved}} of {{target}}",
+    "by": "By {{month}}",
+    "name": "Name",
+    "namePlaceholder": "Holidays",
+    "target": "Target amount",
+    "starting": "Already saved",
+    "startingHint": "Optional: what is already set aside.",
+    "withDate": "With a target date",
+    "earlier": "Earlier",
+    "later": "Later",
+    "lines": "Linked savings lines",
+    "linesHint": "What is recorded on these lines fills the jar, month after month.",
+    "noLines": "Add a savings line to the month’s plan to fill the jar. Private lines cannot be linked.",
+    "linkedTo": "Already linked to {{goal}}",
+    "notMine": "Only the person it belongs to can link it.",
+    "save": "Save",
+    "archive": "Archive",
+    "unarchive": "Move back to goals",
+    "delete": "Delete goal",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete {{goal}}?",
+    "deleteBody": "Lines and transactions are kept.",
+    "stale": "This goal was just changed. Open it again to see the latest version.",
+    "lineDeleted": "What it added to the goal {{goal}} will leave the jar.",
+    "history": {
+      "title": "Goal history",
+      "empty": "No changes yet.",
+      "created": "{{actor}} created {{goal}}",
+      "updated": "{{actor}} changed {{goal}}",
+      "deleted": "{{actor}} deleted {{goal}}",
+      "change": "{{field}}: {{old}} → {{new}}",
+      "linked": "Line linked: {{label}}",
+      "unlinked": "Line unlinked: {{label}}",
+      "archived": "Archived",
+      "unarchived": "Moved back to goals",
+      "fields": {
+        "name": "Name",
+        "targetMinor": "Target amount",
+        "startingMinor": "Already saved",
+        "targetDate": "Target date"
+      }
     }
   }
 }

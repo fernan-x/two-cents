@@ -25,6 +25,6 @@ export function markCheckedIn(client: QueryClient, budgetId: string): void {
     const view = asOf(saved, today);
     if (view.streak.checkedInToday) return view;
     const current = view.streak.current + 1;
-    return { ...view, streak: { ...view.streak, current, best: Math.max(view.streak.best, current), checkedInToday: true } };
+    return { ...view, lastCheckIn: today, streak: { ...view.streak, current, best: Math.max(view.streak.best, current), checkedInToday: true } };
   });
 }

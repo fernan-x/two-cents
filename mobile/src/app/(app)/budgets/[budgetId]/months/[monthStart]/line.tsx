@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Category, Group, Kind, LineView, MonthDetail, SplitMode, UpdateLineRequest } from '@two-cents/shared/contracts';
 import { computeShares, needsScope } from '@two-cents/shared/domain';
 import * as Haptics from 'expo-haptics';
@@ -15,6 +15,7 @@ import { Card } from '@/components/ui';
 import { MinTouchTarget, Spacing } from '@/constants/theme';
 import { ChoiceRow } from '@/features/budgets/components';
 import { formatMinor } from '@/features/budgets/format';
+import { goalsQuery } from '@/features/goals/use-goals';
 import { AmountField, readAmount, amountInputText } from '@/features/planning/amount-field';
 import { planningApi } from '@/features/planning/api';
 import { askConflict, staleCurrent } from '@/features/planning/conflict-dialog';
@@ -85,6 +86,7 @@ function LineForm({
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const client = useQueryClient();
   const me = detail.members.find((m) => m.isMe);
   const currency = detail.currency;
   const money = (minor: string) => formatMinor(minor, currency, i18n.language);
@@ -272,8 +274,13 @@ function LineForm({
   const remove = useMonthMutation(budgetId, monthStart, () =>
     planningApi.deleteLine(budgetId, monthStart, line!.id, line!.version),
   );
-  function confirmDelete() {
-    Alert.alert(t('planning.line.deleteConfirmTitle', { label: line!.label }), t('planning.line.deleteConfirmBody'), [
+  async function confirmDelete() {
+    // What it put in a jar leaves with it: said before, not after (spec 006 US5).
+    const goals = line!.kind === 'savings' ? await client.fetchQuery(goalsQuery(budgetId)).catch(() => null) : null;
+    const goalId = goals?.lines.find((l) => l.seriesId === line!.seriesId)?.goalId;
+    const goal = goals?.goals.find((g) => g.id === goalId)?.name;
+    const body = [t('planning.line.deleteConfirmBody'), goal ? t('goals.lineDeleted', { goal }) : null].filter(Boolean).join('\n\n');
+    Alert.alert(t('planning.line.deleteConfirmTitle', { label: line!.label }), body, [
       { text: t('planning.line.cancel'), style: 'cancel' },
       {
         text: t('planning.line.delete'),
@@ -432,7 +439,7 @@ function LineForm({
       <ErrorBanner message={error ? errorMessage(t, error) : null} />
       <Button label={t('planning.line.save')} disabled={!valid} loading={save.isPending} onPress={() => void submit()} />
       {line ? (
-        <Button label={t('planning.line.delete')} variant="danger" loading={remove.isPending} onPress={confirmDelete} />
+        <Button label={t('planning.line.delete')} variant="danger" loading={remove.isPending} onPress={() => void confirmDelete()} />
       ) : null}
     </FormScreen>
   );

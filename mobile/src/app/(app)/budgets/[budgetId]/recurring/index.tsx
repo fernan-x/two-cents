@@ -3,10 +3,10 @@ import { type Href, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button, FormScreen } from '@/components/form';
-import { ThemedText } from '@/components/themed-text';
 import { ListRow } from '@/components/ui';
 import { formatMinor } from '@/features/budgets/format';
 import { useBudget, useCan } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { trackingApi } from '@/features/tracking/api';
 import { trackingKeys } from '@/features/tracking/query-keys';
 
@@ -22,7 +22,7 @@ export default function RecurringScreen() {
   return (
     <FormScreen>
       <Stack.Screen options={{ title: t('tracking.recurring.title') }} />
-      {rules.isSuccess && list.length === 0 ? <ThemedText themeColor="textSecondary">{t('tracking.recurring.empty')}</ThemedText> : null}
+      {rules.isSuccess && list.length === 0 ? <EmptyNote budgetId={budgetId} text={t('tracking.recurring.empty')} /> : null}
       {list.map((r) => (
         <ListRow
           key={r.id}

@@ -4,14 +4,25 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card, SectionHeader } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { GoalsSection } from '@/features/goals/goals-section';
 import { formatPermille } from '@/features/tracking/tracking-cards';
 
 import { useDash } from './context';
 import { EmptySection } from './empty-section';
 import { Figure } from './figure';
 
-/** Planned and saved so far, for the household and each member (FR-021). No goals yet (FR-022). */
+/** What is saved this month, then the household's goals (FR-021, FR-022). */
 export function SavingsSection() {
+  return (
+    <>
+      <MonthSavings />
+      <GoalsSection />
+    </>
+  );
+}
+
+/** Planned and saved so far, for the household and each member (FR-021). */
+function MonthSavings() {
   const { t, i18n } = useTranslation();
   const { d, who, nameOf, openMonth, canWrite } = useDash();
   const h = d.household;

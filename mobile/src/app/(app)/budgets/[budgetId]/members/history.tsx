@@ -10,6 +10,7 @@ import { budgetsApi } from '@/features/budgets/api';
 import { Card } from '@/features/budgets/components';
 import { formatDate } from '@/features/budgets/format';
 import { budgetKeys } from '@/features/budgets/query-keys';
+import { EmptyNote } from '@/features/mascot/empty-note';
 
 /** FR-034: who joined, left, changed roles or settings, and when (owner and Admins). */
 export default function History() {
@@ -27,7 +28,7 @@ export default function History() {
   return (
     <FormScreen>
       {events.isPending ? <ActivityIndicator accessibilityLabel={t('common.loading')} /> : null}
-      {events.data && all.length === 0 ? <ThemedText>{t('budgets.history.empty')}</ThemedText> : null}
+      {events.data && all.length === 0 ? <EmptyNote budgetId={budgetId} text={t('budgets.history.empty')} /> : null}
       {all.map((e) => (
         <Card key={e.id}>
           <ThemedText>

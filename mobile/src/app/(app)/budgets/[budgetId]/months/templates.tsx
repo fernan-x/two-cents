@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { FontFamily, Spacing } from '@/constants/theme';
 import { useCan } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { planningKeys } from '@/features/planning/query-keys';
 
@@ -63,7 +64,7 @@ export default function TemplatesScreen() {
       {templates.isPending ? <ActivityIndicator accessibilityLabel={t('common.loading')} /> : null}
       <ErrorBanner message={templates.error ? errorMessage(t, templates.error) : null} />
       {templates.data?.templates.length === 0 ? (
-        <ThemedText themeColor="textSecondary">{t('planning.templates.empty')}</ThemedText>
+        <EmptyNote budgetId={budgetId} text={t('planning.templates.empty')} />
       ) : null}
       {templates.data?.templates.map((tpl) => (
         <TemplateItem key={tpl.id} budgetId={budgetId} template={tpl} canWrite={canWrite} onChanged={refresh} />

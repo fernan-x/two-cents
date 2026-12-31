@@ -15,6 +15,7 @@ import { useNames } from '@/features/dashboard/context';
 import { figureTitle, parseFigure } from '@/features/dashboard/figure-title';
 import { dashboardInput } from '@/features/dashboard/local-dashboard';
 import { useDashboard } from '@/features/dashboard/use-dashboard';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { useLargeText } from '@/hooks/use-large-text';
 
 /** What a number is made of (US5, FR-011): the rows add up to it, from data already on the device. */
@@ -69,7 +70,7 @@ export default function BreakdownScreen() {
         <ThemedText type="smallBold">{t('dashboard.breakdown.total')}</ThemedText>
         <Amount minor={breakdown.total.toString()} currency={month.currency} style={styles.total} />
       </View>
-      {breakdown.rows.length === 0 ? <ThemedText themeColor="textSecondary">{t('dashboard.breakdown.empty')}</ThemedText> : null}
+      {breakdown.rows.length === 0 ? <EmptyNote budgetId={budgetId} text={t('dashboard.breakdown.empty')} /> : null}
       {breakdown.rows.length ? (
         <Card style={{ gap: 0 }}>
           {breakdown.rows.map((r, i) => {

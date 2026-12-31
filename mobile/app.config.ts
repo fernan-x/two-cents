@@ -81,6 +81,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }],
     'expo-sqlite',
     [
+      'expo-alternate-app-icons',
+      [
+        {
+          name: 'Samoyed',
+          ios: './assets/mascot/app-icon.png',
+          android: { foregroundImage: './assets/mascot/app-icon-android.png', backgroundColor: '#6FA8DC' },
+        },
+      ],
+    ],
+    [
       'expo-image-picker',
       {
         photosPermission: 'Two Cents accède à vos photos pour joindre un ticket de caisse.',

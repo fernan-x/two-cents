@@ -8,9 +8,12 @@ export const habitsView = (over: Partial<HabitsView> = {}): HabitsView => ({
   today: '2026-11-28',
   streak: { current: 12, best: 20, checkedInToday: false, passUsedOn: null },
   correctableDay: null,
+  lastCheckIn: '2026-11-27',
+  mascot: { name: 'Neige', collar: 'red' },
+  celebrations: [],
   review: null,
   reviewedMonths: [],
-  preferences: { streak: true, badges: true, nudges: false, nudgeHour: 19 },
+  preferences: { mascot: true, streak: true, badges: true, nudges: false, nudgeHour: 19 },
   ...over,
 });
 

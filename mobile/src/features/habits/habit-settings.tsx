@@ -49,7 +49,7 @@ export function HabitSettings({ budgetId }: { budgetId: string }) {
           {t('habits.settings.hint')}
         </ThemedText>
       </View>
-      {(['streak', 'badges', 'nudges'] as const).map((key) => (
+      {(['mascot', 'streak', 'badges', 'nudges'] as const).map((key) => (
         <View key={key} style={styles.row}>
           <View style={styles.flex}>
             <ThemedText>{t(`habits.settings.${key}`)}</ThemedText>
@@ -81,12 +81,12 @@ export function HabitSettings({ budgetId }: { budgetId: string }) {
       ) : null}
       {refused ? <NotificationsDenied /> : null}
       <ErrorBanner message={change.error && !refused ? errorMessage(t, change.error) : null} />
-      {preferences.streak || preferences.badges || preferences.nudges ? (
+      {preferences.mascot || preferences.streak || preferences.badges || preferences.nudges ? (
         <Button
           variant="link"
           label={t('habits.settings.allOff')}
           disabled={disabled}
-          onPress={() => set({ streak: false, badges: false, nudges: false })}
+          onPress={() => set({ mascot: false, streak: false, badges: false, nudges: false })}
         />
       ) : null}
     </View>

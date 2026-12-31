@@ -32,6 +32,7 @@ import { UnplannedSection } from '@/features/dashboard/unplanned-section';
 import { useDashboard } from '@/features/dashboard/use-dashboard';
 import { ReviewBadge, ReviewInvite } from '@/features/habits/review-parts';
 import { StreakCard } from '@/features/habits/streak-card';
+import { MascotCard } from '@/features/mascot/mascot-card';
 import { useIsOnline } from '@/features/planning/online';
 import { QUICK_ADD_SIZE } from '@/features/tracking/quick-add-button';
 import { SyncBanner } from '@/features/tracking/sync-banner';
@@ -109,6 +110,8 @@ function MonthDashboard({ budget }: { budget: BudgetDetail }) {
     monthStart === current.start || d?.status === 'active' ? (
       <>
         <ReviewInvite budgetId={budgetId} />
+        {/* The dog reacts to the current month only. */}
+        {monthStart === current.start ? <MascotCard budgetId={budgetId} today={today} d={d} month={month} canWrite={canWrite} /> : null}
         <StreakCard budgetId={budgetId} today={today} canWrite={canWrite} />
       </>
     ) : null;

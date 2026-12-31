@@ -1161,6 +1161,7 @@
     "settings": {
       "title": "Motivation",
       "hint": "Ces réglages ne concernent que vous.",
+      "mascot": "Samoyède",
       "streak": "Jours de suite",
       "badges": "Badges",
       "nudges": "Un petit rappel par jour",
@@ -1168,6 +1169,98 @@
       "hour": "Heure du rappel",
       "hourValue": "{{hour}} h",
       "allOff": "Tout désactiver"
+    }
+  },
+  "mascot": {
+    "unnamed": "Votre samoyède",
+    "mood": {
+      "zoomies": "{{name}} fait la fête !",
+      "asleep": "{{name}} dort sur le canapé.",
+      "puppy_eyes": "{{name}} vous regarde : voyons ça ensemble.",
+      "smile": "{{name}} est tout sourire.",
+      "calm": "{{name}} est tranquille."
+    },
+    "wake": "Réveiller {{name}} et noter une dépense",
+    "look": "Voir {{label}}",
+    "brushNothing": "Rien dépensé aujourd’hui : brosser {{name}}",
+    "brush": "Brosser {{name}}",
+    "brushed": "Un coup de brosse, et c’est tout doux.",
+    "giveName": "Lui donner un nom",
+    "celebration": {
+      "month": "{{month}} se termine dans le budget.",
+      "streak_one": "{{count}} jour de suite : nouveau record ensemble !",
+      "streak_other": "{{count}} jours de suite : nouveau record ensemble !",
+      "goal": "{{goal}} : {{percent}} % atteints !",
+      "close": "Continuer"
+    },
+    "edit": {
+      "title": "Votre samoyède",
+      "name": "Son nom",
+      "nameHint": "20 caractères au plus. Tout le foyer le verra.",
+      "collar": "Son collier",
+      "collars": {
+        "red": "Rouge",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "purple": "Violet",
+        "blue": "Bleu"
+      },
+      "save": "Enregistrer",
+      "icon": "En icône de l’app",
+      "iconHint": "Sur ce téléphone uniquement.",
+      "iconFailed": "L’icône n’a pas pu être changée. Réessayez."
+    }
+  },
+  "goals": {
+    "title": "Objectifs d’épargne",
+    "all": "Voir tout",
+    "first": "Créer un objectif d’épargne",
+    "empty": "Vacances, travaux, coup dur : créez un objectif et regardez le bocal se remplir.",
+    "create": "Nouvel objectif",
+    "edit": "Modifier l’objectif",
+    "archived": "Archivés",
+    "gone": "Cet objectif n’existe plus.",
+    "savedOf": "{{saved}} sur {{target}}",
+    "by": "D’ici {{month}}",
+    "name": "Nom",
+    "namePlaceholder": "Vacances",
+    "target": "Montant visé",
+    "starting": "Déjà épargné",
+    "startingHint": "Facultatif : ce qui est déjà de côté.",
+    "withDate": "Avec une échéance",
+    "earlier": "Plus tôt",
+    "later": "Plus tard",
+    "lines": "Lignes d’épargne liées",
+    "linesHint": "Ce qui est noté sur ces lignes remplit le bocal, mois après mois.",
+    "noLines": "Ajoutez une ligne d’épargne au plan du mois pour remplir le bocal. Les lignes privées ne peuvent pas être liées.",
+    "linkedTo": "Déjà liée à {{goal}}",
+    "notMine": "Seule la personne concernée peut la lier.",
+    "save": "Enregistrer",
+    "archive": "Archiver",
+    "unarchive": "Remettre dans les objectifs",
+    "delete": "Supprimer l’objectif",
+    "cancel": "Annuler",
+    "deleteTitle": "Supprimer {{goal}} ?",
+    "deleteBody": "Les lignes et les transactions sont gardées.",
+    "stale": "Cet objectif vient d’être modifié. Rouvrez-le pour voir la dernière version.",
+    "lineDeleted": "Ce qu’elle a apporté à l’objectif {{goal}} sortira du bocal.",
+    "history": {
+      "title": "Historique des objectifs",
+      "empty": "Aucun changement pour le moment.",
+      "created": "{{actor}} a créé {{goal}}",
+      "updated": "{{actor}} a modifié {{goal}}",
+      "deleted": "{{actor}} a supprimé {{goal}}",
+      "change": "{{field}} : {{old}} → {{new}}",
+      "linked": "Ligne liée : {{label}}",
+      "unlinked": "Ligne détachée : {{label}}",
+      "archived": "Archivé",
+      "unarchived": "Remis dans les objectifs",
+      "fields": {
+        "name": "Nom",
+        "targetMinor": "Montant visé",
+        "startingMinor": "Déjà épargné",
+        "targetDate": "Échéance"
+      }
     }
   }
 }
