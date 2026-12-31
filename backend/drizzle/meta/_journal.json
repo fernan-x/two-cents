@@ -64,6 +64,13 @@
       "when": 1798725259671,
       "tag": "0008_dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798734027237,
+      "tag": "0009_habits",
+      "breakpoints": true
     }
   ]
 }

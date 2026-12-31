@@ -129,6 +129,8 @@ export interface PushDevice {
   sessionId: string;
   expoPushToken: string;
   platform: 'ios' | 'android';
+  /** IANA zone; null when the app did not say. */
+  timeZone: string | null;
   updatedAt: Date;
 }
 

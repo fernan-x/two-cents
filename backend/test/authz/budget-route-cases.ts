@@ -288,4 +288,20 @@ export const BUDGET_ROUTE_CASES: Record<string, BudgetRouteCase> = {
     viewer: 'allowed',
     body: { enabled: true },
   },
+  // Spec 006
+  'GET /v1/budgets/:budgetId/habits': { viewer: 'allowed' },
+  'PUT /v1/budgets/:budgetId/check-ins/:day': {
+    viewer: 'forbidden',
+    params: { day: '2026-11-01' },
+  },
+  // Changes only the caller's own display and notifications.
+  'PUT /v1/budgets/:budgetId/habit-preferences': {
+    viewer: 'allowed',
+    body: { streak: true, badges: true, nudges: false, nudgeHour: 19 },
+  },
+  'POST /v1/budgets/:budgetId/months/:monthStart/review': {
+    viewer: 'forbidden',
+    params: { monthStart: '2026-11-01' },
+    body: { tag: 'x', nextRevision: null, adjustments: [] },
+  },
 };

@@ -35,6 +35,8 @@ export const budgets = pgTable(
     name: text('name').notNull(),
     currency: char('currency', { length: 3 }).notNull(),
     timeZone: text('time_zone').notNull(),
+    /** Entries before this never count for the streak (spec 006 FR-039); null = no limit. */
+    habitsSince: ts('habits_since'),
     createdAt: ts('created_at').notNull(),
     createdBy: uuid('created_by').references(() => users.id, {
       onDelete: 'set null',
@@ -223,6 +225,8 @@ export const pushDevices = pgTable(
       .references(() => sessions.id, { onDelete: 'cascade' }),
     expoPushToken: text('expo_push_token').notNull().unique(),
     platform: pushPlatform('platform').notNull(),
+    /** Where the device is (spec 006 FR-026); null for older app versions. */
+    timeZone: text('time_zone'),
     updatedAt: ts('updated_at').notNull(),
   },
   (t) => [index('push_device_user_idx').on(t.userId)],

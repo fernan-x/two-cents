@@ -388,5 +388,9 @@ export const monthChanges = pgTable(
     monthStatus: monthStatus('month_status').notNull(),
     createdAt: ts('created_at').notNull(),
   },
-  (t) => [index('month_change_month_idx').on(t.monthId, t.id)],
+  (t) => [
+    index('month_change_month_idx').on(t.monthId, t.id),
+    // Spec 006 FR-010: from a deleted transaction to the record of its creation.
+    index('month_change_entity_idx').on(t.entityId),
+  ],
 );
