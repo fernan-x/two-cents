@@ -4,28 +4,21 @@
 
 ## Where things stand
 
-- **Release 1 is built** (US1 streak, US2 monthly review, US4 settings and nudges): T001–T025 in [tasks.md](./tasks.md).
-- Last full run: 1,031 tests passing (shared 376, backend unit 90, backend e2e 368, mobile 197), lint and typecheck clean.
-- **Never run on a phone or simulator.** T026 (manual scenarios of [quickstart.md](./quickstart.md)) is still to do.
+- **Releases 1 and 2 are built**: T001–T025 and T027–T036 in [tasks.md](./tasks.md).
+- Release 1 is committed and pushed. **Release 2 is not committed yet**, unless git says otherwise.
+- **Never run on a phone or simulator.** T026 and scenarios 11–18 of [quickstart.md](./quickstart.md) are still to do.
 - No pull request was opened.
 
-## Waiting on the user
+## Artwork
 
-The user is providing the Samoyed artwork themselves and said to **wait for them**. Release 2 was not started for that reason. What was suggested to them:
+Received on 2026-12-31, for releases 2 and 3. The five poses and the icon are in `mobile/assets/mascot/`. After replacing a drawing, run `node scripts/build-mascot.js` in `mobile/`.
 
-- Five poses, for the moods of FR-019: calm, smile, puppy eyes (curious, never sad), asleep on a sofa, zoomies.
-- SVG on a transparent background, the same canvas and scale for every pose, readable at about 120 px wide, with a soft outline or shading so a white dog shows on a white card.
-- Separate named layers: tail, body, coat, collar, head, ears, eyes, mouth.
-- The coat in 5 sizes (FR-020), and the collar in one flat colour the app can change.
-- Optional: an app icon, 1024 × 1024, on a solid colour.
-- For release 3 only: bandana, winter coat, Christmas hat and a snow background.
+The snow scene for release 3 is **not** in the repository: it is `snow-scene.svg` in `samoyed-app-art.zip`, in the user's `~/Downloads/samoyede/`.
 
-The suggested folder is `mobile/assets/mascot/`. They may send the smile pose first: check its layers, size and contrast in light and dark mode before they draw the rest.
+## Next
 
-## Next, once the artwork arrives
-
-1. T027: check whether Expo SDK 58 supports alternative app icons (research R9, not checked yet).
-2. T028–T036, release 2. T037–T043 are release 3.
+1. The user tries releases 1 and 2 on their phones, with a new development build.
+2. Release 3 (T037–T043), when they ask for it. Bandana, winter coat and hat are already in the pose files: take them out of `NOT_YET` in `scripts/build-mascot.js`.
 
 SC-001 and SC-002 cannot be measured before T042.
 

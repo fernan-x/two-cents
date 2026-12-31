@@ -51,10 +51,24 @@
 
 - **Decision**: One row per membership with a column per feature shipped. Release 1: streak, badges, nudges and hour. No row means the defaults: everything visible, nudges off.
 
-## R9. Alternative app icon (FR-023) — open until release 2
+## R9. Alternative app icon (FR-023)
 
-- Check Expo SDK 58 support before choosing. If it needs a poorly maintained package, propose dropping it from the spec.
+- **Decision**: `expo-alternate-app-icons` 11 (config plugin, MIT, no install script). Expo SDK 58 has no option of its own; this package was released in October 2026 and accepts `expo >= 53`.
+- It is native code, so the option only appears in a **new development build**. It is loaded lazily: an older build hides the switch instead of crashing.
+- **Not verified**: the change on a real phone, and how Android and iOS announce it.
 
-## R10. Artwork — open until release 2
+## R10. Artwork
 
-- `react-native-svg` and Reanimated are installed and enough for a few poses, so no Lottie or Rive. Final drawings are needed; placeholders can stand in during development.
+- **Decision**: the drawings stay as SVG in `mobile/assets/mascot/`; `node scripts/build-mascot.js` turns them into `src/features/mascot/art.ts`, drawn with `react-native-svg`. No Metro transformer, Lottie or Rive.
+- Each pose is cut into slices so the tail and eyes move on their own, with React Native's own `Animated`. Movement lasts under 5 seconds, never loops, and is off with reduced motion.
+- Bandana, winter coat and hat are in the SVG files but left out of `art.ts` until release 3.
+
+## R12. Goals follow a line's series
+
+- **Decision**: a table `goal_line (budget_id, series_id) → goal_id` instead of the planned `budget_line.goal_id`. A recurring line keeps its series from month to month, so nothing has to be carried when a month is copied (FR-030), and the primary key allows one goal per line.
+- Months in which the line is private never count, and a line now private is no longer listed, even for its owner: the jar would reveal it (FR-048).
+
+## R13. Celebrations
+
+- **Decision**: worked out on read; only "seen by this member" is stored, by key (`month:<id>`, `streak:<first day>`, `goal:<id>:<percent>`). The planned `goal_milestone` table is not needed.
+- A closed month is news for 7 days, and only for who was already a member. A goal does not celebrate what its starting amount had already reached.

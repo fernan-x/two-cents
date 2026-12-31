@@ -70,16 +70,16 @@ description: "Task list for 006-cooperative-gamification"
 
 **Needs first**: final or placeholder artwork (R10); the app icon decision (R9)
 
-- [ ] T027 Decide the alternative app icon after checking Expo SDK 58 support (R9)
-- [ ] T028 Migration: `mascot`, `savings_goal`, `goal_change`, `goal_milestone`, `celebration_seen`, `budget_line.goal_id`
-- [ ] T029 [US3] Mood, fluff and celebrations in `domain/habits/mascot.ts`, test-first
-- [ ] T030 [US3] Mascot routes: name, collar, celebrations seen; mascot name in nudges
-- [ ] T031 [US3] Mascot component: 5 poses, 5 fluff levels, still version, text labels
-- [ ] T032 [US3] Mascot on the dashboard: tap actions, brushing with its button, empty states, its off switch
-- [ ] T033 [US5] Jar figures and milestones in `domain/habits/goals.ts`, test-first
-- [ ] T034 [US5] Goal routes and history; link lines; carry `goal_id` when a month is copied; unlink a line made private
-- [ ] T035 [US5] Goals screens and jars; dashboard savings section (005 FR-022)
-- [ ] T036 Release 2 finish: export, authz, privacy, performance, quick-add timing
+- [X] T027 Decide the alternative app icon after checking Expo SDK 58 support (R9)
+- [X] T028 Migration: `mascot`, `savings_goal`, `goal_change`, `celebration_seen`, `goal_line` (instead of `goal_milestone` and `budget_line.goal_id`, R12 and R13)
+- [X] T029 [US3] Mood, fluff and celebrations in `domain/habits/mascot.ts`, test-first
+- [X] T030 [US3] Mascot routes: name, collar, celebrations seen; mascot name in nudges
+- [X] T031 [US3] Mascot component: 5 poses, 5 fluff levels, still version, text labels
+- [X] T032 [US3] Mascot on the dashboard: tap actions, brushing with its button, empty states, its off switch
+- [X] T033 [US5] Jar figures and milestones in `domain/habits/goals.ts`, test-first
+- [X] T034 [US5] Goal routes and history; link lines; links follow the line's series; a line made private stops counting
+- [X] T035 [US5] Goals screens and jars; dashboard savings section (005 FR-022)
+- [X] T036 Release 2 finish: export, authz, privacy, performance, quick-add timing
 
 ---
 

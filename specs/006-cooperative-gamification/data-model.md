@@ -62,7 +62,15 @@ No enum changes. New data is added to the GDPR export and erased with the budget
 
 Not available → *available* (Active, from 3 days before its end) → completed (Closed, badge). Reopening hides the badge until the month is closed again, either way.
 
+## Release 2 (migration `0010_mascot_goals.sql`)
+
+- **`mascot`**: `budget_id` PK, `name` (null = unnamed), `collar`, `updated_at`. Mood and coat are derived
+- **`habit_preference.mascot`**: on by default
+- **`savings_goal`**: `name`, `target_minor` > 0, `target_date`, `starting_minor` ≥ 0, `archived_at`, `version`. The saved amount is never stored
+- **`goal_line`**: PK (`budget_id`, `series_id`), `goal_id` (R12)
+- **`goal_change`**: who, when, `action`, `changes`; kept after the goal is deleted
+- **`celebration_seen`**: PK (`membership_id`, `key`) (R13)
+
 ## Later releases
 
-- **Release 2**: `mascot`, `savings_goal`, `goal_change`, `goal_milestone`, `celebration_seen`, `budget_line.goal_id`
 - **Release 3**: `challenge`, `challenge_tick`. Bones, badges and the year in review add no table

@@ -17,10 +17,23 @@ type HabitsView = {
   reviewedMonths: LocalDate[];         // months holding their badge, newest first
   preferences: HabitPreferences;       // the caller's own
 };
-type HabitPreferences = { streak: boolean; badges: boolean; nudges: boolean; nudgeHour: number };
+type HabitPreferences = { mascot: boolean; streak: boolean; badges: boolean; nudges: boolean; nudgeHour: number };
 ```
 
-Identical for every member except `preferences`.
+Release 2 adds to `HabitsView`:
+
+```ts
+  lastCheckIn: LocalDate | null;
+  mascot: Mascot;
+  celebrations: Celebration[];         // not yet seen by the caller
+type Mascot = { name: string | null; collar: 'red' | 'yellow' | 'green' | 'purple' | 'blue' };
+type Celebration = { key: string } & (
+  | { type: 'month'; monthStart: LocalDate; monthEnd: LocalDate }
+  | { type: 'streak'; days: number }
+  | { type: 'goal'; goalName: string; percent: number });
+```
+
+Identical for every member except `preferences` and `celebrations`.
 
 ## `PUT /budgets/:budgetId/check-ins/:day`
 
@@ -29,6 +42,31 @@ Permission `entries.write`. No body. Confirms "nothing spent" and answers `Habit
 ## `PUT /budgets/:budgetId/habit-preferences`
 
 Permission `budget.read`: the caller's own settings, Viewers included. Body and answer: `HabitPreferences`; `nudgeHour` 9–20.
+
+`mascot` may be missing (an app from release 1): it then counts as on.
+
+## `PUT /budgets/:budgetId/mascot`
+
+Permission `entries.write`. Body and answer: `Mascot`; `name` 1–20 characters or null.
+
+## `POST /budgets/:budgetId/celebrations/seen`
+
+Permission `budget.read`: only for the caller. Body `{ keys: string[] }`, 1–50. `204`, idempotent.
+
+## Goals
+
+`GET /budgets/:budgetId/goals` and `GET …/goals/history` need `budget.read`; `POST …/goals`, `PATCH …/goals/:goalId` and `DELETE …/goals/:goalId?expectedVersion=` need `entries.write`. Every write answers `GoalsView`.
+
+```ts
+type GoalsView = {
+  currency: string;
+  goals: Array<{ id; name; targetMinor; targetDate: LocalDate | null; startingMinor; savedMinor; permille: number;
+                 archived: boolean; version: number; lineSeriesIds: string[] }>;
+  lines: Array<{ seriesId; label; goalId: string | null; editable: boolean }>;  // savings lines, never private ones
+};
+```
+
+`lineSeriesIds` in a write replaces the goal's links; left out, they stay. `400`: a line already linked to another goal; `403 NOT_LINE_OWNER`; `404`: not a savings line, or private; `409 STALE_STATE`: old version.
 
 ## `POST /budgets/:budgetId/months/:monthStart/review`
 
@@ -52,7 +90,7 @@ Optional `timeZone` (IANA name).
 
 ## Push
 
-Title `Two Cents`. Data: `/budgets/:id`. Body, never an amount, label or name:
+Title `Two Cents`. Data: `/budgets/:id`. Body, never an amount, a label or a member's name; the dog's name comes first when it has one and the member kept the mascot on (`🐾 Neige : …`):
 
 - review: `🐾 Le bilan du mois vous attend`
 - check-in: `🐾 2 transactions à noter aujourd’hui`, or `🐾 Une dépense à noter, ou rien aujourd’hui ?`
