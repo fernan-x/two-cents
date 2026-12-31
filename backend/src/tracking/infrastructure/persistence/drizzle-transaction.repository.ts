@@ -74,12 +74,17 @@ export class DrizzleTransactionRepository implements TransactionRepository {
     return (await this.hydrate(rows))[0] ?? null;
   }
 
-  async listForMonth(monthId: string): Promise<TxnRecord[]> {
+  listForMonth(monthId: string): Promise<TxnRecord[]> {
+    return this.listForMonths([monthId]);
+  }
+
+  async listForMonths(monthIds: readonly string[]): Promise<TxnRecord[]> {
+    if (monthIds.length === 0) return [];
     const rows = await this.db
       .executor()
       .select()
       .from(txns)
-      .where(eq(txns.monthId, monthId))
+      .where(inArray(txns.monthId, [...monthIds]))
       .orderBy(desc(txns.date), desc(txns.createdAt), desc(txns.id));
     return this.hydrate(rows);
   }

@@ -1,10 +1,22 @@
 import type { Locale, OutboxPayloads } from '@two-cents/shared/contracts';
+import { monthLabelFor } from '@two-cents/shared/domain';
 import type { MailText } from '../../../identity/infrastructure/mail/identity-mail-content';
 
 const ROLE_LABEL = {
   fr: { admin: 'Admin', member: 'Membre', viewer: 'Lecteur' },
   en: { admin: 'Admin', member: 'Member', viewer: 'Viewer' },
 } as const;
+
+/** "Novembre 2026": the name a budget month has everywhere in the app (spec 003 R1). */
+const monthName = (period: { start: string; end: string }) => {
+  const { year, month } = monthLabelFor(period);
+  const name = new Intl.DateTimeFormat('fr-FR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
 
 const formatDay = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
@@ -127,5 +139,11 @@ export const budgetPush = {
     title: 'Nouveau propriétaire',
     body: `${p.newOwnerFirstName} est maintenant propriétaire de « ${p.budgetName} »`,
     data: { url: `/budgets/${p.budgetId}` },
+  }),
+  /** No amount, count or label (spec 005 FR-030). */
+  monthClosed: (p: OutboxPayloads['month.closed']) => ({
+    title: `${monthName({ start: p.monthStart, end: p.monthEnd })} est clôturé`,
+    body: 'Voir le récap',
+    data: { url: `/budgets/${p.budgetId}?month=${p.monthStart}` },
   }),
 };

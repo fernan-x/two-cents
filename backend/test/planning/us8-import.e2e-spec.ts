@@ -147,6 +147,14 @@ describe('US8 import', () => {
         (m: { membershipId: string }) => m.membershipId === h.m,
       ).whatsLeftMinor,
     ).toBe('103750');
+    // Spec 005 FR-029: an imported Closed month never sends a recap.
+    const recap = await e2e.db.execute<{ status: string; done: boolean }>(
+      sql`SELECT DISTINCT status, recap_queued_at IS NOT NULL AS done FROM budget_month ORDER BY done`,
+    );
+    expect(recap.rows).toEqual([
+      { status: 'draft', done: false },
+      { status: 'closed', done: true },
+    ]);
     const dec = (await as(e2e, h.fabien).get(monthUrl(h, '2026-12-01'))).body;
     expect(dec.month.status).toBe('draft');
     const history = await as(e2e, h.fabien).get(

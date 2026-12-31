@@ -61,11 +61,13 @@ describe('Export (US8)', () => {
       'entries.csv',
       'export.json',
       'profile.csv',
+      'recap_preferences.csv',
       'recurring_rules.csv',
       'sessions.csv',
       'settlements.csv',
       'sign-in-methods.csv',
       'transactions.csv',
+      'transfers.csv',
     ]);
     const all = Object.values(files)
       .map((f) => strFromU8(f))

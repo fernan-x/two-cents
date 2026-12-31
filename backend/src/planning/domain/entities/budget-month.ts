@@ -28,6 +28,8 @@ export interface BudgetMonthProps {
   closedAt: Date | null;
   closedBy: string | null;
   closedSummary: ClosedSummary | null;
+  /** When the recap was queued, at the first close (spec 005 R9). */
+  recapQueuedAt: Date | null;
 }
 
 /** One planning period of a budget (data-model.md `budget_month`). */
@@ -61,6 +63,7 @@ export class BudgetMonth {
       closedAt: null,
       closedBy: null,
       closedSummary: null,
+      recapQueuedAt: null,
     });
   }
 
@@ -114,6 +117,15 @@ export class BudgetMonth {
     this.props.closedAt = now;
     this.props.closedBy = by;
     this.props.closedSummary = closedSummary;
+    // An old month brought in by an import is no news (spec 005 FR-029).
+    this.props.recapQueuedAt = now;
+  }
+
+  /** True the first time only: reopening and closing again sends no second recap. */
+  claimRecap(now: Date): boolean {
+    if (this.props.recapQueuedAt) return false;
+    this.props.recapQueuedAt = now;
+    return true;
   }
 
   /** Fills an empty month from a source (research R14). */

@@ -16,7 +16,6 @@ import {
 import {
   LocalDate,
   PaidAsPlannedRequest,
-  type TrackingView,
   TransactionCreate,
   TransactionPatch,
   type TransactionView,
@@ -33,6 +32,7 @@ import {
   AuthGuard,
   CurrentAuth,
 } from '../../../shared-kernel/presentation/auth.guard';
+import { withEtag } from '../../../shared-kernel/presentation/with-etag';
 import {
   ZodBody,
   ZodValidationPipe,
@@ -42,27 +42,6 @@ import { Transactions } from '../../application/use-cases/transactions';
 
 const MonthStart = new ZodValidationPipe(LocalDate);
 const Version = new ZodValidationPipe(z.coerce.number().int().min(1));
-
-/** Answers 304 when the month revision matches `If-None-Match` (research R4). */
-async function withEtag<T extends { revision: string }>(
-  res: Response,
-  ifNoneMatch: string | undefined,
-  revision: () => Promise<string | null>,
-  load: () => Promise<T>,
-): Promise<void> {
-  if (ifNoneMatch) {
-    const current = await revision();
-    if (current !== null && ifNoneMatch === `"${current}"`) {
-      res.setHeader('ETag', `"${current}"`);
-      res.status(304).end();
-      return;
-    }
-  }
-  const body = await load();
-  res.setHeader('ETag', `"${body.revision}"`);
-  res.setHeader('Cache-Control', 'private, no-cache');
-  res.status(200).json(body);
-}
 
 /** Spec 004 transactions and tracking (contracts/rest-api.md). */
 @Controller('budgets/:budgetId')
@@ -130,6 +109,7 @@ export class TransactionsController {
       ifNoneMatch,
       () => this.transactions.revision(auth, budgetId, monthStart),
       () => this.transactions.list(auth, budgetId, monthStart),
+      (body) => body.revision,
     );
   }
 
@@ -142,11 +122,12 @@ export class TransactionsController {
     @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res() res: Response,
   ): Promise<void> {
-    return withEtag<TrackingView>(
+    return withEtag(
       res,
       ifNoneMatch,
       () => this.transactions.revision(auth, budgetId, monthStart),
       () => this.tracking.execute(auth, budgetId, monthStart),
+      (body) => body.revision,
     );
   }
 

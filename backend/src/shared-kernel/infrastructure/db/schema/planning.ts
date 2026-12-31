@@ -151,6 +151,8 @@ export const budgetMonths = pgTable(
     }),
     /** Full unredacted summary frozen at close (FR-036). */
     closedSummary: jsonb('closed_summary').$type<Record<string, unknown>>(),
+    /** Set once, at the first close: the recap is never sent twice (spec 005 R9). */
+    recapQueuedAt: ts('recap_queued_at'),
   },
   (t) => [
     uniqueIndex('budget_month_period_unique').on(t.budgetId, t.periodStart),

@@ -25,6 +25,7 @@ import {
   type MonthRepository,
 } from '../../domain/ports/repositories';
 import { MonthWriter } from '../services/month-writer';
+import { PlanningHooks } from '../services/planning-hooks';
 import {
   summaryView,
   toPlanIncomes,
@@ -43,7 +44,10 @@ const ACTION_RECORD = {
  */
 @Injectable()
 export class ChangeMonthStatus {
-  constructor(private readonly writer: MonthWriter) {}
+  constructor(
+    private readonly writer: MonthWriter,
+    private readonly hooks: PlanningHooks,
+  ) {}
 
   execute(
     auth: AuthContext,
@@ -86,6 +90,8 @@ export class ChangeMonthStatus {
           labelSnapshot: null,
           changes: [{ field: 'status', old: before, new: ctx.month.status }],
         });
+        if (action === 'close' && ctx.month.claimRecap(ctx.now))
+          await this.hooks.monthClosed(ctx);
       },
       { allowClosed: action === 'reopen' },
     );

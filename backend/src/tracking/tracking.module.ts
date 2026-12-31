@@ -69,5 +69,12 @@ const adapters: Provider[] = [
     ImportTransactions,
     TrackingExportContributor,
   ],
+  // Spec 005's dashboard reads tracking through these.
+  exports: [
+    TrackingViews,
+    TRANSACTION_REPOSITORY,
+    SETTLEMENT_REPOSITORY,
+    RECURRING_RULE_REPOSITORY,
+  ],
 })
 export class TrackingModule {}
