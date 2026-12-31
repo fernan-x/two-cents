@@ -14,6 +14,7 @@ import { budgetsApi } from '@/features/budgets/api';
 import { DayStepper } from '@/features/budgets/components';
 import { formatDay } from '@/features/budgets/format';
 import { budgetKeys } from '@/features/budgets/query-keys';
+import { HabitSettings } from '@/features/habits/habit-settings';
 import { RecapSetting } from '@/features/dashboard/recap-setting';
 import { useBudget, useCan } from '@/features/budgets/use-can';
 
@@ -118,6 +119,7 @@ export function SettingsForm({ budget }: { budget: BudgetDetail }) {
         />
       ) : null}
       <RecapSetting budgetId={budget.id} />
+      <HabitSettings budgetId={budget.id} />
       {canDelete ? (
         <Button
           label={t('budgets.settings.delete')}

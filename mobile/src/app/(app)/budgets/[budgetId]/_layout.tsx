@@ -41,6 +41,8 @@ export default function BudgetLayout() {
           sheetAllowedDetents: [0.92],
         }}
       />
+      {/* Spec 006 */}
+      <Stack.Screen name="months/[monthStart]/review" options={{ title: t('habits.review.title') }} />
       <Stack.Screen name="months/[monthStart]/income" options={{ title: t('planning.income.title') }} />
       <Stack.Screen name="months/[monthStart]/history" options={{ title: t('planning.history.title') }} />
       <Stack.Screen name="months/index" options={{ title: t('planning.list.title') }} />

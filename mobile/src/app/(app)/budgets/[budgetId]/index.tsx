@@ -30,6 +30,8 @@ import { SavingsSection } from '@/features/dashboard/savings-section';
 import { TrendsSection } from '@/features/dashboard/trends-section';
 import { UnplannedSection } from '@/features/dashboard/unplanned-section';
 import { useDashboard } from '@/features/dashboard/use-dashboard';
+import { ReviewBadge, ReviewInvite } from '@/features/habits/review-parts';
+import { StreakCard } from '@/features/habits/streak-card';
 import { useIsOnline } from '@/features/planning/online';
 import { QUICK_ADD_SIZE } from '@/features/tracking/quick-add-button';
 import { SyncBanner } from '@/features/tracking/sync-banner';
@@ -102,6 +104,14 @@ function MonthDashboard({ budget }: { budget: BudgetDetail }) {
   // Someone who left the household cannot stay selected.
   const shown = who !== null && d?.members.some((m) => m.membershipId === who) ? who : null;
   const stale = !!data && (!!error || !online);
+  // Under the figures, never above them (spec 006 FR-005).
+  const habits =
+    monthStart === current.start || d?.status === 'active' ? (
+      <>
+        <ReviewInvite budgetId={budgetId} />
+        <StreakCard budgetId={budgetId} today={today} canWrite={canWrite} />
+      </>
+    ) : null;
 
   return (
     <FormScreen>
@@ -158,6 +168,7 @@ function MonthDashboard({ budget }: { budget: BudgetDetail }) {
       ) : null}
 
       {invite ? <NoPlanCard budgetId={budgetId} period={period} invite={invite} /> : null}
+      {d ? null : habits}
 
       {d ? (
         <DashProvider budgetId={budgetId} d={d} who={shown} month={month} canWrite={canWrite} online={online}>
@@ -169,7 +180,9 @@ function MonthDashboard({ budget }: { budget: BudgetDetail }) {
             />
           ) : null}
           <RecapLine />
+          <ReviewBadge budgetId={budgetId} monthStart={d.monthStart} />
           <Headline />
+          {habits}
           {/* A plan without any transaction: say how to start, right under the planned figures. */}
           {d.recent.length === 0 && d.status !== 'closed' && canWrite ? <EmptySection text={t('dashboard.empty.transactions')} /> : null}
           <AlertsSection />

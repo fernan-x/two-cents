@@ -14,7 +14,20 @@ import { registerForPush } from '@/notifications/push-registration';
 import { dashboardApi } from './api';
 import { dashboardKeys } from './query-keys';
 
-class NotificationsRefused extends Error {}
+export class NotificationsRefused extends Error {}
+
+/** Says why a notification switch stays off, and where to change it. */
+export function NotificationsDenied() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ThemedText type="small" accessibilityLiveRegion="polite">
+        {t('dashboard.recap.denied')}
+      </ThemedText>
+      <Button variant="link" label={t('dashboard.recap.openSettings')} onPress={() => void Linking.openSettings()} />
+    </>
+  );
+}
 
 /** My own end-of-month notification for this budget, off by default (FR-029). */
 export function RecapSetting({ budgetId }: { budgetId: string }) {
@@ -51,14 +64,7 @@ export function RecapSetting({ budgetId }: { budgetId: string }) {
           trackColor={{ true: theme.primary, false: theme.track }}
         />
       </View>
-      {refused ? (
-        <>
-          <ThemedText type="small" accessibilityLiveRegion="polite">
-            {t('dashboard.recap.denied')}
-          </ThemedText>
-          <Button variant="link" label={t('dashboard.recap.openSettings')} onPress={() => void Linking.openSettings()} />
-        </>
-      ) : null}
+      {refused ? <NotificationsDenied /> : null}
       <ErrorBanner message={change.error && !refused ? errorMessage(t, change.error) : null} />
     </View>
   );

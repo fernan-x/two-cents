@@ -50,3 +50,11 @@ export function AmountField({
     />
   );
 }
+
+/** Minor units to the text an amount field shows: "1250" → "12,50". */
+export function amountInputText(minor: string, language: string): string {
+  const negative = minor.startsWith('-');
+  const digits = minor.replace('-', '').padStart(3, '0');
+  const text = `${digits.slice(0, -2)}${language === 'en' ? '.' : ','}${digits.slice(-2)}`;
+  return negative ? `-${text}` : text;
+}

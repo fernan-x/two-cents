@@ -70,7 +70,7 @@ export default function PendingScreen() {
         const closed = error instanceof ApiError && error.code === 'MONTH_CLOSED';
         return (
           <Card key={m.mutationId}>
-            <ThemedText type="smallBold">{vars.body?.label ?? t('tracking.detail.title')}</ThemedText>
+            <ThemedText type="smallBold">{'day' in vars ? t('habits.streak.nothing') : (vars.body?.label ?? t('tracking.detail.title'))}</ThemedText>
             <ThemedText type="small" themeColor="danger">
               {errorMessage(t, error)}
             </ThemedText>

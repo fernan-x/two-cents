@@ -15,7 +15,7 @@ import { Card } from '@/components/ui';
 import { MinTouchTarget, Spacing } from '@/constants/theme';
 import { ChoiceRow } from '@/features/budgets/components';
 import { formatMinor } from '@/features/budgets/format';
-import { AmountField, readAmount } from '@/features/planning/amount-field';
+import { AmountField, readAmount, amountInputText } from '@/features/planning/amount-field';
 import { planningApi } from '@/features/planning/api';
 import { askConflict, staleCurrent } from '@/features/planning/conflict-dialog';
 import { FormulaInput, type FormulaValue, readFormula } from '@/features/planning/formula-input';
@@ -30,14 +30,6 @@ import { OfflineBanner } from '@/features/planning/offline-banner';
 
 const GROUPS: Group[] = ['personal', 'recurring_shared', 'one_off_shared'];
 const KINDS: Kind[] = ['expense', 'savings'];
-
-/** Minor units to the text an amount field shows: "1250" → "12,50". */
-function toInput(minor: string, language: string): string {
-  const negative = minor.startsWith('-');
-  const digits = minor.replace('-', '').padStart(3, '0');
-  const text = `${digits.slice(0, -2)}${language === 'en' ? '.' : ','}${digits.slice(-2)}`;
-  return negative ? `-${text}` : text;
-}
 
 /**
  * Add or edit a budget line (US1, US3, US4; FR-012 to FR-023). Personal lines take one amount and may
@@ -107,21 +99,21 @@ function LineForm({
   const [payer, setPayer] = useState<string | null>(line?.payerMembershipId ?? null);
   const [amountInput, setAmountInput] = useState<FormulaValue>(() =>
     line?.formula
-      ? { frequency: line.formula.kind, base: toInput(line.formula.baseMinor, i18n.language), factor: String(line.formula.factor) }
+      ? { frequency: line.formula.kind, base: amountInputText(line.formula.baseMinor, i18n.language), factor: String(line.formula.factor) }
       : {
           frequency: 'monthly',
-          base: line && (line.group === 'personal' || line.splitMode !== 'custom') ? toInput(line.totalMinor, i18n.language) : '',
+          base: line && (line.group === 'personal' || line.splitMode !== 'custom') ? amountInputText(line.totalMinor, i18n.language) : '',
           factor: '2',
         },
   );
   const [total, setTotal] = useState(
-    line && line.group !== 'personal' && line.splitMode === 'custom' ? toInput(line.totalMinor, i18n.language) : '',
+    line && line.group !== 'personal' && line.splitMode === 'custom' ? amountInputText(line.totalMinor, i18n.language) : '',
   );
   const [shares, setShares] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       detail.members.map((m) => {
         const s = line?.shares.find((x) => x.membershipId === m.membershipId);
-        return [m.membershipId, s && line?.group !== 'personal' ? toInput(s.amountMinor, i18n.language) : ''];
+        return [m.membershipId, s && line?.group !== 'personal' ? amountInputText(s.amountMinor, i18n.language) : ''];
       }),
     ),
   );
@@ -132,7 +124,7 @@ function LineForm({
       line?.subItems.map((s) => ({
         key: s.id,
         label: s.label,
-        amount: s.amountMinor ? toInput(s.amountMinor, i18n.language) : '',
+        amount: s.amountMinor ? amountInputText(s.amountMinor, i18n.language) : '',
       })) ?? [],
   );
   const [isPrivate, setIsPrivate] = useState(line?.isPrivate ?? false);
