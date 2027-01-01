@@ -3,6 +3,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  Inject,
   Param,
   ParseUUIDPipe,
   Post,
@@ -18,6 +19,8 @@ import {
   InvitationsQuery,
   type InvitationsResponse,
   PutPushDeviceRequest,
+  PutWebPushRequest,
+  type WebPushKey,
 } from '@two-cents/shared/contracts';
 import type { Response } from 'express';
 import type { z } from 'zod';
@@ -26,6 +29,11 @@ import {
   AuthGuard,
   CurrentAuth,
 } from '../../../shared-kernel/presentation/auth.guard';
+import {
+  WEB_SETTINGS,
+  type WebSettings,
+} from '../../../shared-kernel/application/ports';
+import { DomainError } from '../../../shared-kernel/domain/domain-error';
 import {
   ZodBody,
   ZodQuery,
@@ -156,7 +164,7 @@ export class InviteeInvitationsController {
   }
 }
 
-/** Push token of the current session (research R8). */
+/** Phone or browser of the current session (002 R8, 007 R12). */
 @Controller('me/push-devices')
 @UseGuards(AuthGuard)
 export class PushDevicesController {
@@ -171,12 +179,39 @@ export class PushDevicesController {
     @CurrentAuth() auth: AuthContext,
     @ZodBody(PutPushDeviceRequest) body: z.infer<typeof PutPushDeviceRequest>,
   ): Promise<void> {
-    await this.register.execute(auth, body);
+    const { expoPushToken, ...rest } = body;
+    await this.register.execute(auth, { target: expoPushToken, ...rest });
+  }
+
+  @Put('web')
+  @HttpCode(204)
+  async putBrowser(
+    @CurrentAuth() auth: AuthContext,
+    @ZodBody(PutWebPushRequest) body: z.infer<typeof PutWebPushRequest>,
+  ): Promise<void> {
+    await this.register.execute(auth, {
+      target: { endpoint: body.endpoint, ...body.keys },
+      platform: 'web',
+      timeZone: body.timeZone,
+    });
   }
 
   @Delete('current')
   @HttpCode(204)
   async deleteCurrent(@CurrentAuth() auth: AuthContext): Promise<void> {
     await this.unregister.execute(auth);
+  }
+}
+
+/** What a browser needs to subscribe to this server's notifications. */
+@Controller('push')
+@UseGuards(AuthGuard)
+export class WebPushKeyController {
+  constructor(@Inject(WEB_SETTINGS) private readonly web: WebSettings) {}
+
+  @Get('web-key')
+  key(): WebPushKey {
+    if (!this.web.pushPublicKey) throw new DomainError('NOT_FOUND');
+    return { publicKey: this.web.pushPublicKey };
   }
 }

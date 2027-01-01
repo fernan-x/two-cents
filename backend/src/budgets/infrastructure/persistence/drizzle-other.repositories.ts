@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { LocalDate } from '@two-cents/shared/domain';
+import type { PushTarget } from '../../../shared-kernel/domain/push-target';
 import { DrizzleTransactionRunner } from '../../../shared-kernel/infrastructure/db/drizzle-transaction-runner';
 import {
   inviteCodeFailures,
@@ -132,24 +133,50 @@ export class DrizzleMembershipEventLog implements MembershipEventLog {
   }
 }
 
+/** The table's check guarantees one or the other, and the keys with the address. */
+const targetOf = (row: typeof pushDevices.$inferSelect): PushTarget =>
+  row.expoPushToken ?? {
+    endpoint: row.webEndpoint!,
+    p256dh: row.webP256dh!,
+    auth: row.webAuth!,
+  };
+
 @Injectable()
 export class DrizzlePushDeviceRepository implements PushDeviceRepository {
   constructor(private readonly db: DrizzleTransactionRunner) {}
 
-  async upsertForSession(device: PushDevice): Promise<void> {
+  async upsertForSession({ target, ...device }: PushDevice): Promise<void> {
+    const columns =
+      typeof target === 'string'
+        ? {
+            expoPushToken: target,
+            webEndpoint: null,
+            webP256dh: null,
+            webAuth: null,
+          }
+        : {
+            expoPushToken: null,
+            webEndpoint: target.endpoint,
+            webP256dh: target.p256dh,
+            webAuth: target.auth,
+          };
     await this.db.run(async () => {
       const ex = this.db.executor();
-      // A token belongs to one session: the latest that registered it.
+      // A phone or browser belongs to one session: the latest that registered it.
       await ex
         .delete(pushDevices)
-        .where(eq(pushDevices.expoPushToken, device.expoPushToken));
+        .where(
+          typeof target === 'string'
+            ? eq(pushDevices.expoPushToken, target)
+            : eq(pushDevices.webEndpoint, target.endpoint),
+        );
       await ex
         .insert(pushDevices)
-        .values(device)
+        .values({ ...device, ...columns })
         .onConflictDoUpdate({
           target: pushDevices.sessionId,
           set: {
-            expoPushToken: device.expoPushToken,
+            ...columns,
             platform: device.platform,
             timeZone: device.timeZone,
             updatedAt: device.updatedAt,
@@ -165,11 +192,26 @@ export class DrizzlePushDeviceRepository implements PushDeviceRepository {
       .where(eq(pushDevices.sessionId, sessionId));
   }
 
-  async tokensForUsers(userIds: readonly string[]): Promise<string[]> {
+  async targetsForUsers(userIds: readonly string[]): Promise<PushTarget[]> {
+    return (await this.signedIn(userIds)).map(targetOf);
+  }
+
+  async listForUser(userId: string) {
+    return (await this.signedIn([userId])).map((row) => ({
+      target: targetOf(row),
+      platform: row.platform,
+      timeZone: row.timeZone,
+      updatedAt: row.updatedAt,
+    }));
+  }
+
+  private async signedIn(
+    userIds: readonly string[],
+  ): Promise<Array<typeof pushDevices.$inferSelect>> {
     if (userIds.length === 0) return [];
     const rows = await this.db
       .executor()
-      .select({ token: pushDevices.expoPushToken })
+      .select({ device: pushDevices })
       .from(pushDevices)
       .innerJoin(sessions, eq(sessions.id, pushDevices.sessionId))
       .where(
@@ -178,7 +220,7 @@ export class DrizzlePushDeviceRepository implements PushDeviceRepository {
           isNull(sessions.revokedAt),
         ),
       );
-    return rows.flatMap((r) => r.token ?? []);
+    return rows.map((r) => r.device);
   }
 }
 

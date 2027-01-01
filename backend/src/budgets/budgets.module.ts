@@ -10,6 +10,7 @@ import {
   InvitationsController,
   InviteeInvitationsController,
   PushDevicesController,
+  WebPushKeyController,
 } from './presentation/http/invitations.controller';
 import { InvitePageController } from './infrastructure/invite-page/invite-page.controller';
 import { MembersController } from './presentation/http/members.controller';
@@ -24,6 +25,7 @@ import { MembersController } from './presentation/http/members.controller';
     InvitationsController,
     InviteeInvitationsController,
     PushDevicesController,
+    WebPushKeyController,
     InvitePageController,
   ],
   providers: [BudgetAccessGuard],

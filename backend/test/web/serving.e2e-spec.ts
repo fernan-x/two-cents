@@ -13,6 +13,7 @@ describe('serving the web app', () => {
     mkdirSync(join(dist, 'assets'));
     writeFileSync(join(dist, 'index.html'), '<title>The app</title>');
     writeFileSync(join(dist, 'sw.js'), '// worker');
+    writeFileSync(join(dist, 'manifest.webmanifest'), '{}');
     writeFileSync(join(dist, 'assets', 'index-abc123.js'), '// code');
     process.env.WEB_DIST_DIR = dist;
     e2e = await createE2eApp();
@@ -46,6 +47,9 @@ describe('serving the web app', () => {
     );
     expect(asset.headers['content-type']).toMatch(/javascript/);
     expect((await get('/sw.js')).headers['cache-control']).toBe('no-cache');
+    const manifest = await get('/manifest.webmanifest');
+    expect(manifest.headers['cache-control']).toBe('no-cache');
+    expect(manifest.headers['content-type']).toMatch(/manifest\+json/);
   });
 
   it('a file of an older version is missing, not the page', async () => {

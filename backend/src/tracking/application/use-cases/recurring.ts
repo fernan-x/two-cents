@@ -478,16 +478,20 @@ export class MaterializeRecurring implements OnModuleInit {
       const members = (await this.memberships.listByBudget(budgetId)).filter(
         (m) => m.isCurrent && m.userId,
       );
-      const tokens = await this.devices.tokensForUsers(
+      const to = await this.devices.targetsForUsers(
         members.map((m) => m.userId!),
       );
-      if (tokens.length)
+      if (to.length)
         await this.push.send([
           {
-            to: tokens,
+            to,
             title: 'Two Cents',
             body: "Une opération récurrente n'a pas pu être créée : le mois est clôturé.",
-            data: { budgetId, kind: 'recurring_skipped' },
+            data: {
+              budgetId,
+              kind: 'recurring_skipped',
+              url: `/budgets/${budgetId}`,
+            },
           },
         ]);
     } catch (error) {

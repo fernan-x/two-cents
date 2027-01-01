@@ -1,4 +1,5 @@
 import type { LocalDate } from '@two-cents/shared/domain';
+import type { PushTarget } from '../../../shared-kernel/domain/push-target';
 import type { Budget } from '../entities/budget';
 import type { Invitation } from '../entities/invitation';
 import type { MemberIncome } from '../entities/member-income';
@@ -127,19 +128,22 @@ export interface PushDevice {
   id: string;
   userId: string;
   sessionId: string;
-  expoPushToken: string;
-  platform: 'ios' | 'android';
+  target: PushTarget;
+  platform: 'ios' | 'android' | 'web';
   /** IANA zone; null when the app did not say. */
   timeZone: string | null;
   updatedAt: Date;
 }
 
 export interface PushDeviceRepository {
-  /** One device per session; a token moves to the latest session that registers it. */
+  /** One device per session; a target moves to the latest session that registers it. */
   upsertForSession(device: PushDevice): Promise<void>;
   deleteForSession(sessionId: string): Promise<void>;
-  /** Tokens of the users' signed-in sessions. */
-  tokensForUsers(userIds: readonly string[]): Promise<string[]>;
+  /** Phones and browsers of the users' signed-in sessions. */
+  targetsForUsers(userIds: readonly string[]): Promise<PushTarget[]>;
+  listForUser(
+    userId: string,
+  ): Promise<Array<Omit<PushDevice, 'id' | 'sessionId' | 'userId'>>>;
 }
 export const PUSH_DEVICE_REPOSITORY = Symbol('PushDeviceRepository');
 

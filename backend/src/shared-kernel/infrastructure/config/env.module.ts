@@ -14,6 +14,7 @@ import { ENV, type Env, loadEnv } from './env';
           .map((o) => o.trim().replace(/\/+$/, ''))
           .filter(Boolean),
         secureCookies: env.NODE_ENV === 'production',
+        pushPublicKey: env.VAPID_PUBLIC_KEY || null,
       }),
     },
   ],

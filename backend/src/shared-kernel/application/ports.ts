@@ -1,4 +1,5 @@
 import type { OutboxPayloads, OutboxTopic } from '@two-cents/shared/contracts';
+import type { PushTarget } from '../domain/push-target';
 
 export interface Clock {
   now(): Date;
@@ -25,6 +26,8 @@ export interface WebSettings {
   origins: readonly string[];
   /** False only over plain http, in development and tests. */
   secureCookies: boolean;
+  /** What browsers need to subscribe to notifications; null = notifications are off. */
+  pushPublicKey: string | null;
 }
 export const WEB_SETTINGS = Symbol('WebSettings');
 
@@ -39,8 +42,7 @@ export interface EventPublisher {
 export const EVENT_PUBLISHER = Symbol('EventPublisher');
 
 export interface PushMessage {
-  /** Expo push tokens. */
-  to: string[];
+  to: PushTarget[];
   title: string;
   body: string;
   data?: Record<string, string>;

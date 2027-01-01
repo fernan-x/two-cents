@@ -161,8 +161,8 @@ export class BudgetNotificationsHandler {
     message: { title: string; body: string; data?: Record<string, string> },
   ): Promise<void> {
     try {
-      const tokens = await this.devices.tokensForUsers(userIds);
-      if (tokens.length > 0) await this.push.send([{ to: tokens, ...message }]);
+      const to = await this.devices.targetsForUsers(userIds);
+      if (to.length > 0) await this.push.send([{ to, ...message }]);
     } catch (error) {
       this.logger.warn({ err: (error as Error).message }, 'push not delivered');
     }
