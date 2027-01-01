@@ -1,7 +1,9 @@
 # Two Cents Constitution
 
-Two Cents is a mobile app that lets a household (usually a couple) plan its monthly
-budget together, track actual spending against it, and see where the month stands at a glance.
+Two Cents is a web app, designed for phones first, that lets a household (usually a couple) plan
+its monthly budget together, track actual spending against it, and see where the month stands at a
+glance. It replaces the Expo phone app, which is retired once the web app offers every feature.
+"The app" means the web app and, until its retirement, the phone app.
 Principles are listed in priority order: when two principles conflict, the lower number wins.
 
 ## Core Principles
@@ -41,18 +43,25 @@ before a household does.
 - Users MUST be able to export all their data and delete their account from inside the app.
 - Bank credentials MUST NEVER be stored.
 - Secrets and tokens on the device MUST live in secure storage (Keychain / Keystore via
-  `expo-secure-store`), never in plain storage. Server secrets come from environment variables
+  `expo-secure-store`), never in plain storage. In a browser, long-lived session secrets MUST NOT
+  be readable by code running in the page, and requests forged by other sites MUST be refused.
+- Budget data kept on a device or in a browser MUST be erased on sign-out or loss of access.
+- Server secrets come from environment variables
   and MUST NOT be committed.
 - Logs, analytics events and error reports MUST NOT contain amounts, labels, or personal data.
 
 **Rationale**: Two people's money in one place is sensitive; a leak is the worst failure.
 
-### IV. Mobile-First & Native-Feeling
+### IV. Mobile-First, Comfortable on Desktop
 
-- The phone is the primary device. Screens MUST use platform navigation patterns (native
-  tabs, stacks, sheets).
-- Every screen MUST respect safe areas, support Dynamic Type / font scaling, support dark
-  mode, and use haptics for meaningful confirmations.
+- The phone is the primary device. Every screen MUST be designed for a phone-sized screen first
+  and be fully usable from 320 CSS pixels wide, without horizontal page scrolling.
+- Desktop layouts MUST use the available width (persistent navigation, several columns, details
+  beside lists) and MUST offer the same features as the phone layout.
+- The app MUST behave as people expect of a browser: each screen has its own address, and Back,
+  Forward and reload work. Addresses MUST NOT contain amounts, labels or names.
+- Every screen MUST respect safe areas, support text enlarged to 200%, support dark mode and
+  reduced motion, and visibly confirm meaningful actions.
 - Recording a transaction MUST take under 10 seconds from opening the app; any feature that
   touches this flow MUST state how it keeps the budget.
 
@@ -91,7 +100,8 @@ before a household does.
 ### VIII. Accessible
 
 - Every interactive element MUST have an accessibility label and a touch target of at least
-  44×44 pt.
+  44×44 CSS pixels (pt in the phone app).
+- Every web action MUST be possible with a keyboard alone, with visible focus.
 - Text and UI contrast MUST meet WCAG 2.2 AA (4.5:1 for text, 3:1 for large text and UI parts).
 - Meaning MUST NEVER be carried by color alone (e.g. over-budget also shows an icon or label).
 
@@ -118,14 +128,18 @@ before a household does.
 
 ## Technology & Architecture Constraints
 
-- **Mobile**: React Native via Expo (managed workflow) + Expo Router + TypeScript, in
-  `mobile/`. Native capabilities MUST come from Expo SDK modules first; leaving the managed
+- **Web**: React + TypeScript, in `web/`. The first web plan decides the build tool, router and
+  styling approach, and justifies each under Principle X.
+- **Mobile (being retired)**: React Native via Expo (managed workflow) + Expo Router + TypeScript,
+  in `mobile/`. Until the web app reaches parity, `mobile/` MUST keep working and receives fixes
+  only; new features are built in `web/`. The plan that retires it MUST document how members are
+  told and how transactions not yet synced are kept. Native capabilities MUST come from Expo SDK modules first; leaving the managed
   workflow requires a constitution amendment. Mobile builds go through EAS.
 - **Backend**: NestJS 12 + TypeScript, in `backend/`, tested with Jest (unit) and Supertest
   (e2e).
 - **Shared code**: domain functions (Principle II) and API schemas (Principle VII) MUST live in
-  shared TypeScript package(s) consumed by both `backend/` and `mobile/`. The first plan that
-  needs them decides the location.
+  shared TypeScript package(s) consumed by `backend/`, `web/` and `mobile/`, in
+  `packages/shared`.
 - **Package manager**: pnpm with committed lockfiles; CI and Docker installs MUST use
   `--frozen-lockfile`.
 - **Runtime**: Node.js 24.9+ (pinned in `.node-version`, `engines` and the Dockerfile). The
@@ -136,13 +150,14 @@ before a household does.
 ## Development Workflow & Quality Gates
 
 - Commits MUST follow Conventional Commits with a scope and issue reference,
-  e.g. `feat(mobile): add quick expense sheet [#12]`.
+  e.g. `feat(web): add quick expense sheet [#12]`.
 - Feature work follows Spec Kit: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` →
   `/speckit-implement`. Every plan MUST include a Constitution Check against Principles I–X.
 - Before merge to `main`, each touched package MUST pass lint, a typecheck, and its test
   suites (including `pnpm test:e2e` for the backend).
 - UI changes MUST be checked in light and dark mode, at the largest font scale, and with a
-  screen reader on at least one platform before merge.
+  screen reader on at least one platform before merge. Web UI changes MUST also be checked at a
+  phone width and a desktop width, and with a keyboard alone.
 - Formatting is settled by the repo's Prettier/ESLint configs.
 
 ## Governance
@@ -158,4 +173,7 @@ before a household does.
 - Compliance: every plan's Constitution Check and every review MUST verify Principles I–X.
   Any deviation MUST be listed with justification in the plan's Complexity Tracking section.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2026-11-16
+**Amendment 3.0.0 rationale**: One web app reaches every device, lets an invited partner join
+without installing anything, and leaves a single app to maintain.
+
+**Version**: 3.0.0 | **Ratified**: 2026-11-16 | **Last Amended**: 2027-01-01
