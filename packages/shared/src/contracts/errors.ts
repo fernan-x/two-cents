@@ -72,6 +72,8 @@ export const ErrorCode = z.enum([
   'SETTLEMENT_EXCEEDS_BALANCE',
   // Spec 005
   'NOT_CONTRIBUTING',
+  // Spec 006
+  'REVIEW_NOT_AVAILABLE',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

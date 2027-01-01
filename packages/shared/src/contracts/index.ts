@@ -19,3 +19,5 @@ export * from './transaction-hints';
 export * from './recurring';
 export * from './transaction-imports';
 export * from './dashboard';
+export * from './habits';
+export * from './goals';

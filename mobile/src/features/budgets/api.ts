@@ -53,7 +53,7 @@ export const budgetsApi = {
   acceptInvitation: (c: string) => apiRequest('POST', `${code(c)}/accept`, { schema: AcceptInvitationResponse }),
   declineInvitation: (c: string) => apiRequest('POST', `${code(c)}/decline`),
 
-  registerPushDevice: (expoPushToken: string, platform: 'ios' | 'android') =>
-    apiRequest('PUT', '/v1/me/push-devices', { body: { expoPushToken, platform } }),
+  registerPushDevice: (expoPushToken: string, platform: 'ios' | 'android', timeZone?: string) =>
+    apiRequest('PUT', '/v1/me/push-devices', { body: { expoPushToken, platform, timeZone } }),
   unregisterPushDevice: () => apiRequest('DELETE', '/v1/me/push-devices/current'),
 };

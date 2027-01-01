@@ -9,9 +9,11 @@ import { SettingsForm } from '@/app/(app)/budgets/[budgetId]/settings/index';
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ budgetId: '00000000-0000-7000-8000-0000000000b1' }),
   useRouter: () => ({ replace: jest.fn(), push: jest.fn(), back: jest.fn() }),
+  useIsFocused: () => false,
 }));
 jest.mock('@/features/budgets/api', () => ({ budgetsApi: {} }));
 jest.mock('@/features/dashboard/api', () => ({ dashboardApi: { recap: async () => ({ enabled: false }) } }));
+jest.mock('@/features/habits/api', () => ({ habitsApi: { view: jest.fn(() => new Promise(() => undefined)) } }));
 jest.mock('@/notifications/push-registration', () => ({ registerForPush: jest.fn() }));
 
 const people = {

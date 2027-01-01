@@ -7,6 +7,7 @@ export const LOCK_KEYS = {
   purgeBudgets: 1_002_038, // spec 002, FR-038b
   outboxRetention: 1_002_900, // spec 002, research R9
   materializeRecurring: 1_004_036, // spec 004, FR-036
+  sendNudges: 1_006_026, // spec 006, FR-026
 } as const;
 
 /**

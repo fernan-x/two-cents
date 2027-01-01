@@ -45,5 +45,7 @@ const adapters: Provider[] = [
     Recap,
     DashboardExportContributor,
   ],
+  // Spec 006 checks the tag a review was based on, and counts late payments.
+  exports: [GetDashboard],
 })
 export class DashboardModule {}

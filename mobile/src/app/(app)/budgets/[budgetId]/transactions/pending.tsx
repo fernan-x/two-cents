@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useBudget } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { askClosedMonth } from '@/features/tracking/closed-month-dialog';
 import { todayIn , monthStartOf } from '@/features/tracking/month-of';
@@ -63,14 +64,14 @@ export default function PendingScreen() {
     <FormScreen>
       <Stack.Screen options={{ title: t('tracking.toResolve') }} />
       {pending.length ? <SyncBadge /> : null}
-      {mine.length === 0 ? <ThemedText themeColor="textSecondary">{t('tracking.list.empty')}</ThemedText> : null}
+      {mine.length === 0 ? <EmptyNote budgetId={budgetId} text={t('tracking.list.empty')} /> : null}
       {mine.map((m) => {
         const vars = m.state.variables as Partial<CreateVars>;
         const error = m.state.error;
         const closed = error instanceof ApiError && error.code === 'MONTH_CLOSED';
         return (
           <Card key={m.mutationId}>
-            <ThemedText type="smallBold">{vars.body?.label ?? t('tracking.detail.title')}</ThemedText>
+            <ThemedText type="smallBold">{'day' in vars ? t('habits.streak.nothing') : (vars.body?.label ?? t('tracking.detail.title'))}</ThemedText>
             <ThemedText type="small" themeColor="danger">
               {errorMessage(t, error)}
             </ThemedText>

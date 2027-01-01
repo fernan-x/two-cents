@@ -13,6 +13,7 @@ import { Card } from '@/components/ui';
 import { FontFamily, MinTouchTarget, Spacing } from '@/constants/theme';
 import { formatMinor } from '@/features/budgets/format';
 import { useBudget, useCan } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { monthTitle } from '@/features/planning/month-label';
 import { OverrunBadge } from '@/features/planning/overrun-badge';
@@ -54,7 +55,7 @@ export default function MonthListScreen() {
       {months.isPending ? <ActivityIndicator accessibilityLabel={t('common.loading')} /> : null}
       <ErrorBanner message={months.error ? errorMessage(t, months.error) : null} />
       {months.data && items.length === 0 ? (
-        <ThemedText themeColor="textSecondary">{t('planning.list.empty')}</ThemedText>
+        <EmptyNote budgetId={budgetId} text={t('planning.list.empty')} />
       ) : null}
       {items.map((m) => (
         <MonthCard

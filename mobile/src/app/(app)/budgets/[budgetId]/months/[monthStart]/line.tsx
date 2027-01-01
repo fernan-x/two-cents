@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Category, Group, Kind, LineView, MonthDetail, SplitMode, UpdateLineRequest } from '@two-cents/shared/contracts';
 import { computeShares, needsScope } from '@two-cents/shared/domain';
 import * as Haptics from 'expo-haptics';
@@ -15,7 +15,8 @@ import { Card } from '@/components/ui';
 import { MinTouchTarget, Spacing } from '@/constants/theme';
 import { ChoiceRow } from '@/features/budgets/components';
 import { formatMinor } from '@/features/budgets/format';
-import { AmountField, readAmount } from '@/features/planning/amount-field';
+import { goalsQuery } from '@/features/goals/use-goals';
+import { AmountField, readAmount, amountInputText } from '@/features/planning/amount-field';
 import { planningApi } from '@/features/planning/api';
 import { askConflict, staleCurrent } from '@/features/planning/conflict-dialog';
 import { FormulaInput, type FormulaValue, readFormula } from '@/features/planning/formula-input';
@@ -30,14 +31,6 @@ import { OfflineBanner } from '@/features/planning/offline-banner';
 
 const GROUPS: Group[] = ['personal', 'recurring_shared', 'one_off_shared'];
 const KINDS: Kind[] = ['expense', 'savings'];
-
-/** Minor units to the text an amount field shows: "1250" → "12,50". */
-function toInput(minor: string, language: string): string {
-  const negative = minor.startsWith('-');
-  const digits = minor.replace('-', '').padStart(3, '0');
-  const text = `${digits.slice(0, -2)}${language === 'en' ? '.' : ','}${digits.slice(-2)}`;
-  return negative ? `-${text}` : text;
-}
 
 /**
  * Add or edit a budget line (US1, US3, US4; FR-012 to FR-023). Personal lines take one amount and may
@@ -93,6 +86,7 @@ function LineForm({
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const client = useQueryClient();
   const me = detail.members.find((m) => m.isMe);
   const currency = detail.currency;
   const money = (minor: string) => formatMinor(minor, currency, i18n.language);
@@ -107,21 +101,21 @@ function LineForm({
   const [payer, setPayer] = useState<string | null>(line?.payerMembershipId ?? null);
   const [amountInput, setAmountInput] = useState<FormulaValue>(() =>
     line?.formula
-      ? { frequency: line.formula.kind, base: toInput(line.formula.baseMinor, i18n.language), factor: String(line.formula.factor) }
+      ? { frequency: line.formula.kind, base: amountInputText(line.formula.baseMinor, i18n.language), factor: String(line.formula.factor) }
       : {
           frequency: 'monthly',
-          base: line && (line.group === 'personal' || line.splitMode !== 'custom') ? toInput(line.totalMinor, i18n.language) : '',
+          base: line && (line.group === 'personal' || line.splitMode !== 'custom') ? amountInputText(line.totalMinor, i18n.language) : '',
           factor: '2',
         },
   );
   const [total, setTotal] = useState(
-    line && line.group !== 'personal' && line.splitMode === 'custom' ? toInput(line.totalMinor, i18n.language) : '',
+    line && line.group !== 'personal' && line.splitMode === 'custom' ? amountInputText(line.totalMinor, i18n.language) : '',
   );
   const [shares, setShares] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       detail.members.map((m) => {
         const s = line?.shares.find((x) => x.membershipId === m.membershipId);
-        return [m.membershipId, s && line?.group !== 'personal' ? toInput(s.amountMinor, i18n.language) : ''];
+        return [m.membershipId, s && line?.group !== 'personal' ? amountInputText(s.amountMinor, i18n.language) : ''];
       }),
     ),
   );
@@ -132,7 +126,7 @@ function LineForm({
       line?.subItems.map((s) => ({
         key: s.id,
         label: s.label,
-        amount: s.amountMinor ? toInput(s.amountMinor, i18n.language) : '',
+        amount: s.amountMinor ? amountInputText(s.amountMinor, i18n.language) : '',
       })) ?? [],
   );
   const [isPrivate, setIsPrivate] = useState(line?.isPrivate ?? false);
@@ -280,8 +274,13 @@ function LineForm({
   const remove = useMonthMutation(budgetId, monthStart, () =>
     planningApi.deleteLine(budgetId, monthStart, line!.id, line!.version),
   );
-  function confirmDelete() {
-    Alert.alert(t('planning.line.deleteConfirmTitle', { label: line!.label }), t('planning.line.deleteConfirmBody'), [
+  async function confirmDelete() {
+    // What it put in a jar leaves with it: said before, not after (spec 006 US5).
+    const goals = line!.kind === 'savings' ? await client.fetchQuery(goalsQuery(budgetId)).catch(() => null) : null;
+    const goalId = goals?.lines.find((l) => l.seriesId === line!.seriesId)?.goalId;
+    const goal = goals?.goals.find((g) => g.id === goalId)?.name;
+    const body = [t('planning.line.deleteConfirmBody'), goal ? t('goals.lineDeleted', { goal }) : null].filter(Boolean).join('\n\n');
+    Alert.alert(t('planning.line.deleteConfirmTitle', { label: line!.label }), body, [
       { text: t('planning.line.cancel'), style: 'cancel' },
       {
         text: t('planning.line.delete'),
@@ -440,7 +439,7 @@ function LineForm({
       <ErrorBanner message={error ? errorMessage(t, error) : null} />
       <Button label={t('planning.line.save')} disabled={!valid} loading={save.isPending} onPress={() => void submit()} />
       {line ? (
-        <Button label={t('planning.line.delete')} variant="danger" loading={remove.isPending} onPress={confirmDelete} />
+        <Button label={t('planning.line.delete')} variant="danger" loading={remove.isPending} onPress={() => void confirmDelete()} />
       ) : null}
     </FormScreen>
   );

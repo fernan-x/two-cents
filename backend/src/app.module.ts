@@ -3,6 +3,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { BudgetsModule } from './budgets/budgets.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { HabitsModule } from './habits/habits.module';
 import { IdentityModule } from './identity/identity.module';
 import { PlanningModule } from './planning/planning.module';
 import { TrackingModule } from './tracking/tracking.module';
@@ -33,6 +34,7 @@ import { WellKnownModule } from './shared-kernel/infrastructure/well-known/well-
     PlanningModule,
     TrackingModule,
     DashboardModule,
+    HabitsModule,
     WellKnownModule,
   ],
 })

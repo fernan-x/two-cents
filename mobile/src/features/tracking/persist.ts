@@ -3,6 +3,8 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { Persister, PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
 import Storage from 'expo-sqlite/kv-store';
 
+import { isHabitsKey } from '@/features/habits/query-keys';
+
 import { isTrackingKey } from './query-keys';
 import { isTrackingMutation } from './mutations';
 
@@ -23,7 +25,7 @@ function isSavedKey(key: QueryKey): boolean {
   if (key[0] !== 'budgets') return false;
   if (key[1] === 'mine' || key[2] === 'detail' || key[2] === 'dashboard') return true;
   if (key[2] === 'planning') return key[3] === 'month' || key[3] === 'categories';
-  return isTrackingKey(key);
+  return isTrackingKey(key) || isHabitsKey(key);
 }
 
 /** Drops queries saved too long ago when the cache is restored; keeps every write. */

@@ -5,6 +5,7 @@ import { FormScreen } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
 import { Card, SectionHeader } from '@/components/ui';
 import { formatMinor } from '@/features/budgets/format';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { EnvelopeCard } from '@/features/tracking/tracking-cards';
 import { TransactionRow } from '@/features/tracking/transaction-row';
 import { useMonthTransactions, useTracking } from '@/features/tracking/use-tracking';
@@ -35,7 +36,7 @@ export default function EnvelopeScreen() {
       ) : null}
       <SectionHeader title={t('tracking.list.title')} />
       <Card>
-        {rows.length === 0 ? <ThemedText themeColor="textSecondary">{t('tracking.list.empty')}</ThemedText> : null}
+        {rows.length === 0 ? <EmptyNote budgetId={budgetId} text={t('tracking.list.empty')} /> : null}
         {rows.map((r) => (
           <TransactionRow
             key={r.id}

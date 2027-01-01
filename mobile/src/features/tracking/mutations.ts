@@ -1,6 +1,7 @@
 import type { Mutation, QueryClient } from '@tanstack/react-query';
 import type {
   FullTransactionView,
+  HabitsView,
   MonthTransactionsView,
   TransactionCreate,
   TransactionPatch,
@@ -9,6 +10,9 @@ import type {
 
 import { ApiError } from '@/auth/api-client';
 
+import { habitsApi } from '@/features/habits/api';
+import { markCheckedIn, todayOf } from '@/features/habits/check-in';
+import { habitsKeys } from '@/features/habits/query-keys';
 import { dashboardKeys } from '@/features/dashboard/query-keys';
 
 import { trackingApi } from './api';
@@ -17,7 +21,7 @@ import { trackingKeys } from './query-keys';
 /** A transaction shown before the server confirmed it (FR-010, research R3). */
 export type LocalTransaction = TransactionView & { _pending?: true };
 
-export type TrackingMutationKind = 'create' | 'patch' | 'delete' | 'receipt' | 'paidAsPlanned';
+export type TrackingMutationKind = 'create' | 'patch' | 'delete' | 'receipt' | 'paidAsPlanned' | 'nothingSpent';
 export const trackingMutationKey = (kind: TrackingMutationKind) => ['tracking', kind] as const;
 export const isTrackingMutation = (key: readonly unknown[] | undefined): boolean => key?.[0] === 'tracking';
 
@@ -44,6 +48,12 @@ export interface ReceiptVars extends Base {
 }
 export interface PaidAsPlannedVars extends Base {
   lineId: string;
+}
+
+/** Spec 006: a day confirmed as "nothing spent". */
+export interface NothingSpentVars {
+  budgetId: string;
+  day: string;
 }
 
 export type ListData = Omit<MonthTransactionsView, 'transactions'> & { transactions: LocalTransaction[] };
@@ -100,6 +110,7 @@ function settle(client: QueryClient, budgetId: string, monthStarts: string[]) {
   }
   void client.invalidateQueries({ queryKey: trackingKeys.hints(budgetId) });
   void client.invalidateQueries({ queryKey: dashboardKeys.all(budgetId) });
+  void client.invalidateQueries({ queryKey: habitsKeys.view(budgetId) });
 }
 
 const placeServerRow = (client: QueryClient, v: Base, view: TransactionView) => {
@@ -125,6 +136,7 @@ export function registerTrackingMutations(client: QueryClient): void {
       updateList(client, v.budgetId, v.monthStart, (rows) =>
         [pendingRow(v), ...rows.filter((r) => r.id !== v.txnId)].sort(byDateDesc),
       );
+      markCheckedIn(client, v.budgetId);
     },
     onSuccess: (view: TransactionView, v: CreateVars) => placeServerRow(client, v, view),
     onSettled: (_d: unknown, _e: unknown, v: CreateVars) => settle(client, v.budgetId, [v.monthStart]),
@@ -160,20 +172,31 @@ export function registerTrackingMutations(client: QueryClient): void {
     retry,
     retryDelay,
   });
+  client.setMutationDefaults<HabitsView, Error, NothingSpentVars>(trackingMutationKey('nothingSpent'), {
+    mutationFn: (v: NothingSpentVars) => habitsApi.confirmDay(v.budgetId, v.day),
+    onMutate: (v: NothingSpentVars) => {
+      // A past day may join two runs: only the server can tell the new streak.
+      if (v.day === todayOf(client, v.budgetId)) markCheckedIn(client, v.budgetId);
+    },
+    onSuccess: (view: HabitsView, v: NothingSpentVars) => client.setQueryData(habitsKeys.view(v.budgetId), view),
+    onError: (_e: unknown, v: NothingSpentVars) => void client.invalidateQueries({ queryKey: habitsKeys.view(v.budgetId) }),
+    retry,
+    retryDelay,
+  });
 }
 
 /**
- * Runs a spec 004 write with the transaction id as its scope: create → edit → delete of one
+ * Runs a queued write with its transaction id (or its day) as its scope: create → edit → delete of one
  * transaction always run in that order, even when they were queued offline (research R3).
  */
-export function runTrackingMutation<V extends Base>(
+export function runTrackingMutation<V extends { budgetId: string } & ({ txnId: string } | { day: string })>(
   client: QueryClient,
   kind: TrackingMutationKind,
   vars: V,
 ): Promise<unknown> {
   const mutation = client
     .getMutationCache()
-    .build(client, { mutationKey: trackingMutationKey(kind), scope: { id: vars.txnId } });
+    .build(client, { mutationKey: trackingMutationKey(kind), scope: { id: 'txnId' in vars ? vars.txnId : `${vars.budgetId}/${vars.day}` } });
   return mutation.execute(vars);
 }
 

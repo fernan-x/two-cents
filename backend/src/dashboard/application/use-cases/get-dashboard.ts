@@ -52,6 +52,9 @@ import {
 import { figuresInput } from '../services/dashboard-input';
 import { dashboardTag } from '../services/dashboard-tag';
 
+/** Only who asks matters: spec 006's nudge job asks on a member's behalf. */
+type Caller = Pick<AuthContext, 'userId'>;
+
 interface Prepared {
   budget: Budget;
   me: Membership;
@@ -90,7 +93,7 @@ export class GetDashboard {
   ) {}
 
   async tag(
-    auth: AuthContext,
+    auth: Caller,
     budgetId: string,
     monthStart: string,
   ): Promise<string> {
@@ -98,7 +101,7 @@ export class GetDashboard {
   }
 
   async execute(
-    auth: AuthContext,
+    auth: Caller,
     budgetId: string,
     monthStart: string,
   ): Promise<DashboardResponse> {
@@ -160,7 +163,7 @@ export class GetDashboard {
   }
 
   private async prepare(
-    auth: AuthContext,
+    auth: Caller,
     budgetId: string,
     monthStart: string,
   ): Promise<Prepared> {

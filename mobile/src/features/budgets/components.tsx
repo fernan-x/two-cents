@@ -79,16 +79,23 @@ export function DayStepper({
   onChange,
   label,
   disabled,
+  min = 1,
+  max = 28,
+  valueText,
 }: {
   value: number;
   onChange: (day: number) => void;
   label: string;
   disabled?: boolean;
+  min?: number;
+  max?: number;
+  /** Shown and read instead of the bare number: "19 h". */
+  valueText?: string;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const set = (day: number) => {
-    if (day < 1 || day > 28) return;
+    if (disabled || day < min || day > max) return;
     void Haptics.selectionAsync();
     onChange(day);
   };
@@ -100,14 +107,14 @@ export function DayStepper({
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
-        accessibilityValue={{ min: 1, max: 28, now: value, text: t('budgets.new.startDayValue', { day: value }) }}
+        accessibilityValue={{ min, max, now: value, text: valueText ?? t('budgets.new.startDayValue', { day: value }) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => set(e.nativeEvent.actionName === 'increment' ? value + 1 : value - 1)}>
-        <StepButton label="−" a11y={t('budgets.new.decrease')} disabled={disabled || value <= 1} onPress={() => set(value - 1)} />
+        <StepButton label="−" a11y={t('budgets.new.decrease')} disabled={disabled || value <= min} onPress={() => set(value - 1)} />
         <ThemedText type="subtitle" style={[styles.stepValue, { color: theme.text }]}>
-          {value}
+          {valueText ?? value}
         </ThemedText>
-        <StepButton label="+" a11y={t('budgets.new.increase')} disabled={disabled || value >= 28} onPress={() => set(value + 1)} />
+        <StepButton label="+" a11y={t('budgets.new.increase')} disabled={disabled || value >= max} onPress={() => set(value + 1)} />
       </View>
     </View>
   );

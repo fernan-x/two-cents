@@ -12,6 +12,7 @@ import { Card } from '@/components/ui';
 import { MinTouchTarget, Spacing } from '@/constants/theme';
 import { formatDate } from '@/features/budgets/format';
 import { useBudget } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { historySentence } from '@/features/planning/history-sentence';
 import { planningKeys } from '@/features/planning/query-keys';
@@ -53,7 +54,7 @@ export default function HistoryScreen() {
       {history.isPending ? <ActivityIndicator accessibilityLabel={t('common.loading')} /> : null}
       <ErrorBanner message={history.error ? errorMessage(t, history.error) : null} />
       {history.data && changes.length === 0 ? (
-        <ThemedText themeColor="textSecondary">{t('planning.history.empty')}</ThemedText>
+        <EmptyNote budgetId={budgetId} text={t('planning.history.empty')} />
       ) : null}
       {changes.length > 0 ? (
         <Card style={styles.list}>

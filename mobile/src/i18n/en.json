@@ -80,7 +80,8 @@
     "ID_CONFLICT": "This expense already exists with other values.",
     "RECEIPT_TOO_LARGE": "The photo is too large (1 MB at most).",
     "TOO_MANY_RECEIPTS": "Three photos at most per expense.",
-    "SETTLEMENT_EXCEEDS_BALANCE": "The amount is more than what is owed."
+    "SETTLEMENT_EXCEEDS_BALANCE": "The amount is more than what is owed.",
+    "REVIEW_NOT_AVAILABLE": "This month's review isn't open yet."
   },
   "auth": {
     "tagline": "Your household budget, together.",
@@ -1089,6 +1090,177 @@
       "settingHint": "One notification per month, with no amounts.",
       "denied": "Notifications are off for Two Cents. Allow them in your phone’s settings.",
       "openSettings": "Open settings"
+    }
+  },
+  "habits": {
+    "streak": {
+      "days_one": "{{count}} day in a row, together",
+      "days_other": "{{count}} days in a row, together",
+      "start": "Record an expense to start a streak",
+      "best_one": "Best: {{count}} day",
+      "best_other": "Best: {{count}} days",
+      "passUsed": "Day off used this week ({{date}})",
+      "passFree": "1 day off available this week",
+      "today": "All noted for today.",
+      "nothing": "Nothing spent today",
+      "correct": "A deleted expense left a day empty.",
+      "nothingOn": "Nothing spent on {{date}}"
+    },
+    "review": {
+      "title": "Monthly review",
+      "invite": "The month is ending: take 5 minutes together to talk about it.",
+      "start": "Review {{month}}",
+      "badge": "Review badge",
+      "step": "Step {{step}} of {{total}}",
+      "next": "Continue",
+      "previous": "Back",
+      "well": {
+        "title": "What went well",
+        "left": "{{label}}: {{amount}} left",
+        "exact": "{{label}}: exactly on budget",
+        "saved": "Saved: {{amount}}",
+        "none": "Nothing to mention here this month."
+      },
+      "private": "Private: {{amount}} planned",
+      "drifted": {
+        "title": "What moved",
+        "over": "{{label}}: {{amount}} over plan",
+        "unplanned": "{{label}}: {{amount}} outside the plan",
+        "adjust": "Adjust {{label}} for {{month}}",
+        "unplannedHint": "If it comes back every month, you can add it to the next plan.",
+        "none": "Everything stayed close to the plan."
+      },
+      "adjust": {
+        "title": "Adjust {{month}}",
+        "hint": "Change an amount if you like, or continue.",
+        "only": "{{month}} only",
+        "onlyFor": "{{label}}, {{month}} only",
+        "all": "See all lines",
+        "none": "No line to adjust here."
+      },
+      "confirm": {
+        "title": "What will change",
+        "from": "{{label}}: {{before}} → {{after}}, from {{month}} on",
+        "only": "{{label}}: {{before}} → {{after}}, {{month}} only",
+        "creates": "{{month}} will be created from this month.",
+        "closes": "{{month}} will be closed.",
+        "badge": "You will receive the review badge.",
+        "action": "Close the month",
+        "offline": "Closing the month needs a connection.",
+        "pending": "Some expenses are waiting to be sent. You can finish the review right after.",
+        "changed": "This month’s figures changed during the review. Your adjustments are kept.",
+        "restart": "See the figures again"
+      },
+      "done": {
+        "title": "Review done, well done both!",
+        "body": "{{month}} is closed.",
+        "action": "Back to home"
+      },
+      "unavailable": "The review opens 3 days before the end of the month."
+    },
+    "settings": {
+      "title": "Motivation",
+      "hint": "These settings are only for you.",
+      "mascot": "Samoyed",
+      "streak": "Days in a row",
+      "badges": "Badges",
+      "nudges": "One small reminder a day",
+      "nudgesHint": "At most one notification a day, never at night, without any amount.",
+      "hour": "Reminder time",
+      "hourValue": "{{hour}}:00",
+      "allOff": "Turn everything off"
+    }
+  },
+  "mascot": {
+    "unnamed": "Your Samoyed",
+    "mood": {
+      "zoomies": "{{name}} is celebrating!",
+      "asleep": "{{name}} is asleep on the sofa.",
+      "puppy_eyes": "{{name}} is looking at you: let’s look at this together.",
+      "smile": "{{name}} is all smiles.",
+      "calm": "{{name}} is relaxed."
+    },
+    "wake": "Wake {{name}} and add an expense",
+    "look": "See {{label}}",
+    "brushNothing": "Nothing spent today: brush {{name}}",
+    "brush": "Brush {{name}}",
+    "brushed": "Brushed, and so soft.",
+    "giveName": "Give it a name",
+    "celebration": {
+      "month": "{{month}} ended within budget.",
+      "streak_one": "{{count}} day in a row: a new record together!",
+      "streak_other": "{{count}} days in a row: a new record together!",
+      "goal": "{{goal}}: {{percent}}% reached!",
+      "close": "Continue"
+    },
+    "edit": {
+      "title": "Your Samoyed",
+      "name": "Its name",
+      "nameHint": "20 characters at most. The whole household sees it.",
+      "collar": "Its collar",
+      "collars": {
+        "red": "Red",
+        "yellow": "Yellow",
+        "green": "Green",
+        "purple": "Purple",
+        "blue": "Blue"
+      },
+      "save": "Save",
+      "icon": "As the app icon",
+      "iconHint": "On this phone only.",
+      "iconFailed": "The icon could not be changed. Try again."
+    }
+  },
+  "goals": {
+    "title": "Savings goals",
+    "all": "See all",
+    "first": "Create a savings goal",
+    "empty": "Holidays, renovation, rainy days: create a goal and watch the jar fill.",
+    "create": "New goal",
+    "edit": "Edit goal",
+    "archived": "Archived",
+    "gone": "This goal no longer exists.",
+    "savedOf": "{{saved}} of {{target}}",
+    "by": "By {{month}}",
+    "name": "Name",
+    "namePlaceholder": "Holidays",
+    "target": "Target amount",
+    "starting": "Already saved",
+    "startingHint": "Optional: what is already set aside.",
+    "withDate": "With a target date",
+    "earlier": "Earlier",
+    "later": "Later",
+    "lines": "Linked savings lines",
+    "linesHint": "What is recorded on these lines fills the jar, month after month.",
+    "noLines": "Add a savings line to the month’s plan to fill the jar. Private lines cannot be linked.",
+    "linkedTo": "Already linked to {{goal}}",
+    "notMine": "Only the person it belongs to can link it.",
+    "save": "Save",
+    "archive": "Archive",
+    "unarchive": "Move back to goals",
+    "delete": "Delete goal",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete {{goal}}?",
+    "deleteBody": "Lines and transactions are kept.",
+    "stale": "This goal was just changed. Open it again to see the latest version.",
+    "lineDeleted": "What it added to the goal {{goal}} will leave the jar.",
+    "history": {
+      "title": "Goal history",
+      "empty": "No changes yet.",
+      "created": "{{actor}} created {{goal}}",
+      "updated": "{{actor}} changed {{goal}}",
+      "deleted": "{{actor}} deleted {{goal}}",
+      "change": "{{field}}: {{old}} → {{new}}",
+      "linked": "Line linked: {{label}}",
+      "unlinked": "Line unlinked: {{label}}",
+      "archived": "Archived",
+      "unarchived": "Moved back to goals",
+      "fields": {
+        "name": "Name",
+        "targetMinor": "Target amount",
+        "startingMinor": "Already saved",
+        "targetDate": "Target date"
+      }
     }
   }
 }

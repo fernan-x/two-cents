@@ -23,7 +23,11 @@ export class RegisterPushDevice {
 
   execute(
     auth: AuthContext,
-    input: { expoPushToken: string; platform: 'ios' | 'android' },
+    input: {
+      expoPushToken: string;
+      platform: 'ios' | 'android';
+      timeZone?: string;
+    },
   ): Promise<void> {
     return this.devices.upsertForSession({
       id: this.ids.next(),
@@ -31,6 +35,7 @@ export class RegisterPushDevice {
       sessionId: auth.sessionId,
       expoPushToken: input.expoPushToken,
       platform: input.platform,
+      timeZone: input.timeZone ?? null,
       updatedAt: this.clock.now(),
     });
   }

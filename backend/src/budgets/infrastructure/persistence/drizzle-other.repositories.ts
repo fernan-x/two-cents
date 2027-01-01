@@ -151,6 +151,7 @@ export class DrizzlePushDeviceRepository implements PushDeviceRepository {
           set: {
             expoPushToken: device.expoPushToken,
             platform: device.platform,
+            timeZone: device.timeZone,
             updatedAt: device.updatedAt,
           },
         });

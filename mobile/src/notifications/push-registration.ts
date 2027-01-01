@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
+import { getCalendars } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -34,7 +35,7 @@ export async function registerForPush({ prompt }: { prompt: boolean }): Promise<
       (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ??
       Constants.easConfig?.projectId;
     const { data } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
-    await budgetsApi.registerPushDevice(data, Platform.OS === 'ios' ? 'ios' : 'android');
+    await budgetsApi.registerPushDevice(data, Platform.OS === 'ios' ? 'ios' : 'android', getCalendars()[0]?.timeZone ?? undefined);
   } catch {
     // No pushes on this device for now; the next launch registers again, and emails still go out.
   }
