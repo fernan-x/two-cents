@@ -74,6 +74,8 @@ export const ErrorCode = z.enum([
   'NOT_CONTRIBUTING',
   // Spec 006
   'REVIEW_NOT_AVAILABLE',
+  // Spec 007: only ever sent to browsers
+  'ORIGIN_NOT_ALLOWED',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
