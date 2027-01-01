@@ -1,0 +1,194 @@
+/*
+ * The phone app's design tokens (mobile/src/constants/theme.ts) as the Tailwind theme.
+ * `*-text` shades replace colours that are too pale to read as text in light mode (research R4).
+ * Tailwind's own colours are removed: a one-off colour compiles into nothing (Principle V).
+ */
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --c-text: #16143a;
+  --c-background: #f7f7fc;
+  --c-background-element: #ffffff;
+  --c-background-selected: #ecebff;
+  --c-text-secondary: #8583a3;
+  --c-border: #e6e5f2;
+  --c-track: #f1f0f7;
+  --c-primary: #625efc;
+  --c-primary-dark: #4a45e0;
+  --c-primary-light: #8c89ff;
+  --c-tint: #ecebff;
+  --c-on-primary: #ffffff;
+  --c-hero: #16143a;
+  --c-on-hero: #ffffff;
+  --c-danger: #f0527a;
+  --c-danger-background: #ffe4eb;
+  --c-success: #14b886;
+  --c-success-background: #dcf6ec;
+  --c-warning: #f5a524;
+  --c-warning-background: #fdf0d9;
+  --c-warning-text: #8a5a00;
+  --c-info: #2ca6ee;
+  --c-info-background: #def1fc;
+  --c-muted-text: #656385;
+  --c-danger-text: #c02850;
+  --c-success-text: #0b7a58;
+  --c-info-text: #0f6fa8;
+  --c-primary-text: #4a45e0;
+  --c-warning-text: #8a5a00;
+  --c-avatar-blue: #2457d6;
+  --c-avatar-green: #1b7f3b;
+  --c-avatar-orange: #b54708;
+  --c-avatar-purple: #6b3fd4;
+  --c-avatar-pink: #b4236c;
+  --c-avatar-teal: #0f766e;
+  --c-avatar-red: #b3261e;
+  --c-avatar-yellow: #8a6100;
+  --c-on-avatar: #ffffff;
+  --c-scrim: rgba(22, 20, 58, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --c-text: #f7f7fc;
+    --c-background: #0e0d24;
+    --c-background-element: #1c1a3d;
+    --c-background-selected: #2a2760;
+    --c-text-secondary: #a9a7c6;
+    --c-border: #2c2a52;
+    --c-track: #2c2a52;
+    --c-primary: #8c89ff;
+    --c-primary-dark: #625efc;
+    --c-primary-light: #b3b1ff;
+    --c-tint: #2a2760;
+    --c-on-primary: #16143a;
+    --c-hero: #26236b;
+    --c-on-hero: #ffffff;
+    --c-danger: #ff7d9c;
+    --c-danger-background: #3d1426;
+    --c-success: #3dd6a5;
+    --c-success-background: #0f3a2e;
+    --c-warning: #ffbe55;
+    --c-warning-background: #3a2c0b;
+    --c-warning-text: #ffd98a;
+    --c-info: #5cc0ff;
+    --c-info-background: #0e2f45;
+    --c-muted-text: #a9a7c6;
+    --c-danger-text: #ff7d9c;
+    --c-success-text: #3dd6a5;
+    --c-info-text: #5cc0ff;
+    --c-primary-text: #b3b1ff;
+    --c-warning-text: #ffd98a;
+    --c-avatar-blue: #8ab4ff;
+    --c-avatar-green: #7dd99a;
+    --c-avatar-orange: #ffb37a;
+    --c-avatar-purple: #c5b3ff;
+    --c-avatar-pink: #ff9ccb;
+    --c-avatar-teal: #6fe0d3;
+    --c-avatar-red: #ffb4ab;
+    --c-avatar-yellow: #ffd873;
+    --c-on-avatar: #0b0b0f;
+    --c-scrim: rgba(0, 0, 0, 0.6);
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-text: var(--c-text);
+  --color-background: var(--c-background);
+  --color-background-element: var(--c-background-element);
+  --color-background-selected: var(--c-background-selected);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-border: var(--c-border);
+  --color-track: var(--c-track);
+  --color-primary: var(--c-primary);
+  --color-primary-dark: var(--c-primary-dark);
+  --color-primary-light: var(--c-primary-light);
+  --color-tint: var(--c-tint);
+  --color-on-primary: var(--c-on-primary);
+  --color-hero: var(--c-hero);
+  --color-on-hero: var(--c-on-hero);
+  --color-danger: var(--c-danger);
+  --color-danger-background: var(--c-danger-background);
+  --color-success: var(--c-success);
+  --color-success-background: var(--c-success-background);
+  --color-warning: var(--c-warning);
+  --color-warning-background: var(--c-warning-background);
+  --color-warning-text: var(--c-warning-text);
+  --color-info: var(--c-info);
+  --color-info-background: var(--c-info-background);
+  --color-muted-text: var(--c-muted-text);
+  --color-danger-text: var(--c-danger-text);
+  --color-success-text: var(--c-success-text);
+  --color-info-text: var(--c-info-text);
+  --color-primary-text: var(--c-primary-text);
+  --color-avatar-blue: var(--c-avatar-blue);
+  --color-avatar-green: var(--c-avatar-green);
+  --color-avatar-orange: var(--c-avatar-orange);
+  --color-avatar-purple: var(--c-avatar-purple);
+  --color-avatar-pink: var(--c-avatar-pink);
+  --color-avatar-teal: var(--c-avatar-teal);
+  --color-avatar-red: var(--c-avatar-red);
+  --color-avatar-yellow: var(--c-avatar-yellow);
+  --color-on-avatar: var(--c-on-avatar);
+  --color-scrim: var(--c-scrim);
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 13px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-card: 0px 6px 20px rgba(22, 20, 58, 0.06);
+  --shadow-float: 0px 12px 32px rgba(22, 20, 58, 0.18);
+
+  --breakpoint-*: initial;
+  --breakpoint-desktop: 1024px;
+  --breakpoint-wide: 1440px;
+}
+
+@layer base {
+  * {
+    border-color: var(--c-border);
+  }
+  html {
+    font-family: var(--font-sans);
+    background: var(--c-background);
+    color: var(--c-text);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-wrap: anywhere;
+  }
+  :focus-visible {
+    outline: 3px solid var(--c-primary-text);
+    outline-offset: 2px;
+  }
+  /* A page title receives focus after navigation; it is not a control. */
+  h1:focus {
+    outline: none;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
