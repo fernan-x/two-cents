@@ -36,9 +36,9 @@ Changing or resetting a password, ending sessions and deleting the account keep 
 
 | Route | Request | Answer |
 |---|---|---|
-| `PUT /v1/me/push-devices/web` | `PutWebPushRequest` | `204`; `400` if the address is not a known push service |
+| `PUT /v1/me/push-devices/web` | `PutWebPushRequest` | `204`; `400` if the address is not a known push service or a key has the wrong size |
 | `GET /v1/push/web-key` | | `200 { publicKey }`; `404` when push is not configured |
-| `DELETE /v1/me/push-devices` | | unchanged, covers browsers too |
+| `DELETE /v1/me/push-devices/current` | | unchanged, covers browsers too |
 
 ```ts
 PutWebPushRequest = { endpoint: https URL (max 2048), keys: { p256dh, auth }, timeZone? }
@@ -66,7 +66,7 @@ Without it, `/l/*` and `/i/*` keep today's pages.
 | `WEB_ORIGIN` | allowed origin(s), e.g. `http://localhost:5173` |
 | `WEB_DIST_DIR` | folder of the built app; empty in development |
 | `APPLE_SERVICES_ID` | Apple web client; empty hides the button |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | web push; empty turns it off |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | web push; all three or none, empty turns it off |
 | `APP_LINK_BASE_URL` | existing; set to the web address so emails open the web app |
 
 ## Required tests

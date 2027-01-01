@@ -183,12 +183,12 @@ description: "Task list for 007-web-app"
 
 **Independent test**: quickstart scenario 19, which needs a public `https` address.
 
-- [ ] T081 [P] [US6] Add the manifest to `web/vite.config.ts` and icons made from `mobile/assets/images/icon.png` to `web/public/`, including a maskable and an Apple touch icon
-- [ ] T082 [P] [US6] Write failing `backend/test/web/web-push.e2e-spec.ts` and unit tests in `backend/src/shared-kernel/infrastructure/push/web-push-sender.spec.ts`: register, replace, unregister, deletion with the session, refusal of `http`, private and unknown hosts, gone subscriptions deleted, no amount in messages, phones still served by Expo
-- [ ] T083 [US6] Implement `web-push-sender.ts` and a sender choosing by device in `backend/src/shared-kernel/infrastructure/push/`; replace Expo token lists by push targets in `backend/src/shared-kernel/application/ports.ts`, `budgets/domain/ports/repositories.ts`, `budget-notifications.handler.ts`, `send-nudges.ts` and `recurring.ts`, and give the "skipped" notification its budget's address (T082 passes)
-- [ ] T084 [US6] Implement `PUT /v1/me/push-devices/web` and `GET /v1/push/web-key` in `backend/src/budgets/presentation/http/`, limited to known push services (R12); add browser devices to the data export and the route coverage test
-- [ ] T085 [US6] Create `web/src/features/notifications/`: permission asked only after the member's action, state shown in settings, explanation for browsers without support and for iPhone before installation, removal on sign-out; handle `push` and `notificationclick` in `web/src/sw.ts`
-- [ ] T086 [US6] Write `web/e2e/us6.spec.ts` for the manifest, the setting states and the notification click opening the right screen; then do scenario 19 on an iPhone and an Android phone
+- [X] T081 [P] [US6] Add the manifest to `web/vite.config.ts` and icons made from `mobile/assets/images/icon.png` to `web/public/`, including a maskable and an Apple touch icon
+- [X] T082 [P] [US6] Write failing `backend/test/web/web-push.e2e-spec.ts` and unit tests in `backend/src/shared-kernel/infrastructure/push/web-push-sender.spec.ts`: register, replace, unregister, deletion with the session, refusal of `http`, private and unknown hosts, gone subscriptions deleted, no amount in messages, phones still served by Expo
+- [X] T083 [US6] Implement `web-push-sender.ts` and a sender choosing by device in `backend/src/shared-kernel/infrastructure/push/`; replace Expo token lists by push targets in `backend/src/shared-kernel/application/ports.ts`, `budgets/domain/ports/repositories.ts`, `budget-notifications.handler.ts`, `send-nudges.ts` and `recurring.ts`, and give the "skipped" notification its budget's address (T082 passes)
+- [X] T084 [US6] Implement `PUT /v1/me/push-devices/web` and `GET /v1/push/web-key` in `backend/src/budgets/presentation/http/`, limited to known push services (R12); add browser devices to the data export and the route coverage test
+- [X] T085 [US6] Create `web/src/features/notifications/`: permission asked only after the member's action, state shown in settings, explanation for browsers without support and for iPhone before installation, removal on sign-out; handle `push` and `notificationclick` in `web/src/sw.ts`
+- [ ] T086 [US6] Write `web/e2e/us6.spec.ts` for the manifest, the setting states and the notification click opening the right screen; then do scenario 19 on an iPhone and an Android phone. *Written and passing (the click is tested in `web/e2e/us6-worker.spec.ts`, with the full Chromium); scenario 19 still needs a public `https` address and real phones*
 
 ---
 

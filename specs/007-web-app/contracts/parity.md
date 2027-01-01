@@ -100,8 +100,8 @@ All 59 phone screens (FR-001). The story says when each is delivered. Phone file
 | ☑ | Updates from other members within 5 seconds | US1 |
 | ☑ | Samoyed card, moods, celebrations, empty states | US5 |
 | ☑ | Streak card and "nothing spent today" | US5 |
-| ☐ | Recap and nudge settings: shown and can be turned off; turning on says notifications are not available yet | US5, US6 |
-| ☐ | Notifications and the screens they open | US6 |
+| ☑ | Recap and nudge settings, which ask for notifications when turned on | US5, US6 |
+| ☐ | Notifications and the screens they open: done and tested on a computer, to check on real phones (scenario 19) | US6 |
 
 ## Dropped on purpose (FR-004, FR-033)
 

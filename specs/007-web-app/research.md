@@ -95,6 +95,8 @@ Versions were read from the npm registry on 2027-01-01. Anything marked **To ver
 
 - **Decision**: `web-push` with our own VAPID keys, next to the Expo sender behind the existing `PUSH_SENDER` port. `push_device` holds either an Expo token or a browser subscription. Subscriptions refused as gone are deleted.
 - **Security**: the browser gives the server an address to call. Only `https` addresses of the known push services are accepted (Google, Mozilla, Apple, Microsoft), so the server cannot be pointed at internal addresses.
+- **Opening**: at each opening the browser registers again for the member who accepted, which also renews an expired subscription or one made with another server key. Sign-out ends it and closes what is shown.
+- **Click**: the service worker sends the address to the open page, which moves by itself; loading the page again would lose what is being typed.
 - **iPhone**: notifications exist only once the app is on the home screen; the setting explains it.
 - The recurring "skipped" notification has no address today; it gets its budget's address.
 

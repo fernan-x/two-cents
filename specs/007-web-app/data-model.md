@@ -49,6 +49,7 @@ For `ios` and `android` sessions, a previous token always ends the session, as t
 | `signOutPending` | present when a sign-out must still reach the server (R6) |
 | `pendingInvite` | invitation code opened while signed out |
 | `shortcuts` | whether single-key shortcuts are on |
+| `notifiedMember` | id of the member who accepted notifications in this browser; another member is never subscribed in their place |
 
 No token is ever stored here.
 
