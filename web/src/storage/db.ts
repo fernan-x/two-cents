@@ -30,6 +30,8 @@ export interface NewOutboxRecord {
   state: 'waiting' | 'refused';
   attempts: number;
   error?: OutboxError;
+  /** Not sent before this time: a deletion can be undone until then. */
+  sendAfter?: number;
 }
 export interface OutboxRecord extends NewOutboxRecord {
   seq: number;

@@ -4,7 +4,7 @@ import { Navigate, Outlet, type RouteObject, ScrollRestoration, useLocation } fr
 import { useAuth } from '@/auth/auth-store';
 import { requestedAddress } from '@/auth/requested-address';
 import { Loading } from '@/components/loading';
-import { ConnectionNeeded, CrashScreen, NotFound, NotPorted } from '@/components/screens';
+import { ConnectionNeeded, CrashScreen, NotFound } from '@/components/screens';
 import { PlainShell } from '@/layout/app-shell';
 import { UnsavedGuard } from '@/layout/unsaved-guard';
 
@@ -15,7 +15,11 @@ const page = (path: string, load: Screen, children?: RouteObject[]): RouteObject
   lazy: async () => ({ Component: (await load()).default }),
   children,
 });
-const notPorted = (path: string): RouteObject => ({ path, Component: NotPorted });
+/** A page at `path`, kept in place under the details whose addresses are not below its own. */
+const beside = (load: Screen, path: string, details: RouteObject[]): RouteObject => ({
+  lazy: async () => ({ Component: (await load()).default }),
+  children: [{ path, element: null }, ...details],
+});
 
 /** Nothing is drawn before we know whether someone is signed in. */
 function Root() {
@@ -60,7 +64,7 @@ const Plain = () => (
   </PlainShell>
 );
 
-/** One entry per address of contracts/parity.md. `notPorted` marks those still to come. */
+/** One entry per address of contracts/parity.md. */
 export const routes: RouteObject[] = [
   {
     Component: Root,
@@ -96,9 +100,9 @@ export const routes: RouteObject[] = [
               page('budgets/picker', () => import('@/routes/budgets/picker')),
               page('settings', () => import('@/routes/settings/index')),
               page('settings/sessions', () => import('@/routes/settings/sessions')),
-              notPorted('settings/profile'),
-              notPorted('settings/export'),
-              notPorted('settings/delete-account'),
+              page('settings/profile', () => import('@/routes/settings/profile')),
+              page('settings/export', () => import('@/routes/settings/export')),
+              page('settings/delete-account', () => import('@/routes/settings/delete-account')),
             ],
           },
           { path: '*', Component: NotFound },
@@ -113,36 +117,38 @@ export const routes: RouteObject[] = [
               page('breakdown', () => import('@/routes/budgets/$budgetId/breakdown')),
             ]),
             page('months', () => import('@/routes/budgets/$budgetId/months/index'), [page('new', () => import('@/routes/budgets/$budgetId/months/new'))]),
-            notPorted('months/categories'),
-            notPorted('months/templates'),
-            notPorted('months/import'),
-            notPorted('months/import/preview'),
+            page('months/categories', () => import('@/routes/budgets/$budgetId/months/categories')),
+            page('months/templates', () => import('@/routes/budgets/$budgetId/months/templates')),
+            page('months/import', () => import('@/routes/budgets/$budgetId/months/import/index')),
+            page('months/import/preview', () => import('@/routes/budgets/$budgetId/months/import/preview')),
             page('months/:monthStart', () => import('@/routes/budgets/$budgetId/months/$monthStart/index'), [page('line', () => import('@/routes/budgets/$budgetId/months/$monthStart/line'))]),
             page('months/:monthStart/history', () => import('@/routes/budgets/$budgetId/months/$monthStart/history')),
             page('months/:monthStart/income', () => import('@/routes/budgets/$budgetId/months/$monthStart/income')),
-            notPorted('months/:monthStart/review'),
-            notPorted('months/:monthStart/tracking'),
-            notPorted('months/:monthStart/transactions'),
-            notPorted('months/:monthStart/envelope/:lineId'),
+            page('months/:monthStart/review', () => import('@/routes/budgets/$budgetId/months/$monthStart/review')),
+            // The page stays as it was while a detail opens beside it, at its own address.
+            beside(() => import('@/routes/budgets/$budgetId/months/$monthStart/tracking'), 'months/:monthStart/tracking', [
+              page('months/:monthStart/envelope/:lineId', () => import('@/routes/budgets/$budgetId/months/$monthStart/envelope/$lineId')),
+            ]),
+            beside(() => import('@/routes/budgets/$budgetId/months/$monthStart/transactions'), 'months/:monthStart/transactions', [
+              page('transactions/:txnId', () => import('@/routes/budgets/$budgetId/transactions/$txnId')),
+            ]),
             page('transactions/new', () => import('@/routes/budgets/$budgetId/transactions/new')),
             page('transactions/pending', () => import('@/routes/budgets/$budgetId/transactions/pending')),
-            notPorted('transactions/import'),
-            notPorted('transactions/import/review'),
-            notPorted('transactions/:txnId'),
-            notPorted('recurring'),
-            notPorted('recurring/edit'),
-            notPorted('goals'),
-            notPorted('goals/edit'),
-            notPorted('goals/history'),
-            notPorted('income'),
-            notPorted('mascot'),
-            notPorted('members'),
-            notPorted('members/invite'),
-            notPorted('members/history'),
-            notPorted('members/:membershipId'),
-            notPorted('settings'),
-            notPorted('settings/delete'),
-            notPorted('share'),
+            page('transactions/import', () => import('@/routes/budgets/$budgetId/transactions/import/index')),
+            page('transactions/import/review', () => import('@/routes/budgets/$budgetId/transactions/import/review')),
+            page('recurring', () => import('@/routes/budgets/$budgetId/recurring/index'), [page('edit', () => import('@/routes/budgets/$budgetId/recurring/edit'))]),
+            page('goals', () => import('@/routes/budgets/$budgetId/goals/index'), [page('edit', () => import('@/routes/budgets/$budgetId/goals/edit'))]),
+            page('goals/history', () => import('@/routes/budgets/$budgetId/goals/history')),
+            page('income', () => import('@/routes/budgets/$budgetId/income')),
+            page('mascot', () => import('@/routes/budgets/$budgetId/mascot')),
+            page('members', () => import('@/routes/budgets/$budgetId/members/index'), [
+              page('invite', () => import('@/routes/budgets/$budgetId/members/invite')),
+              page(':membershipId', () => import('@/routes/budgets/$budgetId/members/$membershipId')),
+            ]),
+            page('members/history', () => import('@/routes/budgets/$budgetId/members/history')),
+            page('settings', () => import('@/routes/budgets/$budgetId/settings/index')),
+            page('settings/delete', () => import('@/routes/budgets/$budgetId/settings/delete')),
+            page('share', () => import('@/routes/budgets/$budgetId/share')),
             { path: '*', Component: NotFound },
           ]),
         ],

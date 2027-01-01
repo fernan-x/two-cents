@@ -18,7 +18,7 @@ export function readAmount(text: string, currency: string): { minor: string | nu
  * Amount input (FR-026): accepts `12,5`, `12.5` and spaces as thousands separators; refuses
  * anything else inline. The parent gets exact minor units as a string, never a float.
  */
-export function AmountField({ label, currency, value, onChange, disabled, hint }: { label: string; currency: string; value: string; onChange: (text: string, minor: string | null) => void; disabled?: boolean; hint?: string }) {
+export function AmountField({ label, currency, value, onChange, disabled, hint, placeholder }: { label: string; currency: string; value: string; onChange: (text: string, minor: string | null) => void; disabled?: boolean; hint?: string; placeholder?: string }) {
   const { t } = useTranslation();
   const { error } = readAmount(value, currency);
   return (
@@ -27,6 +27,7 @@ export function AmountField({ label, currency, value, onChange, disabled, hint }
       value={value}
       disabled={disabled}
       hint={hint}
+      placeholder={placeholder}
       inputMode="decimal"
       autoComplete="off"
       error={error ? t(`planning.amount.${error}`) : null}

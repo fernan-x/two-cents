@@ -123,6 +123,46 @@ describe('outbox (data-model.md, FR-024 to FR-027)', () => {
     t.sender.stop();
   });
 
+  it('a deletion that can still be undone waits, then leaves by itself; what follows it waits too', async () => {
+    const { tab } = await browser();
+    const sent: unknown[] = [];
+    const t = tab(async (r) => void sent.push(r.payload));
+    await t.outbox.add({ kind: 'delete', budgetId: 'b', scope: 'a', payload: 'delete a', sendAfter: Date.now() + 150 });
+    await add(t, 'a', 'after');
+    await add(t, 'b');
+    await t.sender.flush();
+    expect(sent).toEqual(['b']);
+    await vi.waitFor(() => expect(sent).toEqual(['b', 'delete a', 'after']));
+    t.sender.stop();
+  });
+
+  it('an undone deletion is never sent', async () => {
+    const { tab } = await browser();
+    const sent: unknown[] = [];
+    const t = tab(async (r) => void sent.push(r.payload));
+    await t.outbox.add({ kind: 'delete', budgetId: 'b', scope: 'a', payload: 'delete a', sendAfter: Date.now() + 40 });
+    await t.sender.flush();
+    await t.outbox.discard(t.outbox.get()[0]!);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(sent).toEqual([]);
+    t.sender.stop();
+  });
+
+  it('tells what became of a change: accepted, refused with its reason, or still waiting', async () => {
+    const { tab } = await browser();
+    const t = tab(async (r) => {
+      if (r.payload === 'bad') throw refusal('STALE_STATE');
+      return {};
+    });
+    const good = await add(t, 'a', 'good');
+    const bad = await add(t, 'b', 'bad');
+    const outcomes = Promise.all([t.outbox.outcome(good, 1000), t.outbox.outcome(bad, 1000)]);
+    await t.sender.flush();
+    expect(await outcomes).toMatchObject(['sent', { seq: bad, state: 'refused', error: { code: 'STALE_STATE' } }]);
+    t.setOnline(false);
+    expect(await t.outbox.outcome(await add(t, 'c'), 10)).toBe('waiting');
+  });
+
   it('sends nothing offline, nor once signed out', async () => {
     const { db, tab } = await browser();
     const send = vi.fn(async () => undefined);

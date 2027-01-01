@@ -11,6 +11,9 @@ export const retryDelay = (attempt: number) => Math.min(30_000, 1000 * 2 ** atte
 const isRefusal = (error: unknown): error is ApiError =>
   error instanceof ApiError && error.status >= 400 && error.status < 500 && ![401, 408, 425, 429].includes(error.status);
 
+/** Can still be undone. */
+export const isHeld = (r: OutboxRecord, now = Date.now()) => r.sendAfter !== undefined && r.sendAfter > now;
+
 /** Nothing else can be sent either: no need to try the other changes. */
 const isHopeless = (error: unknown) => error instanceof ApiError && (error.code === 'NETWORK' || error.status === 401 || error.status === 429);
 
@@ -44,6 +47,7 @@ export function createSender<Sent>({
   let again = false;
   let attempt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let heldTimer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
 
   /** Answers whether something must be tried again later. */
@@ -56,7 +60,7 @@ export function createSender<Sent>({
       const next = (await outbox.read()).find((r) => {
         if (blocked.has(r.scope)) return false;
         // Refused, or written by a newer version of the app: its transaction waits.
-        if (r.state === 'refused' || r.format > OUTBOX_FORMAT) blocked.add(r.scope);
+        if (r.state === 'refused' || r.format > OUTBOX_FORMAT || isHeld(r)) blocked.add(r.scope);
         return !blocked.has(r.scope);
       });
       if (!next) break;
@@ -81,6 +85,9 @@ export function createSender<Sent>({
       await outbox.sent(next.seq);
       tell({ type: 'outbox-changed', sent: show });
     }
+    clearTimeout(heldTimer);
+    const held = (await outbox.read()).filter((r) => r.state === 'waiting' && isHeld(r)).map((r) => r.sendAfter!);
+    if (held.length && !stopped) heldTimer = setTimeout(() => void flush(), Math.min(...held) - Date.now() + 5);
     if (touched.size && outbox.userId() !== null) {
       settle([...touched]);
       tell({ type: 'outbox-changed', settled: [...touched] });
@@ -123,6 +130,7 @@ export function createSender<Sent>({
     stop() {
       stopped = true;
       clearTimeout(timer);
+      clearTimeout(heldTimer);
     },
   };
 }

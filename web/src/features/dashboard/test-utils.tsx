@@ -11,6 +11,7 @@ import {
 } from '@two-cents/shared/domain';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 
+import { DialogsProvider } from '@/components/dialogs';
 import { budgetKeys } from '@/features/budgets/query-keys';
 import { BUDGET_ID, budgetDetail, member } from '@/features/budgets/test-utils';
 import { planningKeys } from '@/features/planning/query-keys';
@@ -172,7 +173,7 @@ export function serverRows(input: DashboardInput, viewer = MAELLE): LocalTransac
   const hidden = isHidden(input, viewer);
   return input.txns.map((t): TransactionView => {
     if (t.parts.some((p) => hidden(p.lineId)))
-      return { private: true, id: t.id, monthStart: START, ownerMembershipId: FABIEN } as TransactionView;
+      return { private: true, id: t.id, monthStart: START, date: t.date, ownerMembershipId: FABIEN } as TransactionView;
     return {
       private: false,
       id: t.id,
@@ -232,7 +233,9 @@ export async function renderAt(routes: RouteObject[], address: string, cache: [r
   const router = createMemoryRouter(routes, { initialEntries: [address] });
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <DialogsProvider>
+        <RouterProvider router={router} />
+      </DialogsProvider>
     </QueryClientProvider>,
   );
   return { client, router };

@@ -45,6 +45,11 @@
   --c-avatar-red: #b3261e;
   --c-avatar-yellow: #8a6100;
   --c-on-avatar: #ffffff;
+  --c-collar-red: #e8604c;
+  --c-collar-yellow: #f2b33d;
+  --c-collar-green: #3fa66b;
+  --c-collar-purple: #8a63d2;
+  --c-collar-blue: #3e7bd6;
   --c-scrim: rgba(22, 20, 58, 0.5);
 }
 
@@ -134,6 +139,11 @@
   --color-avatar-red: var(--c-avatar-red);
   --color-avatar-yellow: var(--c-avatar-yellow);
   --color-on-avatar: var(--c-on-avatar);
+  --color-collar-red: var(--c-collar-red);
+  --color-collar-yellow: var(--c-collar-yellow);
+  --color-collar-green: var(--c-collar-green);
+  --color-collar-purple: var(--c-collar-purple);
+  --color-collar-blue: var(--c-collar-blue);
   --color-scrim: var(--c-scrim);
 
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -182,7 +192,32 @@
   }
 }
 
+/* The dog (features/mascot/dog.tsx): a few movements, then still. */
+@keyframes dog-wag {
+  25% {
+    transform: rotate(9deg);
+  }
+  75% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes dog-blink {
+  40% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes dog-hop {
+  50% {
+    transform: translateY(-8%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .dog-moves,
+  .dog-moves > svg {
+    animation: none !important;
+  }
+
   *,
   ::before,
   ::after {

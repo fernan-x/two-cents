@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
 import { Card as UiCard } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { OPENED_HERE } from '@/lib/panel-state';
 
 import { formatMoney } from './format';
 import { roleLabel } from './role-label';
@@ -141,7 +142,7 @@ export function DayStepper({
 }
 
 /** A person in the budget: avatar, name, role in words, and this month's income (visible to all, FR-025a). */
-export function MemberRow({ member, to }: { member: MemberView; to?: string }) {
+export function MemberRow({ member, to, current }: { member: MemberView; /** Opens the person beside the list. */ to?: string; current?: boolean }) {
   const { t, i18n } = useTranslation();
   const income = member.role === 'viewer' ? null : member.currentMonthIncome;
   const name = member.isMe ? `${member.displayName} (${t('budgets.me')})` : member.displayName;
@@ -163,7 +164,7 @@ export function MemberRow({ member, to }: { member: MemberView; to?: string }) {
   );
   const className = 'flex min-h-11 items-center gap-4 rounded-sm py-2';
   return to ? (
-    <Link to={to} className={cn(className, 'hover:bg-background-selected')}>
+    <Link to={to} state={OPENED_HERE} preventScrollReset aria-current={current || undefined} className={cn(className, '-mx-2 px-2 hover:bg-background-selected', current && 'bg-background-selected')}>
       {content}
     </Link>
   ) : (

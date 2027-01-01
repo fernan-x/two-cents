@@ -8,6 +8,7 @@ import { errorMessage } from '@/auth/error-message';
 import { Button, ButtonLink, ErrorBanner } from '@/components/form';
 import { Text } from '@/components/text';
 import { Card } from '@/components/ui';
+import { MascotSpot } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { monthTitle } from '@/features/planning/month-label';
 import { useIsOnline } from '@/features/planning/online';
@@ -44,6 +45,7 @@ export function NoPlanCard({ budgetId, period, invite }: { budgetId: string; per
   const fromTitle = copyFrom ? monthTitle({ start: copyFrom, end: addDays(copyFrom, 27) }, i18n.language) : null;
   return (
     <Card className="w-full max-w-160 self-center">
+      <MascotSpot budgetId={budgetId} size={96} />
       <Text as="h2" type="smallBold">
         {t('dashboard.noPlan.title', { month: monthTitle(period, i18n.language) })}
       </Text>

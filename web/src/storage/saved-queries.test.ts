@@ -31,6 +31,8 @@ describe('saved figures (data-model.md `queries`)', () => {
     await restoreSavedQueries(second);
     expect(second.getQueryData(detail)).toEqual({ name: 'Maison' });
     expect(second.getQueryState(detail)?.dataUpdatedAt).toBe(updatedAt);
+    // Shown at once but not trusted: the page that reads them asks the server again.
+    expect(second.getQueryCache().getAll().every((q) => q.state.isInvalidated)).toBe(true);
   });
 
   it('forgets figures older than 7 days', async () => {

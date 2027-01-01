@@ -173,7 +173,7 @@ describe('addresses', () => {
 
   /** Ids, month dates, view and filter names only (contracts/browser.md "Addresses"). */
   it('carry only known parameters, so no amount, label, name or search text', () => {
-    const allowed = ['add', 'afterSignUp', 'current', 'figure', 'from', 'fromMonth', 'group', 'lineId', 'month', 'monthStart', 'period', 'source', 't'];
+    const allowed = ['add', 'afterSignUp', 'current', 'figure', 'from', 'fromMonth', 'goalId', 'group', 'lineId', 'month', 'monthStart', 'period', 'ruleId', 'source', 't'];
     // Parameters of API calls, which never reach the address bar.
     const pages = sources.filter(([file]) => !/(api|sw)\.ts$/.test(file));
     const used = new Set(pages.flatMap(([, code]) => [...code.matchAll(/[?&]([a-zA-Z]+)=/g)].map((m) => m[1]!)));

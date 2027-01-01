@@ -7,17 +7,16 @@ import { ApiError } from '@/auth/api-client';
 import { errorMessage } from '@/auth/error-message';
 import { BackLink } from '@/components/back-link';
 import { useDialogs } from '@/components/dialogs';
-import { Button, ButtonLink, ErrorBanner, FormScreen } from '@/components/form';
+import { Button, ErrorBanner } from '@/components/form';
 import { Icon } from '@/components/icon';
-import { Loading } from '@/components/loading';
 import { PageTitle } from '@/components/page-title';
 import { Text } from '@/components/text';
 import { Card, ListRow } from '@/components/ui';
 import { formatDay } from '@/features/budgets/format';
-import { useCan } from '@/features/budgets/use-can';
 import { planningApi } from '@/features/planning/api';
 import { ConfirmIncomes } from '@/features/planning/confirm-incomes';
 import { monthTitle } from '@/features/planning/month-label';
+import { MonthUnavailable } from '@/features/planning/month-unavailable';
 import { OfflineBanner } from '@/features/planning/offline-banner';
 import { PlanList } from '@/features/planning/plan-list';
 import { type PlanOutlet, type PlanSection, planSections } from '@/features/planning/plan-sections';
@@ -43,7 +42,6 @@ export default function MonthPlan() {
   const lineOpen = useMatch(`${page}/line`) !== null;
   const currentLine = new URLSearchParams(useLocation().search).get('lineId');
   const month = useMonth(budgetId, monthStart);
-  const canCreate = useCan(budgetId, 'months.create');
   const [organizing, setOrganizing] = useState(false);
   const [draft, setDraft] = useState<LineDraft | null>(null);
   const [reviewIds, setReviewIds] = useState<string[]>([]);
@@ -55,25 +53,7 @@ export default function MonthPlan() {
   );
 
   const data = month.data;
-  if (!data || !summary) {
-    const notFound = month.error instanceof ApiError && month.error.code === 'MONTH_NOT_FOUND';
-    return (
-      <FormScreen title={t('planning.month.title')} back={`/budgets/${budgetId}`}>
-        {month.isPending ? <Loading /> : null}
-        {notFound ? (
-          <Card>
-            <Text>{t('planning.month.notFound')}</Text>
-            {canCreate ? <ButtonLink panel label={t('planning.month.create')} to={`${root}/new?period=${monthStart}`} /> : null}
-          </Card>
-        ) : month.error ? (
-          <>
-            <ErrorBanner message={errorMessage(t, month.error)} />
-            <Button label={t('common.retry')} loading={month.isFetching} onClick={() => void month.refetch()} />
-          </>
-        ) : null}
-      </FormScreen>
-    );
-  }
+  if (!data || !summary) return <MonthUnavailable title={t('planning.month.title')} budgetId={budgetId} monthStart={monthStart} />;
 
   const me = data.members.find((m) => m.isMe);
   const canEdit = data.can.editShared;

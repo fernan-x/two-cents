@@ -34,7 +34,10 @@ export async function restoreSavedQueries(client: QueryClient): Promise<void> {
       else {
         const key = JSON.parse(saved.key) as QueryKey;
         // Never over something fresher that is already on screen.
-        if ((client.getQueryState(key)?.dataUpdatedAt ?? 0) < saved.updatedAt) client.setQueryData(key, saved.data, { updatedAt: saved.updatedAt });
+        if ((client.getQueryState(key)?.dataUpdatedAt ?? 0) >= saved.updatedAt) continue;
+        client.setQueryData(key, saved.data, { updatedAt: saved.updatedAt });
+        // Shown at once, then always checked: a change made just before a reload may not have been saved.
+        void client.invalidateQueries({ queryKey: key, exact: true });
       }
     }
   } catch {

@@ -10,6 +10,7 @@ import { Loading } from '@/components/loading';
 import { Text } from '@/components/text';
 import { Card } from '@/components/ui';
 import { useBudget, useCan } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { monthTitle } from '@/features/planning/month-label';
 import { OverrunBadge } from '@/features/planning/overrun-badge';
@@ -39,7 +40,7 @@ export default function Months() {
         {canImport ? <ButtonLink variant="secondary" label={t('planning.import.link')} to={`${root}/months/import`} /> : null}
         {months.isPending ? <Loading /> : null}
         <ErrorBanner message={months.error ? errorMessage(t, months.error) : null} />
-        {months.data && !items.length ? <Text color="muted">{t('planning.list.empty')}</Text> : null}
+        {months.data && !items.length ? <EmptyNote budgetId={budgetId} text={t('planning.list.empty')} /> : null}
         {items.map((m) => {
           const title = monthTitle(m, i18n.language);
           return (

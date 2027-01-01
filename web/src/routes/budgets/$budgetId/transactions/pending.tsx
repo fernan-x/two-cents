@@ -1,3 +1,4 @@
+import type { FullTransactionView } from '@two-cents/shared/contracts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -9,9 +10,12 @@ import { Button, ErrorBanner, FormScreen } from '@/components/form';
 import { Text } from '@/components/text';
 import { Card } from '@/components/ui';
 import { useBudget } from '@/features/budgets/use-can';
+import { formatMinor } from '@/features/budgets/format';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
+import { staleCurrent } from '@/features/planning/conflict-dialog';
 import { monthStartOf, todayIn } from '@/features/tracking/month-of';
-import type { CreateVars } from '@/features/tracking/mutations';
+import type { CreateVars, DeleteVars, PatchVars } from '@/features/tracking/mutations';
 import { useSyncState } from '@/features/tracking/use-outbox';
 import type { OutboxRecord } from '@/storage/db';
 import { outbox } from '@/storage/outbox';
@@ -21,7 +25,7 @@ import { outbox } from '@/storage/outbox';
  * closed month offers to reopen it or to record the expense this month.
  */
 export default function Pending() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dialogs = useDialogs();
   const budgetId = useParams().budgetId!;
   const budget = useBudget(budgetId).data;
@@ -58,6 +62,26 @@ export default function Pending() {
     await outbox.retry(r.seq, { ...vars, monthStart: monthStartOf(budget, today), body: { ...vars.body, date: today, parts: [], suggestion: undefined } } satisfies CreateVars);
   };
 
+  /** Someone else changed it first: theirs, or ours on top of theirs. */
+  const resolveConflict = async (r: OutboxRecord, theirs: FullTransactionView) => {
+    const describe = (label: string, minor: string) => `${label} ${formatMinor(minor, theirs.currency, i18n.language)}`;
+    const patch = r.kind === 'patch' ? (r.payload as PatchVars) : null;
+    const choice = await dialogs.choose<'mine' | 'theirs'>({
+      title: t('planning.conflict.title'),
+      body: t('planning.conflict.body', {
+        theirs: describe(theirs.label, theirs.amountMinor),
+        mine: patch ? describe(patch.body.label ?? theirs.label, patch.body.amountMinor ?? theirs.amountMinor) : t('tracking.detail.delete'),
+      }),
+      options: [
+        { value: 'mine', label: t('planning.conflict.keepMine') },
+        { value: 'theirs', label: t('planning.conflict.keepTheirs') },
+      ],
+    });
+    if (choice === 'theirs') await outbox.discard(r);
+    if (choice === 'mine')
+      await outbox.retry(r.seq, patch ? { ...patch, body: { ...patch.body, expectedVersion: theirs.version } } : ({ ...(r.payload as DeleteVars), expectedVersion: theirs.version } satisfies DeleteVars));
+  };
+
   const discard = async (r: OutboxRecord) => {
     if (await dialogs.confirm({ title: t('web.outbox.discardTitle'), body: nameOf(r), confirm: t('tracking.sync.discard'), destructive: true })) await outbox.discard(r);
   };
@@ -66,10 +90,11 @@ export default function Pending() {
     <FormScreen title={t('tracking.toResolve')} back={`/budgets/${budgetId}`}>
       <ErrorBanner message={error ? errorMessage(t, error) : null} />
       <div role="status" className="contents">
-        {waiting.length ? <Text as="p">{t('web.outbox.waiting', { count: waiting.length })}</Text> : refused.length ? null : <Text as="p">{t('web.outbox.empty')}</Text>}
+        {waiting.length ? <Text as="p">{t('web.outbox.waiting', { count: waiting.length })}</Text> : refused.length ? null : <EmptyNote budgetId={budgetId} text={t('web.outbox.empty')} />}
       </div>
       {refused.map((r) => {
         const reason = new ApiError(r.error!.code as ApiError['code'], r.error!.status, r.error!.details);
+        const theirs = staleCurrent<FullTransactionView>(reason);
         return (
           <Card key={r.seq}>
             <Text as="h2" type="smallBold">
@@ -81,6 +106,8 @@ export default function Pending() {
             <div className="flex flex-wrap gap-2">
               {reason.code === 'MONTH_CLOSED' ? (
                 <Button label={t('tracking.closedMonth.title')} onClick={() => void resolveClosed(r)} />
+              ) : theirs ? (
+                <Button label={t('web.outbox.compare')} onClick={() => void resolveConflict(r, theirs)} />
               ) : (
                 <Button label={t('tracking.sync.retry')} onClick={() => void outbox.retry(r.seq)} />
               )}

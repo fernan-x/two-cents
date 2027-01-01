@@ -7,6 +7,7 @@ import { Loading } from '@/components/loading';
 import { NotFound } from '@/components/screens';
 import { useBudgetAccess } from '@/features/budgets/use-budget-access';
 import { QuickAdd } from '@/features/tracking/quick-add';
+import { UndoBar } from '@/features/tracking/undo-bar';
 import { SyncBanner } from '@/features/tracking/sync-banner';
 import { BudgetShell, PlainShell } from '@/layout/app-shell';
 
@@ -37,7 +38,12 @@ export default function BudgetLayout() {
       </PlainShell>
     );
   return (
-    <BudgetShell budget={budget} banner={<SyncBanner budgetId={budgetId} />} floating={<QuickAdd key={budgetId} budget={budget} />}>
+    <BudgetShell budget={budget} banner={
+        <>
+          <SyncBanner budgetId={budgetId} />
+          <UndoBar budgetId={budgetId} />
+        </>
+      } floating={<QuickAdd key={budgetId} budget={budget} />}>
       {/* Another budget is another page: nothing typed or chosen carries over. */}
       <Outlet key={budgetId} />
     </BudgetShell>

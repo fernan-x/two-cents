@@ -12,6 +12,7 @@ import { Card } from '@/components/ui';
 import { SwitchRow } from '@/components/ui/switch';
 import { formatDate } from '@/features/budgets/format';
 import { useBudget } from '@/features/budgets/use-can';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { planningApi } from '@/features/planning/api';
 import { historySentence } from '@/features/planning/history-sentence';
 import { planningKeys } from '@/features/planning/query-keys';
@@ -38,7 +39,7 @@ export default function MonthHistory() {
       <SwitchRow label={t('planning.history.showAll')} checked={all} onChange={setAll} />
       {history.isPending ? <Loading /> : null}
       <ErrorBanner message={history.error ? errorMessage(t, history.error) : null} />
-      {history.data && !changes.length ? <Text color="muted">{t('planning.history.empty')}</Text> : null}
+      {history.data && !changes.length ? <EmptyNote budgetId={budgetId} text={t('planning.history.empty')} /> : null}
       {changes.length ? (
         <Card className="py-2">
           <ul>

@@ -13,6 +13,7 @@ import { useNames } from '@/features/dashboard/context';
 import { figureTitle, parseFigure } from '@/features/dashboard/figure-title';
 import { dashboardInput } from '@/features/dashboard/local-dashboard';
 import { useClosePanel, useDashboardOutlet } from '@/features/dashboard/panel';
+import { EmptyNote } from '@/features/mascot/empty-note';
 import { ResponsivePanel } from '@/layout/responsive-panel';
 
 /** What a number is made of (spec 005 US5, FR-011): the rows add up to it, from data already in the browser. */
@@ -64,7 +65,7 @@ export default function BreakdownPanel() {
         <Text type="smallBold">{t('dashboard.breakdown.total')}</Text>
         <Amount minor={breakdown.total.toString()} currency={month.currency} className="text-[1.375rem]/[1.875rem] font-bold" />
       </div>
-      {breakdown.rows.length === 0 ? <Text color="muted">{t('dashboard.breakdown.empty')}</Text> : null}
+      {breakdown.rows.length === 0 ? <EmptyNote budgetId={budgetId} text={t('dashboard.breakdown.empty')} /> : null}
       {breakdown.rows.length ? (
         <Card className="gap-0">
           <ul>

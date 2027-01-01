@@ -26,16 +26,6 @@ export function CrashScreen() {
   );
 }
 
-/** Temporary: an address of the phone app whose screen is not ported yet (contracts/parity.md). */
-export function NotPorted() {
-  const { t } = useTranslation();
-  return (
-    <FormScreen title={t('web.notFoundTitle')} subtitle={t('web.notPorted')}>
-      <ButtonLink label={t('web.home')} to="/" />
-    </FormScreen>
-  );
-}
-
 /** Nothing is saved in this browser and the server cannot be reached (spec 005 R5). */
 export function ConnectionNeeded({ onRetry }: { onRetry: () => Promise<void> }) {
   const { t } = useTranslation();

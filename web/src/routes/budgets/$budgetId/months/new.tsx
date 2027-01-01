@@ -3,7 +3,7 @@ import type { CreateMonthRequest } from '@two-cents/shared/contracts';
 import { addDays } from '@two-cents/shared/domain';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { ApiError } from '@/auth/api-client';
 import { errorMessage } from '@/auth/error-message';
@@ -11,7 +11,7 @@ import { Button, ButtonLink, ErrorBanner } from '@/components/form';
 import { Text } from '@/components/text';
 import { SwitchRow } from '@/components/ui/switch';
 import { Choices } from '@/features/budgets/components';
-import { useBudget } from '@/features/budgets/use-can';
+import { useBudget, useCan } from '@/features/budgets/use-can';
 import { useClose } from '@/features/dashboard/panel';
 import { dashboardKeys } from '@/features/dashboard/query-keys';
 import { planningApi } from '@/features/planning/api';
@@ -39,6 +39,7 @@ export default function NewMonth() {
   const months = `/budgets/${budgetId}/months`;
   const close = useClose(months);
   const budget = useBudget(budgetId);
+  const canCreate = useCan(budgetId, 'months.create');
   const templates = useQuery({ queryKey: planningKeys.templates(budgetId), queryFn: () => planningApi.templates(budgetId) });
   const list = templates.data?.templates;
 
@@ -80,6 +81,7 @@ export default function NewMonth() {
   const code = error instanceof ApiError ? error.code : null;
   const exists = code === 'MONTH_EXISTS';
   const noPrevious = code === 'INVALID_MONTH' && source === 'previous';
+  if (budget.data && !canCreate) return <Navigate to={months} replace />;
   return (
     <ResponsivePanel open onClose={close} title={t('planning.new.title')}>
       <form noValidate onSubmit={onSubmit(() => void create())} className="flex flex-col gap-4">

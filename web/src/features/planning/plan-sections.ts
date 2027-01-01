@@ -19,6 +19,10 @@ export interface PlanSection {
 export const memberName = (t: TFunction, detail: MonthDetail, id: string): string =>
   detail.members.find((m) => m.membershipId === id)?.displayName ?? t('budgets.anonymousFormerMember');
 
+/** Other members' personal lines are never offered for an expense (spec 004 FR-009); also true offline, when no line can be edited. */
+export const isUsable = (detail: MonthDetail, line: LineView): boolean =>
+  line.group !== 'personal' || detail.members.some((m) => m.isMe && m.membershipId === line.ownerMembershipId);
+
 /** The plan in the order of the phone app. `draft`: the amounts being typed replace the saved ones. */
 export function planSections(t: TFunction, detail: MonthDetail, draft: LineDraft | null = null): PlanSection[] {
   const lines = detail.lines.map((l) =>

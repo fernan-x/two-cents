@@ -1264,7 +1264,6 @@
     "browser": "Browser",
     "memoryOnly": "This browser saves nothing: the app works, but not offline.",
     "notifications": "Messages",
-    "notPorted": "This screen is not available on the web yet. Use the mobile app in the meantime.",
     "dashboard": "Dashboard",
     "budgets": "Switch budget",
     "continueWithApple": "Continue with Apple",
@@ -1287,8 +1286,20 @@
       "lostBody_one": "{{count}} unsent change can no longer be saved.",
       "lostBody_other": "{{count}} unsent changes can no longer be saved.",
       "empty": "Everything is sent.",
-      "discardTitle": "Discard this change?"
+      "compare": "Compare and choose",
+      "discardTitle": "Discard this change?",
+      "loseTitle": "Continue without sending?"
     },
+    "removePart": "Remove line {{number}}",
+    "openPhoto": "Open photo {{number}}",
+    "activeFilters": "Active filters: {{count}}",
+    "sameMonthTwice": "Two sheets have the same month.",
+    "dropFile": "Or drop the file here",
+    "importNothing": "No statement is being imported.",
+    "importChecking": "Looking for duplicates…",
+    "tooManyRows": "This statement has more than {{max}} rows. Import a shorter period.",
+    "rowCount_one": "{{count}} row read",
+    "rowCount_other": "{{count}} rows read",
     "addPhoto": "Add a photo",
     "dropPhoto": "Add a photo, or drop it here",
     "removePhoto": "Remove photo {{number}}",
@@ -1308,6 +1319,11 @@
       "leave": "Leave",
       "stay": "Keep editing"
     },
-    "planTable": "Month plan, by member"
+    "planTable": "Month plan, by member",
+    "copyLink": "Copy the link",
+    "linkCopied": "Link copied",
+    "copyFailed": "Could not copy. Select the link to copy it.",
+    "downloaded": "File downloaded",
+    "notificationsNotYet": "Notifications are not available on the web yet."
   }
 }

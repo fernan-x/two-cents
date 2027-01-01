@@ -1264,7 +1264,6 @@
     "browser": "Navigateur",
     "memoryOnly": "Ce navigateur n’enregistre rien : l’app fonctionne, mais pas sans connexion.",
     "notifications": "Messages",
-    "notPorted": "Cet écran n’est pas encore disponible sur le web. Utilisez l’application mobile en attendant.",
     "dashboard": "Tableau de bord",
     "budgets": "Changer de budget",
     "continueWithApple": "Continuer avec Apple",
@@ -1287,8 +1286,20 @@
       "lostBody_one": "{{count}} changement non envoyé ne peut plus être enregistré.",
       "lostBody_other": "{{count}} changements non envoyés ne peuvent plus être enregistrés.",
       "empty": "Tout est envoyé.",
-      "discardTitle": "Abandonner ce changement ?"
+      "compare": "Comparer et choisir",
+      "discardTitle": "Abandonner ce changement ?",
+      "loseTitle": "Continuer sans envoyer ?"
     },
+    "removePart": "Retirer la ligne {{number}}",
+    "openPhoto": "Ouvrir la photo {{number}}",
+    "activeFilters": "Filtres actifs : {{count}}",
+    "sameMonthTwice": "Deux feuilles ont le même mois.",
+    "dropFile": "Ou déposez le fichier ici",
+    "importNothing": "Aucun relevé en cours d’import.",
+    "importChecking": "Recherche des doublons…",
+    "tooManyRows": "Ce relevé contient plus de {{max}} lignes. Importez une période plus courte.",
+    "rowCount_one": "{{count}} ligne lue",
+    "rowCount_other": "{{count}} lignes lues",
     "addPhoto": "Ajouter une photo",
     "dropPhoto": "Ajoutez une photo, ou déposez-la ici",
     "removePhoto": "Retirer la photo {{number}}",
@@ -1308,6 +1319,11 @@
       "leave": "Quitter",
       "stay": "Continuer la saisie"
     },
-    "planTable": "Plan du mois, par membre"
+    "planTable": "Plan du mois, par membre",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "copyFailed": "Copie impossible. Sélectionnez le lien pour le copier.",
+    "downloaded": "Fichier téléchargé",
+    "notificationsNotYet": "Les notifications ne sont pas encore disponibles sur le web."
   }
 }

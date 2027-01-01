@@ -19,7 +19,6 @@ export function ProviderButtons() {
   const auth = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const google = useRef<HTMLDivElement>(null);
   const locale = i18n.language === 'en' ? 'en' : 'fr';
 
   async function run(provider: 'apple' | 'google', idToken?: string) {
@@ -48,27 +47,35 @@ export function ProviderButtons() {
       setBusy(false);
     }
   }
-  const latest = useRef(run);
-  useEffect(() => {
-    latest.current = run;
-  });
-
   useEffect(() => {
     if (appleAvailable) void prepareApple().catch(() => undefined);
-    if (!googleAvailable || !google.current) return;
-    void renderGoogleButton(google.current, {
-      language: locale,
-      dark: window.matchMedia('(prefers-color-scheme: dark)').matches,
-      onToken: (idToken) => void latest.current('google', idToken),
-    }).catch(() => setError(t('errors.NETWORK')));
-  }, [locale, t]);
+  }, []);
 
   if (!appleAvailable && !googleAvailable) return null;
   return (
     <div className="flex flex-col gap-2">
       {appleAvailable ? <Button label={t('web.continueWithApple')} loading={busy} className="bg-text text-background" onClick={() => void run('apple')} /> : null}
-      {googleAvailable ? <div ref={google} className="flex min-h-11 justify-center" /> : null}
+      {googleAvailable ? <GoogleButton onToken={(idToken) => void run('google', idToken)} onError={() => setError(t('errors.NETWORK'))} /> : null}
       <ErrorBanner message={error} />
     </div>
   );
+}
+
+/** Google's own button: the only one it gives an identity token through. */
+export function GoogleButton(props: { onToken: (idToken: string) => void; onError: () => void }) {
+  const { i18n } = useTranslation();
+  const place = useRef<HTMLDivElement>(null);
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+  const language = i18n.language === 'en' ? 'en' : 'fr';
+  useEffect(() => {
+    void renderGoogleButton(place.current!, {
+      language,
+      dark: window.matchMedia('(prefers-color-scheme: dark)').matches,
+      onToken: (idToken) => latest.current.onToken(idToken),
+    }).catch(() => latest.current.onError());
+  }, [language]);
+  return <div ref={place} className="flex min-h-11 justify-center" />;
 }
