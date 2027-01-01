@@ -123,14 +123,14 @@ description: "Task list for 007-web-app"
 
 **Independent test**: quickstart scenarios 11 to 13.
 
-- [ ] T052 [US3] Port the platform-free files of `mobile/src/features/planning/` (except `import/`) with their tests to `web/src/features/planning/`
-- [ ] T053 [US3] Port `amount-field`, `formula-input`, `split-picker`, `sub-items-editor`, `summary-header`, `overrun-badge`, `private-row`, `conflict-dialog` and `scope-sheet` to `web/src/features/planning/`, with their tests
-- [ ] T054 [US3] Port `M/` (index) to `web/src/routes/`: phone layout below 1024 px; above, `web/src/features/planning/plan-table.tsx` with one column per member, fixed line names, "what's left" always visible, and no page-wide scrolling with 6 members
-- [ ] T055 [US3] Port `M/line` to `web/src/routes/`, in a side panel beside the plan, with totals updating while typing
-- [ ] T056 [P] [US3] Port `M/income` and `M/history` to `web/src/routes/`
-- [ ] T057 [P] [US3] Port `B/months` and `B/months/new` to `web/src/routes/`
-- [ ] T058 [US3] Create `web/src/layout/unsaved-guard.ts` asking before leaving a form with typed changes, by link, Back or closing the tab; use it in every form
-- [ ] T059 [US3] Write `web/e2e/us3.spec.ts`: scenarios 11 to 13, two members editing the same line, update within 5 seconds, resizing with a half-filled form, 6 members at 1024 px
+- [X] T052 [US3] Port the platform-free files of `mobile/src/features/planning/` (except `import/`) with their tests to `web/src/features/planning/`
+- [X] T053 [US3] Port `amount-field`, `formula-input`, `split-picker`, `sub-items-editor`, `summary-header`, `overrun-badge`, `private-row`, `conflict-dialog` and `scope-sheet` to `web/src/features/planning/`, with their tests
+- [X] T054 [US3] Port `M/` (index) to `web/src/routes/`: phone layout below 1024 px; above, `web/src/features/planning/plan-table.tsx` with one column per member, fixed line names, "what's left" always visible, and no page-wide scrolling with 6 members
+- [X] T055 [US3] Port `M/line` to `web/src/routes/`, in a side panel beside the plan, with totals updating while typing
+- [X] T056 [P] [US3] Port `M/income` and `M/history` to `web/src/routes/`
+- [X] T057 [P] [US3] Port `B/months` and `B/months/new` to `web/src/routes/`
+- [X] T058 [US3] Create `web/src/layout/unsaved-guard.ts` asking before leaving a form with typed changes, by link, Back or closing the tab; use it in every form (`web/src/layout/unsaved-guard.tsx`; forms used before signing in, and those with choices only, do not ask)
+- [X] T059 [US3] Write `web/e2e/us3.spec.ts`: scenarios 11 to 13, two members editing the same line, update within 5 seconds, resizing with a half-filled form, 6 members at 1024 px
 
 **Checkpoint**: first useful release (US1, US2 and US3)
 
@@ -142,11 +142,11 @@ description: "Task list for 007-web-app"
 
 **Independent test**: quickstart scenarios 14 and 15.
 
-- [ ] T060 [P] [US4] Write failing `backend/test/web/serving.e2e-spec.ts`: page served for app addresses, `/l/*` and `/i/*`; `/v1` and `/.well-known` untouched; security headers and cache rules of R14; today's pages kept when `WEB_DIST_DIR` is empty
-- [ ] T061 [US4] Implement `backend/src/shared-kernel/infrastructure/http/web-app.ts` and use it in `configure-app.ts`; add the web build to `backend/dockerfile` (T060 passes)
-- [ ] T062 [P] [US4] Port `l/cancel-deletion` and `pending-deletion` to `web/src/routes/`
-- [ ] T063 [US4] Check every address in `web/src/router.tsx`: reload, Back, Forward and bookmark work; no amount, label, name or search text in it; same "not found" for an unknown and a forbidden budget. Record it in `web/src/router.test.tsx`
-- [ ] T064 [US4] Write `web/e2e/us4.spec.ts` against the build served by the backend: scenarios 14 and 15, email links read from Mailpit, sign-in returning to the requested address, content security policy without violation
+- [X] T060 [P] [US4] Write failing `backend/test/web/serving.e2e-spec.ts`: page served for app addresses, `/l/*` and `/i/*`; `/v1` and `/.well-known` untouched; security headers and cache rules of R14; today's pages kept when `WEB_DIST_DIR` is empty
+- [X] T061 [US4] Implement `backend/src/shared-kernel/infrastructure/http/web-app.ts` and use it in `configure-app.ts`; add the web build to `backend/dockerfile` (T060 passes)
+- [X] T062 [P] [US4] Port `l/cancel-deletion` and `pending-deletion` to `web/src/routes/`
+- [X] T063 [US4] Check every address in `web/src/router.tsx`: reload, Back, Forward and bookmark work; no amount, label, name or search text in it; same "not found" for an unknown and a forbidden budget. Record it in `web/src/router.test.tsx`
+- [X] T064 [US4] Write `web/e2e/us4.spec.ts` against the build served by the backend: scenarios 14 and 15, email links read from the test mailbox (the same mails Mailpit would show), sign-in returning to the requested address, content security policy without violation
 
 ---
 

@@ -53,7 +53,7 @@ With `WEB_DIST_DIR` set:
 | Address | Answer |
 |---|---|
 | `/v1/*`, `/.well-known/*` | unchanged |
-| `/assets/*` | built files, kept for a year |
+| `/assets/*` | built files, kept for a year; `404` for a file of an older version |
 | `/sw.js`, `/manifest.webmanifest` | `no-cache` |
 | everything else, including `/l/*` and `/i/*` | the app's page, `no-cache` |
 

@@ -40,19 +40,19 @@ All 59 phone screens (FR-001). The story says when each is delivered. Phone file
 
 | Done | Address | Phone file | Desktop layout |
 |---|---|---|---|
-| ☐ | `/budgets/:budgetId/months` | `(app)/budgets/[budgetId]/months/index.tsx` | single column |
-| ☐ | `/budgets/:budgetId/months/:monthStart` | `(app)/budgets/[budgetId]/months/[monthStart]/index.tsx` | table with members as columns |
-| ☐ | `/budgets/:budgetId/months/:monthStart/history` | `(app)/budgets/[budgetId]/months/[monthStart]/history.tsx` | single column |
-| ☐ | `/budgets/:budgetId/months/:monthStart/income` | `(app)/budgets/[budgetId]/months/[monthStart]/income.tsx` | single column |
-| ☐ | `/budgets/:budgetId/months/:monthStart/line` | `(app)/budgets/[budgetId]/months/[monthStart]/line.tsx` | side panel beside the plan |
-| ☐ | `/budgets/:budgetId/months/new` | `(app)/budgets/[budgetId]/months/new.tsx` | dialog |
+| ☑ | `/budgets/:budgetId/months` | `(app)/budgets/[budgetId]/months/index.tsx` | single column |
+| ☑ | `/budgets/:budgetId/months/:monthStart` | `(app)/budgets/[budgetId]/months/[monthStart]/index.tsx` | table with members as columns |
+| ☑ | `/budgets/:budgetId/months/:monthStart/history` | `(app)/budgets/[budgetId]/months/[monthStart]/history.tsx` | single column |
+| ☑ | `/budgets/:budgetId/months/:monthStart/income` | `(app)/budgets/[budgetId]/months/[monthStart]/income.tsx` | single column |
+| ☑ | `/budgets/:budgetId/months/:monthStart/line` | `(app)/budgets/[budgetId]/months/[monthStart]/line.tsx` | side panel beside the plan |
+| ☑ | `/budgets/:budgetId/months/new` | `(app)/budgets/[budgetId]/months/new.tsx` | dialog |
 
 ## US4: Links
 
 | Done | Address | Phone file | Desktop layout |
 |---|---|---|---|
-| ☐ | `/l/cancel-deletion` | `l/cancel-deletion.tsx` | single column |
-| ☐ | `/pending-deletion` | `pending-deletion.tsx` | single column |
+| ☑ | `/l/cancel-deletion` | `l/cancel-deletion.tsx` | single column |
+| ☑ | `/pending-deletion` | `pending-deletion.tsx` | single column |
 
 ## US5: Everything else
 
@@ -124,4 +124,10 @@ Checked against each phone file. An open box is what keeps its screen open above
 - ☑ Quick add: keypad, refund, suggestion, line, sub-item, date, payer, method, planned, household, note, 3 photos, create the missing month
 - ☑ Unsent changes: retry, abandon, reopen the month, record this month
 
-Different on the web, on purpose: abandoning a change asks first; photos can be removed before saving; the previous and next day buttons have a spoken name.
+- ☑ Plan: live summary, confirm incomes, validate, close, reopen, add, edit, delete and order lines, private lines as one sum, lines to check
+- ☑ Line: group, type, split, periodic amounts, privacy, category, envelope and sub-items, scope, conflict, savings goal warning
+- ☑ Incomes of a month: edit, add, delete, meal vouchers, confirm; history with "show all"
+- ☑ Months: list, open, dashboard, use as a base; new month from previous, a month, a template or scratch
+- ☐ Months and plan: links to tracking, transactions, templates, categories and import (US5) say "not available yet"
+
+Different on the web, on purpose: a partner's change made while a line or income form is open is always asked about (the phone may overwrite it without asking); leaving a form with typed text asks first; abandoning a change asks first; photos can be removed before saving; the previous and next day buttons have a spoken name.
