@@ -87,7 +87,9 @@ Versions were read from the npm registry on 2027-01-01. Anything marked **To ver
 ## R11. Sharing the monthly summary
 
 - **Decision**: The preview is an HTML card. `html-to-image` makes the PNG and `pdf-lib` places it on one page. Share through the system menu when the browser can share files, otherwise download. Both libraries load only on that screen.
-- **To verify**: the capture in Safari with the Geist font loaded.
+- **Versions**: both are pinned exactly. `html-to-image` stays at 1.11.13: 119 versions were published in December 2026 alone.
+- **Font**: the app writes its own font into the picture. Left to do it, `html-to-image` inserts a `<base>` element, which the security policy refuses.
+- **Checked** in Playwright's WebKit on 2027-01-01: the font is right; rounded corners are drawn square. **To verify** in Safari itself.
 
 ## R12. Web push
 

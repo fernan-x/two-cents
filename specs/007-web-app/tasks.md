@@ -156,22 +156,22 @@ description: "Task list for 007-web-app"
 
 **Independent test**: quickstart scenarios 16 to 18 and the parity list.
 
-- [ ] T065 [US5] Port `M/transactions` and `B/transactions/:txnId` with filters, search (never in the address), receipts and the 10-second undo to `web/src/routes/`; list and detail side by side
-- [ ] T066 [P] [US5] Port `M/tracking` and `M/envelope/:lineId` with `tracking-cards.tsx` (balances, vouchers, "paid as planned") to `web/src/`
-- [ ] T067 [P] [US5] Port `B/recurring` and `B/recurring/edit` to `web/src/routes/`, side by side
-- [ ] T068 [P] [US5] Port `B/transactions/import` and its review with `features/tracking/csv/` to `web/src/`, with file choice and drop; nothing saved before confirmation
-- [ ] T069 [P] [US5] Port `B/months/import` and its preview with `features/planning/import/` to `web/src/`, `xlsx` loaded only there; unsupported files refused with the supported formats
-- [ ] T070 [P] [US5] Port `B/months/templates` and `B/months/categories` to `web/src/routes/`
-- [ ] T071 [P] [US5] Port `B/members`, `B/members/:membershipId`, `B/members/invite`, `B/members/history` and `B/income` to `web/src/routes/`; copy and share of the invitation link
-- [ ] T072 [P] [US5] Port `B/settings` and `B/settings/delete` to `web/src/routes/`
-- [ ] T073 [P] [US5] Port `settings/profile`, `settings/security` (without app lock), `settings/export` and `settings/delete-account` to `web/src/routes/`
-- [ ] T074 [P] [US5] Port `features/goals/`, `B/goals`, `B/goals/edit` and `B/goals/history` to `web/src/`, with their tests
-- [ ] T075 [P] [US5] Port `features/mascot/` (without `app-icon.ts`) and `B/mascot` to `web/src/`, with still poses when motion is reduced, celebrations of 3 seconds at most, and empty states
-- [ ] T076 [P] [US5] Port the streak card, "nothing spent today" (through the outbox) and `habit-settings.tsx` to `web/src/features/habits/`, and `recap-setting.tsx`, `recap-line.tsx` to `web/src/features/dashboard/`, with their tests
-- [ ] T077 [US5] Port `M/review` with `use-review.ts` and `review-parts.tsx` to `web/src/`, with their tests
-- [ ] T078 [P] [US5] Port `B/share` and `summary-card.tsx` to `web/src/`; create `web/src/features/dashboard/share-files.ts` with PNG, one-page PDF, system share or download; check the capture in Safari (R11, to verify)
-- [ ] T079 [US5] Write `web/e2e/us5.spec.ts`: scenarios 16 to 18, a Viewer on every screen, private lines never detailed in the other member's pages or the shared summary
-- [ ] T080 [US5] Compare every phone file with `contracts/parity.md`, complete missing actions, and tick all remaining boxes except notifications
+- [X] T065 [US5] Port `M/transactions` and `B/transactions/:txnId` with filters, search (never in the address), receipts and the 10-second undo to `web/src/routes/`; list and detail side by side
+- [X] T066 [P] [US5] Port `M/tracking` and `M/envelope/:lineId` with `tracking-cards.tsx` (balances, vouchers, "paid as planned") to `web/src/`
+- [X] T067 [P] [US5] Port `B/recurring` and `B/recurring/edit` to `web/src/routes/`, side by side
+- [X] T068 [P] [US5] Port `B/transactions/import` and its review with `features/tracking/csv/` to `web/src/`, with file choice and drop; nothing saved before confirmation
+- [X] T069 [P] [US5] Port `B/months/import` and its preview with `features/planning/import/` to `web/src/`, `xlsx` loaded only there; unsupported files refused with the supported formats
+- [X] T070 [P] [US5] Port `B/months/templates` and `B/months/categories` to `web/src/routes/`
+- [X] T071 [P] [US5] Port `B/members`, `B/members/:membershipId`, `B/members/invite`, `B/members/history` and `B/income` to `web/src/routes/`; copy and share of the invitation link
+- [X] T072 [P] [US5] Port `B/settings` and `B/settings/delete` to `web/src/routes/`
+- [X] T073 [P] [US5] Port `settings/profile`, `settings/security` (without app lock), `settings/export` and `settings/delete-account` to `web/src/routes/`
+- [X] T074 [P] [US5] Port `features/goals/`, `B/goals`, `B/goals/edit` and `B/goals/history` to `web/src/`, with their tests
+- [X] T075 [P] [US5] Port `features/mascot/` (without `app-icon.ts`) and `B/mascot` to `web/src/`, with still poses when motion is reduced, celebrations of 3 seconds at most, and empty states
+- [X] T076 [P] [US5] Port the streak card, "nothing spent today" (through the outbox) and `habit-settings.tsx` to `web/src/features/habits/`, and `recap-setting.tsx`, `recap-line.tsx` to `web/src/features/dashboard/`, with their tests
+- [X] T077 [US5] Port `M/review` with `use-review.ts` and `review-parts.tsx` to `web/src/`, with their tests
+- [X] T078 [P] [US5] Port `B/share` and `summary-card.tsx` to `web/src/`; create `web/src/features/dashboard/share-files.ts` with PNG, one-page PDF, system share or download; check the capture in Safari (R11, to verify)
+- [X] T079 [US5] Write `web/e2e/us5.spec.ts`: scenarios 16 to 18, a Viewer on every screen, private lines never detailed in the other member's pages or the shared summary
+- [X] T080 [US5] Compare every phone file with `contracts/parity.md`, complete missing actions, and tick all remaining boxes except notifications
 
 **Checkpoint**: everything the phone app does, except notifications
 
@@ -195,7 +195,7 @@ description: "Task list for 007-web-app"
 ## Phase 9: Polish and measurements
 
 - [ ] T087 [P] Show a French message in unsupported browsers from `web/index.html`, and check the browsers of FR-060 by hand, recording results in `specs/007-web-app/quickstart.md`
-- [ ] T088 Accessibility pass on every screen of `contracts/parity.md`: VoiceOver or NVDA, keyboard only, 200% text, 320 px, grayscale, dark mode (SC-008); fix in `web/src/`
+- [ ] T088 Accessibility pass on every screen of `contracts/parity.md`: VoiceOver or NVDA, keyboard only, 200% text, 320 px, grayscale, dark mode (SC-008); fix in `web/src/`. Decide on axe's `label-content-name-mismatch` (WCAG 2.5.3) on the dashboard: links that carry an amount are named "… euros" while "€" is shown; the US1 to US3 scans left out the `wcag21a` tag and did not see it
 - [ ] T089 [P] Measure SC-004 and SC-007 and check that `xlsx`, `pdf-lib`, `html-to-image` and sign-in scripts stay out of the first load; record in `specs/007-web-app/quickstart.md`
 - [ ] T090 Measure SC-003, SC-005 and SC-009 with participants and record in `specs/007-web-app/quickstart.md`
 - [ ] T091 [P] Extend `backend/test/privacy.e2e-spec.ts`: no cookie, token, push address, amount or label in logs for the new routes
