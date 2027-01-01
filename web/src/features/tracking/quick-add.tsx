@@ -19,6 +19,7 @@ import { planningKeys } from '@/features/planning/query-keys';
 import { useMonth } from '@/features/planning/use-month';
 import { ResponsivePanel } from '@/layout/responsive-panel';
 import { useShortcut } from '@/layout/shortcuts';
+import { useUnsavedGuard } from '@/layout/unsaved-guard';
 
 import { newId } from './ids';
 import { monthStartOf, todayIn } from './month-of';
@@ -79,6 +80,8 @@ function QuickAddContent({ budget, onDone }: { budget: BudgetDetail; onDone: () 
   const hints = useHints(budgetId);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [typing, setTyping] = useState(false);
+  const release = useUnsavedGuard(typing, (from, to) => from.pathname !== to.pathname || !new URLSearchParams(to.search).has('add'));
 
   const code = month.error instanceof ApiError ? month.error.code : null;
   const missing = code === 'MONTH_NOT_FOUND';
@@ -108,6 +111,7 @@ function QuickAddContent({ budget, onDone }: { budget: BudgetDetail; onDone: () 
     }
     navigator.vibrate?.(10);
     toast(t('tracking.quickAdd.saved'));
+    release();
     onDone();
   };
 
@@ -145,6 +149,7 @@ function QuickAddContent({ budget, onDone }: { budget: BudgetDetail; onDone: () 
             hints={hints.data}
             today={today}
             onDateChange={setDate}
+            onTyping={setTyping}
             onSave={(result) => void save(result)}
           />
         </div>

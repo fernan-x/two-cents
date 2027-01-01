@@ -1,7 +1,8 @@
 import { test as base, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 import { randomInt } from 'node:crypto';
 
-const CONTROL = 'http://127.0.0.1:3101';
+const CONTROL = 'http://127.0.0.1:4174';
+const ORIGIN = 'http://localhost:4173';
 /** The server's clock starts there too: Novembre 2026 is the current month. */
 export const NOW = '2026-11-16T10:00:00Z';
 export const NOV = '2026-11-01';
@@ -40,13 +41,25 @@ export async function mailedLink(to: string, path: string): Promise<string> {
   return url.pathname + url.search;
 }
 
+export const newHousehold = async (contributors = 2): Promise<Household> => (await fetch(`${CONTROL}/household?members=${contributors}`)).json();
+
 /** Each test has its own household, and its own address for the sign-in limits. */
-export const test = base.extend<{ household: Household }>({
-  household: async ({}, use) => use((await (await fetch(`${CONTROL}/household`)).json()) as Household),
+export const test = base.extend<{ household: Household; /** Members who contribute: Maëlle, Fabien and more. */ contributors: number }>({
+  contributors: [2, { option: true }],
+  household: async ({ contributors }, use) => use(await newHousehold(contributors)),
   context: async ({ context }, use) => {
     await context.setExtraHTTPHeaders({ 'X-Forwarded-For': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
     await context.clock.install({ time: NOW });
+    // Anything the security policy refuses fails the test, whatever the journey.
+    const refused: string[] = [];
+    await context.exposeFunction('policyRefused', (what: string) => refused.push(what));
+    await context.addInitScript(() =>
+      document.addEventListener('securitypolicyviolation', (e) =>
+        (window as unknown as { policyRefused(what: string): void }).policyRefused(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
+      ),
+    );
     await use(context);
+    expect(refused).toEqual([]);
   },
 });
 export { expect };
@@ -80,7 +93,7 @@ export const euros = (minor: string): string =>
 
 /** The API as another device of `user` would use it. */
 export async function call<T>(user: User, method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`http://127.0.0.1:3100${path}`, {
+  const res = await fetch(`${ORIGIN}${path}`, {
     method,
     headers: { Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),

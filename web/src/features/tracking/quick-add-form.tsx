@@ -81,6 +81,7 @@ export function QuickAddForm({
   today,
   onSave,
   onDateChange,
+  onTyping,
 }: {
   currency: string;
   me: string;
@@ -91,6 +92,8 @@ export function QuickAddForm({
   onSave: (result: QuickAddResult) => void;
   /** The lines shown belong to the date's month: the parent loads them when the date changes. */
   onDateChange?: (date: string) => void;
+  /** Whether something typed would be lost by leaving. */
+  onTyping?: (typing: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
   const form = useRef<HTMLFormElement>(null);
@@ -112,6 +115,9 @@ export function QuickAddForm({
 
   // Each step starts on its first field.
   useEffect(() => form.current?.querySelector<HTMLInputElement>('input')?.focus(), [step]);
+
+  const typing = text !== '' || label !== '' || note !== '' || photos.length > 0;
+  useEffect(() => onTyping?.(typing), [typing, onTyping]);
 
   const amount = readKeypad(text, currency, refund);
   // Other members' personal lines are never offered (FR-009).

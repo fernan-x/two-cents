@@ -206,7 +206,7 @@ test('a receipt photo is sent smaller and without its location', async ({ page, 
   const { url, method } = await upload.then((r) => ({ url: r.url(), method: r.method() }));
   expect(method).toBe('PUT');
   await expect.poll(async () => (await transactions(household)).some((t) => !t.private && t.label === 'Ticket' && t.receipts.length === 1)).toBe(true);
-  const stored = Buffer.from(await (await fetch(url.replace('localhost:4173', '127.0.0.1:3100'), { headers: { Authorization: `Bearer ${household.maelle.token}` } })).arrayBuffer());
+  const stored = Buffer.from(await (await fetch(url, { headers: { Authorization: `Bearer ${household.maelle.token}` } })).arrayBuffer());
   expect(stored.includes('GPS')).toBe(false);
   const size = await page.evaluate(async (bytes) => {
     const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }));
@@ -263,6 +263,9 @@ for (const colorScheme of ['light', 'dark'] as const)
     };
     await openSheet(page);
     await page.keyboard.type('12,5');
+    // Until the last key has arrived, the button is off, and pale.
+    await expect(page.getByLabel('Montant')).toHaveValue('12,5');
+    await expect(page.getByRole('button', { name: 'Continuer' })).toBeEnabled();
     await check('amount');
     await page.keyboard.press('Enter');
     await expect(page.getByLabel('Libellé')).toBeVisible();

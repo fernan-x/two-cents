@@ -53,13 +53,13 @@ export function NoPlanCard({ budgetId, period, invite }: { budgetId: string; per
       {canCreate && copyFrom ? (
         <>
           <Button label={t('dashboard.noPlan.create', { month: fromTitle })} disabled={!online} loading={create.isPending} onClick={() => create.mutate(copyFrom)} />
-          <ButtonLink variant="link" label={t('dashboard.noPlan.other')} to={`${months}/new?period=${period.start}`} />
+          <ButtonLink variant="link" label={t('dashboard.noPlan.other')} panel to={`${months}/new?period=${period.start}`} />
         </>
       ) : null}
       {canCreate && !copyFrom ? (
         online ? (
           <>
-            <ButtonLink label={t('dashboard.noPlan.scratch')} to={`${months}/new?period=${period.start}&source=scratch`} />
+            <ButtonLink label={t('dashboard.noPlan.scratch')} panel to={`${months}/new?period=${period.start}&source=scratch`} />
             <ButtonLink variant="secondary" label={t('dashboard.noPlan.import')} to={`${months}/import`} />
           </>
         ) : (

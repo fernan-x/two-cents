@@ -50,7 +50,7 @@ async function refresh(): Promise<boolean> {
   const started = epoch;
   return exclusively('tc-refresh', async () => {
     // Another tab refreshed while this one waited: its message may still be on its way.
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 20));
     if (epoch !== started) return tokenStore.get() !== null;
     if (tokenStore.get() && tokenStore.get() !== before) return true;
     if (await appState.isSignOutPending()) return false;

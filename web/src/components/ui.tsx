@@ -8,6 +8,7 @@ import { Link } from 'react-router';
 import { Icon, type IconName } from '@/components/icon';
 import { Text, type TextColor } from '@/components/text';
 import { cn } from '@/lib/cn';
+import { OPENED_HERE } from '@/lib/panel-state';
 
 /** Accent families of the palette; each has a strong color and a pale background. */
 export type Tone = 'primary' | 'success' | 'warning' | 'danger' | 'info';
@@ -110,14 +111,14 @@ const actionClass =
   'inline-flex min-h-11 items-center rounded-sm px-1 text-[0.8125rem]/[1.125rem] font-semibold text-primary-text hover:underline';
 
 /** "Your goals ........ See all" */
-export function SectionHeader({ title, action, to, onAction }: { title: string; action?: string; to?: string; onAction?: () => void }) {
+export function SectionHeader({ title, action, actionLabel, to, panel, onAction }: { title: string; action?: string; /** What the action is about, for screen readers. */ actionLabel?: string; to?: string; /** Opens over this page. */ panel?: boolean; onAction?: () => void }) {
   return (
     <div className="mt-2 flex items-center justify-between gap-2">
       <Text as="h2" type="section">
         {title}
       </Text>
       {action && to ? (
-        <Link to={to} className={actionClass}>
+        <Link to={to} aria-label={actionLabel} state={panel ? OPENED_HERE : undefined} preventScrollReset={panel} className={actionClass}>
           {action}
         </Link>
       ) : action && onAction ? (

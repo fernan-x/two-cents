@@ -1300,6 +1300,14 @@
     "shortcuts": "Keyboard shortcuts",
     "shortcutsHint": "N: new expense",
     "updateReady": "A new version is ready.",
-    "updateAction": "Reload"
+    "updateAction": "Reload",
+    "saved": "Saved",
+    "unsaved": {
+      "title": "Leave without saving?",
+      "body": "What you typed will be lost.",
+      "leave": "Leave",
+      "stay": "Keep editing"
+    },
+    "planTable": "Month plan, by member"
   }
 }

@@ -25,7 +25,8 @@ export function ResponsivePanel({
   onClose: () => void;
   title: string;
   hideTitle?: boolean;
-  desktop?: 'dialog' | 'side';
+  /** `beside`: the page behind stays in full light, to be read while filling the panel. */
+  desktop?: 'dialog' | 'side' | 'beside';
   children: ReactNode;
   /** Stays visible under the scrolling content. */
   footer?: ReactNode;
@@ -37,7 +38,7 @@ export function ResponsivePanel({
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim" />
+        <Dialog.Overlay className={cn('fixed inset-0 z-40 bg-scrim', desktop === 'beside' && 'desktop:bg-transparent')} />
         <Dialog.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
@@ -54,6 +55,7 @@ export function ResponsivePanel({
             desktop === 'dialog'
               ? 'desktop:inset-auto desktop:top-1/2 desktop:left-1/2 desktop:max-h-[85dvh] desktop:w-140 desktop:-translate-x-1/2 desktop:-translate-y-1/2 desktop:rounded-xl'
               : 'desktop:inset-y-0 desktop:right-0 desktop:left-auto desktop:max-h-none desktop:w-120 desktop:rounded-none desktop:rounded-l-xl',
+            desktop === 'beside' && 'desktop:w-100',
           )}>
           <div className="flex items-center justify-between gap-3 px-6 pt-4">
             <Dialog.Title asChild>

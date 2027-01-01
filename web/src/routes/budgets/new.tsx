@@ -13,6 +13,7 @@ import { budgetsApi } from '@/features/budgets/api';
 import { DayStepper } from '@/features/budgets/components';
 import { formatDay } from '@/features/budgets/format';
 import { budgetKeys } from '@/features/budgets/query-keys';
+import { useUnsavedGuard } from '@/layout/unsaved-guard';
 
 const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
 
@@ -33,6 +34,8 @@ export default function NewBudget() {
   const trimmed = name.trim();
   const canSubmit = trimmed.length > 0 && [...trimmed].length <= 60 && /^[A-Z]{3}$/.test(currency) && !submitting;
 
+  const release = useUnsavedGuard(name !== '');
+
   async function submit() {
     if (!canSubmit) return;
     setSubmitting(true);
@@ -42,6 +45,7 @@ export default function NewBudget() {
       queryClient.setQueryData(budgetKeys.detail(budget.id), budget);
       await queryClient.invalidateQueries({ queryKey: budgetKeys.mine });
       auth.setMe(await accountApi.me());
+      release();
       void navigate(`/budgets/${budget.id}`, { replace: true });
     } catch (e) {
       setError(e);

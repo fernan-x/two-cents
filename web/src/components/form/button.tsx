@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import { Link } from 'react-router';
 
 import { cn } from '@/lib/cn';
+import { OPENED_HERE } from '@/lib/panel-state';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'link';
 
@@ -30,9 +31,9 @@ export function Button({ label, variant = 'primary', loading = false, disabled, 
 }
 
 /** A button that changes page: a real link, so it can be opened in another tab. */
-export function ButtonLink({ label, to, variant = 'primary', className, replace, onClick }: { label: string; to: string; variant?: ButtonVariant; className?: string; replace?: boolean; onClick?: () => void }) {
+export function ButtonLink({ label, to, variant = 'primary', panel, className, ...rest }: { label: string; to: string; variant?: ButtonVariant; /** Opens over this page. */ panel?: boolean; className?: string; replace?: boolean; onClick?: () => void; 'aria-label'?: string }) {
   return (
-    <Link to={to} replace={replace} onClick={onClick} className={base(variant, className)}>
+    <Link to={to} state={panel ? OPENED_HERE : undefined} className={base(variant, className)} {...rest}>
       {label}
     </Link>
   );

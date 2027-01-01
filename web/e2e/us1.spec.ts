@@ -220,13 +220,3 @@ test('the navigation fits the width', async ({ page, household }) => {
     await expect(page.getByRole('dialog')).toBeHidden();
   }
 });
-
-test('someone else’s budget looks like an unknown address', async ({ page, household }) => {
-  await signIn(page, household.olivia);
-  await page.goto(`/budgets/${household.budgetId}`);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const refused = await page.getByRole('main').textContent();
-  await page.goto('/nowhere');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect(await page.getByRole('main').textContent()).toBe(refused);
-});

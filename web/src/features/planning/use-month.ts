@@ -50,7 +50,9 @@ export function useMonthMutation<V>(budgetId: string, start: string, write: (var
   const client = useQueryClient();
   return useMutation({
     mutationFn: write,
-    onSuccess: (detail) => {
+    onSuccess: async (detail) => {
+      // A refresh that left before this change must not bring the old month back.
+      await client.cancelQueries({ queryKey: planningKeys.month(budgetId, start), exact: true });
       client.setQueryData(planningKeys.month(budgetId, start), detail);
       void client.invalidateQueries({ queryKey: planningKeys.months(budgetId) });
       void client.invalidateQueries({ queryKey: dashboardKeys.all(budgetId) });

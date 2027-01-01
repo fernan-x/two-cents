@@ -1300,6 +1300,14 @@
     "shortcuts": "Raccourcis clavier",
     "shortcutsHint": "N : nouvelle dépense",
     "updateReady": "Une nouvelle version est prête.",
-    "updateAction": "Recharger"
+    "updateAction": "Recharger",
+    "saved": "Enregistré",
+    "unsaved": {
+      "title": "Quitter sans enregistrer ?",
+      "body": "Ce que vous avez saisi sera perdu.",
+      "leave": "Quitter",
+      "stay": "Continuer la saisie"
+    },
+    "planTable": "Plan du mois, par membre"
   }
 }

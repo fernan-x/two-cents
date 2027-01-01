@@ -9,7 +9,7 @@ const retry = (count: number, error: Error) => count < 1 && !(error instanceof A
 
 export const createQueryClient = () =>
   new QueryClient({
-    defaultOptions: { queries: { retry,staleTime: 30_000, gcTime: SAVED_QUERY_MAX_AGE } },
+    defaultOptions: { queries: { retry, staleTime: 30_000, gcTime: SAVED_QUERY_MAX_AGE } },
   });
 
 /** The app's figures in memory. Emptied as soon as the session ends. */

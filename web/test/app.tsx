@@ -34,7 +34,7 @@ export function fakeApi(api: Api): { calls: { route: string; body: unknown }[] }
   );
   return { calls };
 }
-export const refused = (status: number, code: string, details?: unknown): Answer => ({ status, body: { error: code, details } });
+export const refused = (status: number, code: string, details: object = {}): Answer => ({ status, body: { error: code, ...details } });
 
 export const signedInAs = (member: Me = me): WebAuthResult => ({ me: member, tokens: { accessToken: 'token', accessTokenExpiresAt: '2030-01-01T00:00:00.000Z' } }) as WebAuthResult;
 

@@ -6,6 +6,7 @@ import { requestedAddress } from '@/auth/requested-address';
 import { Loading } from '@/components/loading';
 import { ConnectionNeeded, CrashScreen, NotFound, NotPorted } from '@/components/screens';
 import { PlainShell } from '@/layout/app-shell';
+import { UnsavedGuard } from '@/layout/unsaved-guard';
 
 type Screen = () => Promise<{ default: ComponentType }>;
 /** Each screen is its own file, loaded when first opened. */
@@ -24,6 +25,7 @@ function Root() {
   return (
     <>
       <ScrollRestoration />
+      <UnsavedGuard />
       <Outlet />
     </>
   );
@@ -81,7 +83,7 @@ export const routes: RouteObject[] = [
           page('l/confirm', () => import('@/routes/l/confirm')),
           page('l/reset', () => import('@/routes/l/reset')),
           page('l/link', () => import('@/routes/l/link')),
-          notPorted('l/cancel-deletion'),
+          page('l/cancel-deletion', () => import('@/routes/l/cancel-deletion')),
           page('i/:code', () => import('@/routes/i/$code')),
           { Component: PendingDeletionOnly, children: [page('pending-deletion', () => import('@/routes/pending-deletion'))] },
           {
@@ -110,16 +112,14 @@ export const routes: RouteObject[] = [
               page('menu', () => import('@/routes/budgets/$budgetId/menu')),
               page('breakdown', () => import('@/routes/budgets/$budgetId/breakdown')),
             ]),
-            notPorted('months'),
-            notPorted('months/new'),
+            page('months', () => import('@/routes/budgets/$budgetId/months/index'), [page('new', () => import('@/routes/budgets/$budgetId/months/new'))]),
             notPorted('months/categories'),
             notPorted('months/templates'),
             notPorted('months/import'),
             notPorted('months/import/preview'),
-            notPorted('months/:monthStart'),
-            notPorted('months/:monthStart/history'),
-            notPorted('months/:monthStart/income'),
-            notPorted('months/:monthStart/line'),
+            page('months/:monthStart', () => import('@/routes/budgets/$budgetId/months/$monthStart/index'), [page('line', () => import('@/routes/budgets/$budgetId/months/$monthStart/line'))]),
+            page('months/:monthStart/history', () => import('@/routes/budgets/$budgetId/months/$monthStart/history')),
+            page('months/:monthStart/income', () => import('@/routes/budgets/$budgetId/months/$monthStart/income')),
             notPorted('months/:monthStart/review'),
             notPorted('months/:monthStart/tracking'),
             notPorted('months/:monthStart/transactions'),

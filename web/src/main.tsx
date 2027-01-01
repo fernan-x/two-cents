@@ -1,3 +1,4 @@
+import '@/lib/no-eval';
 import '@fontsource-variable/geist';
 import '@/styles/theme.css';
 

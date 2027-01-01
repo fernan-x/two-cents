@@ -18,7 +18,7 @@ import { budgetKeys } from '@/features/budgets/query-keys';
 export default function AppHome() {
   const { t } = useTranslation();
   const [invite, setInvite] = useState<string | null | undefined>(undefined);
-  const mine = useQuery({ queryKey: budgetKeys.mine, queryFn: budgetsApi.mine });
+  const mine = useQuery({ queryKey: budgetKeys.mine, queryFn: budgetsApi.mine, refetchOnMount: 'always' });
   // Read once: rendering twice must not lose the answer.
   const [afterSignUp] = useState(() => signUpPrompt.consume());
 
@@ -27,16 +27,18 @@ export default function AppHome() {
   }, []);
 
   if (invite) return <Navigate to={`/i/${invite}`} replace />;
-  if (invite === undefined || mine.isPending) return <Loading />;
-  // Unreachable server with nothing saved: never "create or join" for someone who has budgets.
-  if (!mine.data)
+  if (invite === undefined) return <Loading />;
+  const active = mine.data && pickActiveBudget(mine.data.budgets);
+  if (active) return <Navigate to={`/budgets/${active.id}`} replace />;
+  // A saved list can be older than the budget just joined: only the server can say there is none.
+  if (mine.isFetching) return <Loading />;
+  // Unreachable server: never "create or join" for someone who may have budgets.
+  if (!mine.data || mine.isError || mine.isPaused)
     return (
       <FormScreen>
         <ErrorBanner message={errorMessage(t, mine.error)} />
         <Button label={t('common.retry')} loading={mine.isFetching} onClick={() => void mine.refetch()} />
       </FormScreen>
     );
-  const active = pickActiveBudget(mine.data.budgets);
-  if (active) return <Navigate to={`/budgets/${active.id}`} replace />;
   return <Navigate to={afterSignUp ? '/onboarding/join-code?afterSignUp=1' : '/onboarding/choose'} replace />;
 }

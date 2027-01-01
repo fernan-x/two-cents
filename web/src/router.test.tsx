@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { requestedAddress } from '@/auth/requested-address';
 import { budgetDetail, BUDGET_ID } from '@/features/budgets/test-utils';
 import { pendingInvite } from '@/features/budgets/pending-invite';
+import { budgetKeys } from '@/features/budgets/query-keys';
+import { queryClient } from '@/query-client';
 import { appState } from '@/storage/app-state';
 import { storage } from '@/storage/db';
 
@@ -135,6 +137,57 @@ describe('email links', () => {
   });
 });
 
+describe('keeping an account from its email', () => {
+  const pending = { ...me, status: 'pending_deletion' as const, deletionScheduledAt: '2026-11-20T10:00:00.000Z' };
+  const KEEP = 'POST /v1/me/deletion/cancel-by-link';
+
+  it('signed out, leads to the sign-in; the token leaves the address', async () => {
+    const { calls } = fakeApi({ [KEEP]: { status: 204 } });
+    const { at } = showAs(signedOut, '/l/cancel-deletion?t=secret');
+    await h1('Suppression annulée');
+    expect(at()).toBe('/l/cancel-deletion');
+    expect(calls).toEqual([{ route: KEEP, body: { token: 'secret' } }]);
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', '/login');
+  });
+
+  it('signed in to that account, the app learns it is kept', async () => {
+    fakeApi({ [KEEP]: { status: 204 }, 'GET /v1/me': { body: me } });
+    const { auth } = showAs({ status: 'pendingDeletion', me: pending }, '/l/cancel-deletion?t=secret');
+    await h1('Suppression annulée');
+    expect(auth.setMe).toHaveBeenCalledWith(me);
+  });
+
+  it('a used link says so; without network it can be tried again', async () => {
+    const api: Parameters<typeof fakeApi>[0] = {};
+    fakeApi(api);
+    showAs(signedOut, '/l/cancel-deletion?t=secret');
+    await screen.findByRole('button', { name: 'Réessayer' });
+    api[KEEP] = refused(410, 'TOKEN_INVALID');
+    await press('Réessayer');
+    await h1("Ce lien n'est plus valide");
+  });
+});
+
+describe('addresses', () => {
+  const sources = Object.entries(import.meta.glob('./**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).filter(([file]) => !/test/.test(file));
+
+  /** Ids, month dates, view and filter names only (contracts/browser.md "Addresses"). */
+  it('carry only known parameters, so no amount, label, name or search text', () => {
+    const allowed = ['add', 'afterSignUp', 'current', 'figure', 'from', 'fromMonth', 'group', 'lineId', 'month', 'monthStart', 'period', 'source', 't'];
+    // Parameters of API calls, which never reach the address bar.
+    const pages = sources.filter(([file]) => !/(api|sw)\.ts$/.test(file));
+    const used = new Set(pages.flatMap(([, code]) => [...code.matchAll(/[?&]([a-zA-Z]+)=/g)].map((m) => m[1]!)));
+    expect([...used].filter((name) => !allowed.includes(name))).toEqual([]);
+    expect(used.size).toBeGreaterThan(5);
+  });
+
+  it('a page of a budget the member is not in looks unknown too', async () => {
+    fakeApi({ [`GET /v1/budgets/${BUDGET_ID}`]: refused(404, 'BUDGET_NOT_FOUND'), 'GET /v1/me': { body: me }, 'GET /v1/me/budgets': mine() });
+    showAs({}, `/budgets/${BUDGET_ID}/months/2026-11-01/income`);
+    await h1('Page introuvable');
+  });
+});
+
 describe('invitation', () => {
   const invitation = { body: { inviterName: 'Fabien', budgetName: 'Maison', role: 'member', memberCount: 2, expiresAt: '2030-01-01T00:00:00.000Z' } };
 
@@ -161,6 +214,25 @@ describe('home', () => {
     fakeApi({ 'GET /v1/me/budgets': mine([summary]), [`GET /v1/budgets/${BUDGET_ID}`]: { body: budgetDetail('member') } });
     const { at } = showAs({}, '/');
     await waitFor(() => expect(at()).toBe(`/budgets/${BUDGET_ID}`));
+  });
+
+  it('a saved empty list may be out of date: the server decides', async () => {
+    fakeApi({ 'GET /v1/me/budgets': mine([summary]), [`GET /v1/budgets/${BUDGET_ID}`]: { body: budgetDetail('member') } });
+    const { at, router } = showAs({}, '/settings');
+    await h1('Maëlle');
+    queryClient.setQueryData(budgetKeys.mine, { budgets: [], recentlyDeleted: [] });
+    void router.navigate('/');
+    await waitFor(() => expect(at()).toBe(`/budgets/${BUDGET_ID}`));
+  });
+
+  it('a saved empty list without network offers to retry, not to create a budget', async () => {
+    fakeApi({});
+    const { at, router } = showAs({}, '/settings');
+    await h1('Maëlle');
+    queryClient.setQueryData(budgetKeys.mine, { budgets: [], recentlyDeleted: [] });
+    void router.navigate('/');
+    await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 4000 });
+    expect(at()).toBe('/');
   });
 
   it('without network and nothing saved, never offers to create a budget', async () => {

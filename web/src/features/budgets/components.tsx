@@ -32,9 +32,12 @@ export function Choices<T extends string>({
   value,
   onChange,
   disabled,
+  showLabel = false,
 }: {
   label: string;
-  options: readonly { value: T; label: string; detail?: string }[];
+  /** Writes the label above the choices; otherwise only screen readers hear it. */
+  showLabel?: boolean;
+  options: readonly { value: T; label: string; detail?: string; disabled?: boolean }[];
   value: T | null;
   onChange: (value: T) => void;
   disabled?: boolean;
@@ -42,7 +45,7 @@ export function Choices<T extends string>({
   const name = useId();
   return (
     <fieldset disabled={disabled} className="flex flex-col gap-2">
-      <legend className="sr-only">{label}</legend>
+      <legend className={showLabel ? 'mb-2 text-sm/5 font-bold' : 'sr-only'}>{label}</legend>
       {options.map((o) => (
         <label
           key={o.value}
@@ -50,7 +53,7 @@ export function Choices<T extends string>({
             'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] p-4 has-disabled:cursor-default has-disabled:opacity-60 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-text',
             value === o.value ? 'border-primary' : 'border-border',
           )}>
-          <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="size-5 shrink-0 accent-primary outline-none" />
+          <input type="radio" name={name} value={o.value} checked={value === o.value} disabled={o.disabled} onChange={() => onChange(o.value)} className="size-5 shrink-0 accent-primary outline-none" />
           <span className="flex min-w-0 flex-col gap-0.5">
             <Text type="smallBold">{o.label}</Text>
             {o.detail ? (
