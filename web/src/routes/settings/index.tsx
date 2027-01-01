@@ -7,6 +7,7 @@ import { PageTitle } from '@/components/page-title';
 import { Text } from '@/components/text';
 import { SwitchRow } from '@/components/ui/switch';
 import { UnconfirmedEmailBanner } from '@/components/unconfirmed-email-banner';
+import { NotificationSetting } from '@/features/notifications/notification-setting';
 import { useShortcutsSetting } from '@/layout/shortcuts';
 
 /** Account settings hub. */
@@ -27,6 +28,7 @@ export default function Settings() {
       <ButtonLink label={t('profile.title')} variant="secondary" to="/settings/profile" />
       <ButtonLink label={t('sessions.title')} variant="secondary" to="/settings/sessions" />
       <ButtonLink label={t('export.title')} variant="secondary" to="/settings/export" />
+      <NotificationSetting />
       <SwitchRow label={t('web.shortcuts')} hint={t('web.shortcutsHint')} checked={shortcutsOn} onChange={setShortcutsOn} />
       <ButtonLink label={t('deletion.title')} variant="link" to="/settings/delete-account" />
       <Button

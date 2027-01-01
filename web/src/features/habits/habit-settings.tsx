@@ -8,7 +8,8 @@ import { Button, ErrorBanner } from '@/components/form';
 import { Text } from '@/components/text';
 import { SwitchRow } from '@/components/ui/switch';
 import { DayStepper } from '@/features/budgets/components';
-import { enableNotifications, NotificationsDenied, NotificationsRefused } from '@/features/notifications/enable';
+import { enableNotifications, NotificationsRefused } from '@/features/notifications/browser';
+import { NotificationsNotice } from '@/features/notifications/notification-setting';
 import { useIsOnline } from '@/features/planning/online';
 
 import { habitsApi } from './api';
@@ -35,7 +36,7 @@ export function HabitSettings({ budgetId }: { budgetId: string }) {
   });
   if (!preferences) return null;
   const disabled = change.isPending || !online;
-  const refused = change.error instanceof NotificationsRefused;
+  const refused = change.error instanceof NotificationsRefused ? change.error.reason : null;
   const set = (over: Partial<HabitPreferences>) => change.mutate({ ...preferences, ...over });
   return (
     <section className="flex flex-col gap-2">
@@ -61,9 +62,7 @@ export function HabitSettings({ budgetId }: { budgetId: string }) {
           onChange={(nudgeHour) => set({ nudgeHour })}
         />
       ) : null}
-      <div role="status" className="empty:hidden">
-        {refused ? <NotificationsDenied /> : null}
-      </div>
+      <NotificationsNotice reason={refused} />
       <ErrorBanner message={change.error && !refused ? errorMessage(t, change.error) : null} />
       {preferences.mascot || preferences.streak || preferences.badges || preferences.nudges ? (
         <Button variant="link" label={t('habits.settings.allOff')} disabled={disabled} onClick={() => set({ mascot: false, streak: false, badges: false, nudges: false })} />

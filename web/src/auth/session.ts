@@ -1,5 +1,6 @@
 import { Me, type SessionEndReason, type WebAuthResult, WebRefreshResponse } from '@two-cents/shared/contracts';
 
+import { forgetNotifications } from '@/features/notifications/browser';
 import { appState } from '@/storage/app-state';
 import { storage } from '@/storage/db';
 import { eraseEverything, eraseSession } from '@/storage/erase';
@@ -145,6 +146,8 @@ export async function signOut(): Promise<void> {
   epoch += 1;
   tokenStore.set(null);
   await stopSavingQueries();
+  // Not awaited: signing out never waits for the browser's push service.
+  void forgetNotifications();
   await eraseEverything(await storage());
   await appState.setSignOutPending(true);
   tellTabs({ type: 'signed-out', reason: 'logout' });
@@ -173,7 +176,10 @@ export async function finishSignOut(): Promise<boolean> {
  */
 export async function forgetSession(reason: SessionEndReason): Promise<void> {
   await stopSavingQueries();
-  if (reason === 'account_deletion') await eraseEverything(await storage());
+  if (reason === 'account_deletion') {
+    void forgetNotifications();
+    await eraseEverything(await storage());
+  }
   await end(reason);
 }
 

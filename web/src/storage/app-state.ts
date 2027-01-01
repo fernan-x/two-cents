@@ -19,6 +19,16 @@ export function createAppState(open: () => Promise<Storage>) {
       return pending ? app.set('signOutPending', true) : app.delete('signOutPending');
     },
 
+    /** Who accepted notifications in this browser. */
+    async getNotifiedMember(): Promise<string | null> {
+      const id = await (await open()).app.get('notifiedMember');
+      return typeof id === 'string' ? id : null;
+    },
+    setNotifiedMember: async (id: string | null) => {
+      const { app } = await open();
+      return id ? app.set('notifiedMember', id) : app.delete('notifiedMember');
+    },
+
     /** Single-key shortcuts are on unless turned off. */
     shortcutsOn: async () => (await (await open()).app.get('shortcuts')) !== false,
     setShortcutsOn: async (on: boolean) => (await open()).app.set('shortcuts', on),

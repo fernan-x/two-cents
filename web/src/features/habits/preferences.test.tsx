@@ -6,14 +6,14 @@ import { dashboardApi } from '@/features/dashboard/api';
 import { dashboardKeys } from '@/features/dashboard/query-keys';
 import { RecapSetting } from '@/features/dashboard/recap-setting';
 import { BUDGET_ID, renderAt } from '@/features/dashboard/test-utils';
-import { enableNotifications, NotificationsRefused } from '@/features/notifications/enable';
+import { enableNotifications, NotificationsRefused } from '@/features/notifications/browser';
 
 import { habitsApi } from './api';
 import { HabitSettings } from './habit-settings';
 import { habitsEntry, habitsView } from './test-utils';
 
 vi.mock('@/features/dashboard/api', () => ({ dashboardApi: { recap: vi.fn(), setRecap: vi.fn() } }));
-vi.mock('@/features/notifications/enable', async (original) => ({ ...(await original<object>()), enableNotifications: vi.fn() }));
+vi.mock('@/features/notifications/browser', async (original) => ({ ...(await original<object>()), enableNotifications: vi.fn() }));
 vi.mock('./api', () => ({ habitsApi: { view: vi.fn(), setPreferences: vi.fn() } }));
 
 const enable = enableNotifications as Mock;
@@ -50,10 +50,10 @@ describe('My own settings (spec 006 US4)', () => {
   });
 
   it('stays off when notifications are refused', async () => {
-    enable.mockRejectedValue(new NotificationsRefused());
+    enable.mockRejectedValue(new NotificationsRefused('denied'));
     await show();
     await userEvent.click(toggle(/^Un petit rappel par jour/));
-    expect(await screen.findByText(/Les notifications ne sont pas encore disponibles/)).toBeInTheDocument();
+    expect(await screen.findByText(/Les notifications sont désactivées pour Two Cents/)).toBeInTheDocument();
     expect(toggle(/^Un petit rappel par jour/)).not.toBeChecked();
     expect(save).not.toHaveBeenCalled();
   });
@@ -78,10 +78,10 @@ describe('End-of-month notification (spec 005 US9)', () => {
   });
 
   it('stays off and explains when notifications are refused', async () => {
-    enable.mockRejectedValue(new NotificationsRefused());
+    enable.mockRejectedValue(new NotificationsRefused('denied'));
     await show(false);
     await userEvent.click(toggle(name));
-    await screen.findByText(/Les notifications ne sont pas encore disponibles/);
+    await screen.findByText(/Les notifications sont désactivées pour Two Cents/);
     expect(toggle(name)).not.toBeChecked();
     expect(setRecap).not.toHaveBeenCalled();
   });

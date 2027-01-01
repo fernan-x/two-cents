@@ -82,11 +82,6 @@ test('the dog: brushed offline, named, and hidden for me only', async ({ page, c
   const dog = page.getByRole('switch', { name: 'Samoyède' });
   await click(dog);
   await expect(dog).not.toBeChecked();
-  // Notifications come with US6: the switch must not pretend.
-  const nudges = page.getByRole('switch', { name: /^Un petit rappel par jour/ });
-  await click(nudges);
-  await expect(page.getByText('Les notifications ne sont pas encore disponibles sur le web.')).toBeVisible();
-  await expect(nudges).not.toBeChecked();
   await accessible(page);
   await page.screenshot({ path: info.outputPath('settings.png'), fullPage: true });
   await page.goto(root);

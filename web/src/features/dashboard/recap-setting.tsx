@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/auth/error-message';
 import { ErrorBanner } from '@/components/form';
 import { SwitchRow } from '@/components/ui/switch';
-import { enableNotifications, NotificationsDenied, NotificationsRefused } from '@/features/notifications/enable';
+import { enableNotifications, NotificationsRefused } from '@/features/notifications/browser';
+import { NotificationsNotice } from '@/features/notifications/notification-setting';
 import { useIsOnline } from '@/features/planning/online';
 
 import { dashboardApi } from './api';
@@ -29,13 +30,11 @@ export function RecapSetting({ budgetId }: { budgetId: string }) {
       client.setQueryData(key, saved);
     },
   });
-  const refused = change.error instanceof NotificationsRefused;
+  const refused = change.error instanceof NotificationsRefused ? change.error.reason : null;
   return (
     <div className="flex flex-col gap-2">
       <SwitchRow label={t('dashboard.recap.setting')} hint={t('dashboard.recap.settingHint')} checked={preference.data?.enabled ?? false} disabled={!preference.data || change.isPending || !online} onChange={(on) => change.mutate(on)} />
-      <div role="status" className="empty:hidden">
-        {refused ? <NotificationsDenied /> : null}
-      </div>
+      <NotificationsNotice reason={refused} />
       <ErrorBanner message={change.error && !refused ? errorMessage(t, change.error) : null} />
     </div>
   );

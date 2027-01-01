@@ -37,7 +37,7 @@ export interface OutboxRecord extends NewOutboxRecord {
   seq: number;
 }
 
-export type AppKey = 'me' | 'signOutPending' | 'pendingInvite' | 'shortcuts';
+export type AppKey = 'me' | 'signOutPending' | 'pendingInvite' | 'shortcuts' | 'notifiedMember';
 
 interface Schema extends DBSchema {
   app: { key: string; value: unknown };

@@ -10,6 +10,8 @@ import { onTabMessage } from '@/auth/tabs';
 import { useEraseQuestion } from '@/auth/sign-out';
 import { DialogsProvider } from '@/components/dialogs';
 import { Toaster } from '@/components/ui/toaster';
+import { keepNotifications } from '@/features/notifications/browser';
+import { addressToOpen } from '@/features/notifications/worker';
 import { setupOnlineManager } from '@/features/planning/online';
 import { startSync } from '@/features/tracking/sync';
 import i18n from '@/i18n';
@@ -23,8 +25,12 @@ setupOnlineManager();
 function Effects() {
   const { me } = useAuth();
   const locale = me?.locale;
+  const id = me?.id;
   useEraseQuestion();
   useEffect(startSync, []);
+  useEffect(() => {
+    if (id) void keepNotifications();
+  }, [id]);
   useEffect(() => {
     if (locale && locale !== i18n.language) void i18n.changeLanguage(locale);
   }, [locale]);
@@ -47,6 +53,16 @@ export function App() {
     });
     return r;
   });
+  useEffect(() => {
+    // Absent outside https.
+    const workers = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+    const open = (e: MessageEvent) => {
+      const address = addressToOpen(e.data);
+      if (address) void router.navigate(address);
+    };
+    workers?.addEventListener('message', open);
+    return () => workers?.removeEventListener('message', open);
+  }, [router]);
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

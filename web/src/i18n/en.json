@@ -1324,6 +1324,14 @@
     "linkCopied": "Link copied",
     "copyFailed": "Could not copy. Select the link to copy it.",
     "downloaded": "File downloaded",
-    "notificationsNotYet": "Notifications are not available on the web yet."
+    "push": {
+      "title": "Notifications in this browser",
+      "hint": "Invitations, budget changes and the reminders you chose. Never any amount.",
+      "denied": "Notifications are off for Two Cents. Allow them in your browser’s settings.",
+      "dismissed": "The browser did not give permission. Try again and choose “Allow”.",
+      "install": "On iPhone and iPad, first add Two Cents to the home screen: tap Share, then “Add to Home Screen”. Then open the app from its icon.",
+      "unsupported": "This browser cannot receive notifications, or this is a private window.",
+      "unavailable": "Notifications are not available at the moment."
+    }
   }
 }

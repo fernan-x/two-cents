@@ -1324,6 +1324,14 @@
     "linkCopied": "Lien copié",
     "copyFailed": "Copie impossible. Sélectionnez le lien pour le copier.",
     "downloaded": "Fichier téléchargé",
-    "notificationsNotYet": "Les notifications ne sont pas encore disponibles sur le web."
+    "push": {
+      "title": "Notifications sur ce navigateur",
+      "hint": "Invitations, changements du budget et rappels choisis. Jamais aucun montant.",
+      "denied": "Les notifications sont désactivées pour Two Cents. Autorisez-les dans les réglages du navigateur.",
+      "dismissed": "Le navigateur n’a pas donné l’autorisation. Réessayez et choisissez « Autoriser ».",
+      "install": "Sur iPhone et iPad, ajoutez d’abord Two Cents à l’écran d’accueil : touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite l’app depuis son icône.",
+      "unsupported": "Ce navigateur ne peut pas recevoir de notifications, ou cette fenêtre est privée.",
+      "unavailable": "Les notifications ne sont pas disponibles pour le moment."
+    }
   }
 }
