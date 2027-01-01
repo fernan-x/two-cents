@@ -178,7 +178,7 @@ export class DrizzlePushDeviceRepository implements PushDeviceRepository {
           isNull(sessions.revokedAt),
         ),
       );
-    return rows.map((r) => r.token);
+    return rows.flatMap((r) => r.token ?? []);
   }
 }
 

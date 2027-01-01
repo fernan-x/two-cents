@@ -9,7 +9,7 @@ import {
 export async function verifyWithJwks(
   token: string,
   keys: JWTVerifyGetKey,
-  options: { issuer: string | string[]; audience: string },
+  options: { issuer: string | string[]; audience: string | string[] },
 ): Promise<JWTPayload | null> {
   try {
     const { payload } = await jwtVerify(token, keys, {

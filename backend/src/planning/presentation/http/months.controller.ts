@@ -149,7 +149,6 @@ export class MonthsController {
     }
     const detail = await this.getMonth.execute(auth, budgetId, monthStart);
     res.setHeader('ETag', `"${detail.month.revision}"`);
-    res.setHeader('Cache-Control', 'private, no-cache');
     res.status(200).json(detail);
   }
 

@@ -21,6 +21,5 @@ export async function withEtag<T>(
   }
   const body = await load();
   res.setHeader('ETag', `"${tagOf(body)}"`);
-  res.setHeader('Cache-Control', 'private, no-cache');
   res.status(200).json(body);
 }

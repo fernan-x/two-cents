@@ -26,6 +26,9 @@ export interface SessionProps {
   revokedReason: SessionRevokedReason | null;
 }
 
+/** Browsers only (spec 007 R6): how long the previous refresh token still works after a rotation. */
+export const REFRESH_GRACE_MS = 60_000;
+
 /** One signed-in device (data-model "sessions"). */
 export class Session {
   private constructor(private props: SessionProps) {}
@@ -95,6 +98,23 @@ export class Session {
     this.props.previousRefreshTokenHash = this.props.refreshTokenHash;
     this.props.refreshTokenHash = newRefreshTokenHash;
     this.props.lastUsedAt = now;
+  }
+
+  /**
+   * A browser that reloads during a refresh can lose the answer and its cookie, and then honestly
+   * presents the previous token. Phones store the new token themselves: for them it is always theft.
+   */
+  acceptsPreviousToken(now: Date): boolean {
+    return (
+      this.props.devicePlatform === 'web' &&
+      this.isActive(now) &&
+      now.getTime() - this.props.lastUsedAt.getTime() <= REFRESH_GRACE_MS
+    );
+  }
+
+  /** Rotates again from the previous token. `lastUsedAt` stays, so reuse never extends the delay. */
+  rotateFromPrevious(newRefreshTokenHash: string): void {
+    this.props.refreshTokenHash = newRefreshTokenHash;
   }
 
   /** Stores a 5-minute single-use re-authentication token (US5, US8). */

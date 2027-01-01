@@ -1,11 +1,13 @@
 import { Global, Module, type Provider } from '@nestjs/common';
 import { AppleNotificationsController } from './presentation/http/apple-notifications.controller';
 import { AuthController } from './presentation/http/auth.controller';
+import { WebSessionController } from './presentation/http/web-session.controller';
 import { MeController } from './presentation/http/me.controller';
 import {
   GetMe,
   LogIn,
   LogOut,
+  LogOutWithRefreshToken,
   RefreshSession,
 } from './application/use-cases/sessions';
 import {
@@ -167,6 +169,7 @@ const useCases: Provider[] = [
   GetMe,
   LogIn,
   LogOut,
+  LogOutWithRefreshToken,
   RefreshSession,
   SignUp,
   SignInWithProvider,
@@ -181,6 +184,7 @@ const useCases: Provider[] = [
   imports: [BudgetsCoreModule],
   controllers: [
     AuthController,
+    WebSessionController,
     AppleNotificationsController,
     MeController,
     SessionsController,

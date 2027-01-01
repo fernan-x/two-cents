@@ -24,6 +24,7 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "browser-server": "TS_NODE_TRANSPILE_ONLY=true node -r ts-node/register test/support/browser-server.ts",
     "test:int": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-int.json"
   },
   "dependencies": {

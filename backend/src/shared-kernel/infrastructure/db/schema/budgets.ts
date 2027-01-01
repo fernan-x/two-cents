@@ -209,7 +209,7 @@ export const membershipEvents = pgTable(
   (t) => [index('membership_event_budget_idx').on(t.budgetId, t.id)],
 );
 
-export const pushPlatform = pgEnum('push_platform', ['ios', 'android']);
+export const pushPlatform = pgEnum('push_platform', ['ios', 'android', 'web']);
 
 export const pushDevices = pgTable(
   'push_device',
@@ -223,13 +223,25 @@ export const pushDevices = pgTable(
       .notNull()
       .unique()
       .references(() => sessions.id, { onDelete: 'cascade' }),
-    expoPushToken: text('expo_push_token').notNull().unique(),
+    /** Phones only. */
+    expoPushToken: text('expo_push_token').unique(),
+    /** Browsers only (spec 007): the address of a known push service and its two keys. */
+    webEndpoint: text('web_endpoint').unique(),
+    webP256dh: text('web_p256dh'),
+    webAuth: text('web_auth'),
     platform: pushPlatform('platform').notNull(),
     /** Where the device is (spec 006 FR-026); null for older app versions. */
     timeZone: text('time_zone'),
     updatedAt: ts('updated_at').notNull(),
   },
-  (t) => [index('push_device_user_idx').on(t.userId)],
+  (t) => [
+    index('push_device_user_idx').on(t.userId),
+    // No mention of the `web` platform: a new enum value cannot be used in the transaction adding it.
+    check(
+      'push_device_one_target',
+      sql`num_nonnulls(${t.expoPushToken}, ${t.webEndpoint}) = 1 AND num_nonnulls(${t.webEndpoint}, ${t.webP256dh}, ${t.webAuth}) IN (0, 3)`,
+    ),
+  ],
 );
 
 export const inviteCodeFailures = pgTable(

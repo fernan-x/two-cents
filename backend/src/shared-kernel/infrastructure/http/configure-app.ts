@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
 import { Logger } from 'nestjs-pino';
 import { DomainErrorFilter } from '../../presentation/domain-error.filter';
 
@@ -10,6 +11,16 @@ export function configureApp(
 ): void {
   app.useLogger(app.get(Logger));
   (app as NestExpressApplication).set('trust proxy', options.trustProxy);
+  // Spec 007: no browser keeps an answer on disk, where it would outlive the sign-out. Clients that
+  // revalidate send `If-None-Match` from their own storage.
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  });
+  app.use('/v1', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   // Spec 004 receipt photos (research R10): raw JPEG bodies. The 1 MB rule is checked by the use
   // case so it answers RECEIPT_TOO_LARGE; this cap only stops abuse.
   (app as NestExpressApplication).useBodyParser('raw', {

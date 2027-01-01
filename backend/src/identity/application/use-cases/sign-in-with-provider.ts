@@ -105,7 +105,10 @@ export class SignInWithProvider {
 
     if (!claims.email) throw new DomainError('INVALID_PROVIDER_TOKEN');
     const email = Email.create(claims.email);
-    const appleRefreshTokenEnc = await this.appleRefreshToken(input);
+    const appleRefreshTokenEnc = await this.appleRefreshToken(input, claims);
+    const appleClientId = appleRefreshTokenEnc
+      ? (claims.clientId ?? null)
+      : null;
 
     const existing = await this.users.findByNormalizedEmail(email.normalized);
     if (existing) {
@@ -119,6 +122,7 @@ export class SignInWithProvider {
           providerEmail: email.display,
           isPrivateRelay: claims.isPrivateRelay,
           appleRefreshTokenEnc,
+          appleClientId,
           linkTokenHash: hash,
           now: this.clock.now(),
         }),
@@ -152,6 +156,7 @@ export class SignInWithProvider {
           providerEmail: email.display,
           isPrivateRelay: claims.isPrivateRelay,
           appleRefreshTokenEnc,
+          appleClientId,
           now,
         }),
       );
@@ -191,10 +196,12 @@ export class SignInWithProvider {
 
   private async appleRefreshToken(
     input: ProviderSignInInput,
+    claims: ProviderClaims,
   ): Promise<Buffer | null> {
     if (input.provider !== 'apple' || !input.authorizationCode) return null;
     const refreshToken = await this.appleCodes.exchange(
       input.authorizationCode,
+      claims.clientId,
     );
     return refreshToken ? this.encryptor.encrypt(refreshToken) : null;
   }

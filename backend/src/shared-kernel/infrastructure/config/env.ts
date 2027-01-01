@@ -27,6 +27,17 @@ export const envSchema = z.object({
   GOOGLE_WEB_CLIENT_ID: z.string().default(''),
   /** Comma-separated browser origins allowed to call the API (e.g. the Expo web dev server). Empty = none. */
   CORS_ORIGINS: z.string().default(''),
+  /** Spec 007: origins of the web app, comma-separated. Empty = no browser sessions. */
+  WEB_ORIGIN: z.string().default(''),
+  /** Folder of the built web app, served with the API on one origin. Empty = not served. */
+  WEB_DIST_DIR: z.string().default(''),
+  /** Apple "Services ID" used by the web app. Empty = no Apple sign-in on the web. */
+  APPLE_SERVICES_ID: z.string().default(''),
+  /** Web push keys (`npx web-push generate-vapid-keys`). Empty = no browser notifications. */
+  VAPID_PUBLIC_KEY: z.string().default(''),
+  VAPID_PRIVATE_KEY: z.string().default(''),
+  /** Contact for push services, e.g. mailto:admin@example.com */
+  VAPID_SUBJECT: z.string().default(''),
   /** SHA-256 fingerprint of the Android signing certificate, for App Links. */
   ANDROID_CERT_SHA256: z.string().default(''),
   /** HMAC key for invitation codes: only the HMAC of a code is stored (spec 002 R6). */

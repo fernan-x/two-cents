@@ -11,6 +11,8 @@ export interface PendingLinkProps {
   providerEmail: string;
   isPrivateRelay: boolean;
   appleRefreshTokenEnc: Buffer | null;
+  /** Apple client that obtained the token; null = the phone app (spec 007). */
+  appleClientId: string | null;
   linkTokenHash: string;
   expiresAt: Date;
   completedAt: Date | null;

@@ -16,6 +16,9 @@ const PUBLIC = new Set([
   'POST /v1/auth/link/email',
   'POST /v1/auth/link/confirm',
   'POST /v1/auth/refresh',
+  // Browsers prove themselves with the cookie and the origin (test/web/web-session.e2e-spec.ts).
+  'POST /v1/auth/web/refresh',
+  'POST /v1/auth/web/logout',
   'POST /v1/auth/email/confirm',
   'POST /v1/auth/password/forgot',
   'POST /v1/auth/password/reset',

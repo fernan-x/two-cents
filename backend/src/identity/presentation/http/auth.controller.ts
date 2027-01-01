@@ -40,6 +40,7 @@ import {
   CompletePasswordReset,
   RequestPasswordReset,
 } from '../../application/use-cases/password-reset';
+import { WebSession } from './web-session.interceptor';
 import { Reauthenticate } from '../../application/use-cases/reauthenticate';
 import {
   LogIn,
@@ -114,6 +115,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @WebSession()
   @HttpCode(200)
   @AuthThrottle()
   login(
@@ -139,6 +141,7 @@ export class AuthController {
   }
 
   @Post('signup')
+  @WebSession()
   @HttpCode(201)
   @AuthThrottle()
   signup(
@@ -148,6 +151,7 @@ export class AuthController {
   }
 
   @Post('apple')
+  @WebSession()
   @AuthThrottle()
   async apple(
     @ZodBody(AppleSignInRequest) body: z.infer<typeof AppleSignInRequest>,
@@ -166,6 +170,7 @@ export class AuthController {
   }
 
   @Post('google')
+  @WebSession()
   @AuthThrottle()
   async google(
     @ZodBody(GoogleSignInRequest) body: z.infer<typeof GoogleSignInRequest>,
@@ -182,6 +187,7 @@ export class AuthController {
   }
 
   @Post('link/password')
+  @WebSession()
   @HttpCode(200)
   @AuthThrottle()
   linkPassword(
@@ -200,6 +206,7 @@ export class AuthController {
   }
 
   @Post('link/confirm')
+  @WebSession()
   @HttpCode(200)
   @AuthThrottle()
   linkConfirm(

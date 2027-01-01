@@ -14,6 +14,8 @@ Object.assign(process.env, {
   APPLE_BUNDLE_ID: 'app.twocents.test',
   APPLE_TEAM_ID: 'TEAMID',
   APPLE_KEY_ID: 'KEYID',
+  APPLE_SERVICES_ID: 'app.twocents.web.test',
+  WEB_ORIGIN: 'https://web.test',
   GOOGLE_WEB_CLIENT_ID: 'web-client.apps.googleusercontent.com',
   INVITE_CODE_SECRET: 'test-invite-code-secret-0123456789abcdef',
 });
