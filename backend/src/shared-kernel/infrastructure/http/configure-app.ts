@@ -3,6 +3,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { Logger } from 'nestjs-pino';
 import { DomainErrorFilter } from '../../presentation/domain-error.filter';
+import { ENV, type Env } from '../config/env';
+import { serveWebApp } from './web-app';
 
 /** HTTP setup shared by main.ts and the e2e tests. */
 export function configureApp(
@@ -21,6 +23,8 @@ export function configureApp(
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
+  const { WEB_DIST_DIR } = app.get<Env>(ENV);
+  if (WEB_DIST_DIR) serveWebApp(app as NestExpressApplication, WEB_DIST_DIR);
   // Spec 004 receipt photos (research R10): raw JPEG bodies. The 1 MB rule is checked by the use
   // case so it answers RECEIPT_TOO_LARGE; this cap only stops abuse.
   (app as NestExpressApplication).useBodyParser('raw', {

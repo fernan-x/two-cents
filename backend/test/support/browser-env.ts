@@ -8,4 +8,6 @@ Object.assign(process.env, {
   DATABASE_URL: `${SERVER}/${DATABASE}`,
   WEB_ORIGIN: origin,
   APP_LINK_BASE_URL: origin,
+  // The built app, on one origin with the API as in production.
+  WEB_DIST_DIR: `${__dirname}/../../../web/dist`,
 });
