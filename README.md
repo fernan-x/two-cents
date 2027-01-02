@@ -33,7 +33,25 @@ pnpm --filter two-cents-backend start:dev # API on http://localhost:3000/v1
 
 Emails (confirmation, reset…) are caught by Mailpit: http://localhost:8025.
 
-### 2. Mobile app
+### 2. Web app
+
+```bash
+pnpm --filter two-cents-web dev           # http://localhost:5173, with the API of step 1
+```
+
+In `backend/.env`:
+
+| Value | For |
+|---|---|
+| `WEB_ORIGIN` | Address of the web app. Sign-in from any other address is refused |
+| `APP_LINK_BASE_URL` | Where email links open: the address of the web app, or `twocents://` for the phone app. Each server has one choice, for everyone |
+| `WEB_DIST_DIR` | Folder of the built app (`../web/dist`), to serve it with the API on one address, as in production. Build it first: `pnpm --filter two-cents-web build` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notifications in the browser: keys from `npx web-push generate-vapid-keys`, and a contact (`mailto:…` or `https://…`). All three, or none: notifications are then off |
+| `APPLE_SERVICES_ID`, `GOOGLE_WEB_CLIENT_ID` | Sign-in with Apple and Google in the browser. Empty: the buttons are hidden |
+
+In production, the web app needs `https`: without it, browsers refuse installation, offline use and notifications.
+
+### 3. Mobile app
 
 The app needs a development build: Expo Go doesn't include Google sign-in, secure storage or Face ID.
 
@@ -70,12 +88,14 @@ New emails then contain links such as `exp://192.168.1.26:8081/--/l/confirm?t=�
 
 In a development or production build, keep `twocents://` (dev) or the https link domain (production).
 
-### 3. Tests
+### 4. Tests
 
 ```bash
 pnpm --filter @two-cents/shared test
 cd backend && pnpm test && pnpm test:int && pnpm test:e2e   # int/e2e use the postgres-test container
 cd mobile && pnpm test
+pnpm --filter two-cents-web test
+pnpm --filter two-cents-web e2e                             # the built app in Chromium, WebKit and Firefox
 pnpm -r lint && pnpm -r typecheck
 ```
 

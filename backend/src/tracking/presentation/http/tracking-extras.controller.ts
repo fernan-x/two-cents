@@ -74,7 +74,6 @@ export class TrackingExtrasController {
   ): Promise<void> {
     const { etag, hints } = await this.hints.execute(auth, budgetId);
     res.setHeader('ETag', `"${etag}"`);
-    res.setHeader('Cache-Control', 'private, no-cache');
     if (ifNoneMatch === `"${etag}"`) {
       res.status(304).end();
       return;

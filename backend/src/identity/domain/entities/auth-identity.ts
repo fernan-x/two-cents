@@ -8,6 +8,8 @@ export interface AuthIdentityProps {
   providerEmail: string | null;
   isPrivateRelay: boolean;
   appleRefreshTokenEnc: Buffer | null;
+  /** Apple client that obtained the token; null = the phone app (spec 007). */
+  appleClientId: string | null;
   createdAt: Date;
   lastUsedAt: Date;
 }
@@ -24,10 +26,12 @@ export class AuthIdentity {
     providerEmail: string | null;
     isPrivateRelay: boolean;
     appleRefreshTokenEnc: Buffer | null;
+    appleClientId?: string | null;
     now: Date;
   }): AuthIdentity {
     return new AuthIdentity({
       ...input,
+      appleClientId: input.appleClientId ?? null,
       createdAt: input.now,
       lastUsedAt: input.now,
     });
@@ -52,6 +56,10 @@ export class AuthIdentity {
   }
   get appleRefreshTokenEnc(): Buffer | null {
     return this.props.appleRefreshTokenEnc;
+  }
+
+  get appleClientId(): string | null {
+    return this.props.appleClientId;
   }
 
   /** Records a sign-in; Apple only sends the email on the first sign-in, so a missing email keeps the old one. */

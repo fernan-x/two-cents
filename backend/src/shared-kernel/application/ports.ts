@@ -1,4 +1,5 @@
 import type { OutboxPayloads, OutboxTopic } from '@two-cents/shared/contracts';
+import type { PushTarget } from '../domain/push-target';
 
 export interface Clock {
   now(): Date;
@@ -19,6 +20,17 @@ export interface TransactionRunner {
 }
 export const TRANSACTION_RUNNER = Symbol('TransactionRunner');
 
+/** What the web app's session routes need to know about this server (spec 007 R6). */
+export interface WebSettings {
+  /** Origins of the web app; none = no browser sessions. */
+  origins: readonly string[];
+  /** False only over plain http, in development and tests. */
+  secureCookies: boolean;
+  /** What browsers need to subscribe to notifications; null = notifications are off. */
+  pushPublicKey: string | null;
+}
+export const WEB_SETTINGS = Symbol('WebSettings');
+
 /** Reliable messages sent after the current transaction commits (spec 002 research R9, R15). */
 export interface EventPublisher {
   /** Adds the message to the current transaction; it is delivered only if the transaction commits. */
@@ -30,8 +42,7 @@ export interface EventPublisher {
 export const EVENT_PUBLISHER = Symbol('EventPublisher');
 
 export interface PushMessage {
-  /** Expo push tokens. */
-  to: string[];
+  to: PushTarget[];
   title: string;
   body: string;
   data?: Record<string, string>;

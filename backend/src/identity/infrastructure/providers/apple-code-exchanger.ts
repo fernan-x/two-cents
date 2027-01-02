@@ -31,7 +31,7 @@ export class AppleRestCodeExchanger implements AppleCodeExchanger {
     );
   }
 
-  private async clientSecret(): Promise<string> {
+  private async clientSecret(clientId: string): Promise<string> {
     const key = createPrivateKey(
       this.env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
     );
@@ -42,19 +42,23 @@ export class AppleRestCodeExchanger implements AppleCodeExchanger {
       .setIssuedAt(now)
       .setExpirationTime(now + 300)
       .setAudience(APPLE_ISSUER)
-      .setSubject(this.env.APPLE_BUNDLE_ID)
+      .setSubject(clientId)
       .sign(key);
   }
 
-  async exchange(authorizationCode: string): Promise<string | null> {
+  async exchange(
+    authorizationCode: string,
+    clientId?: string | null,
+  ): Promise<string | null> {
     if (!this.configured()) return null;
+    const client = clientId ?? this.env.APPLE_BUNDLE_ID;
     try {
       const response = await fetch(`${APPLE_ISSUER}/auth/token`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
-          client_id: this.env.APPLE_BUNDLE_ID,
-          client_secret: await this.clientSecret(),
+          client_id: client,
+          client_secret: await this.clientSecret(client),
           code: authorizationCode,
           grant_type: 'authorization_code',
         }),
@@ -69,14 +73,15 @@ export class AppleRestCodeExchanger implements AppleCodeExchanger {
     }
   }
 
-  async revoke(refreshToken: string): Promise<void> {
+  async revoke(refreshToken: string, clientId?: string | null): Promise<void> {
     if (!this.configured()) return;
+    const client = clientId ?? this.env.APPLE_BUNDLE_ID;
     const response = await fetch(`${APPLE_ISSUER}/auth/revoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: this.env.APPLE_BUNDLE_ID,
-        client_secret: await this.clientSecret(),
+        client_id: client,
+        client_secret: await this.clientSecret(client),
         token: refreshToken,
         token_type_hint: 'refresh_token',
       }),

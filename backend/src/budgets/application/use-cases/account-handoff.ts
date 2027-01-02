@@ -23,6 +23,8 @@ import {
   type InvitationRepository,
   MEMBERSHIP_REPOSITORY,
   type MembershipRepository,
+  PUSH_DEVICE_REPOSITORY,
+  type PushDeviceRepository,
 } from '../../domain/ports/repositories';
 import { USER_DIRECTORY, type UserDirectory } from '../ports';
 import { MembershipEvents } from '../services/membership-events';
@@ -55,6 +57,8 @@ export class AccountHandoff implements BudgetMembershipPort, BudgetExportPort {
     @Inject(INVITATION_REPOSITORY)
     private readonly invitations: InvitationRepository,
     @Inject(INCOME_REPOSITORY) private readonly incomes: IncomeRepository,
+    @Inject(PUSH_DEVICE_REPOSITORY)
+    private readonly devices: PushDeviceRepository,
     @Inject(USER_DIRECTORY) private readonly users: UserDirectory,
     @Inject(EVENT_PUBLISHER) private readonly publisher: EventPublisher,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -148,8 +152,21 @@ export class AccountHandoff implements BudgetMembershipPort, BudgetExportPort {
           membershipId: m.id,
         })),
     );
+    const devices = await this.devices.listForUser(userId);
     return {
-      sections: extra.sections,
+      sections: {
+        ...extra.sections,
+        // Never the address or the token: whoever has it could send to the device.
+        notification_devices: devices.map((d) => ({
+          platform: d.platform,
+          service:
+            typeof d.target === 'string'
+              ? 'expo'
+              : new URL(d.target.endpoint).hostname,
+          timeZone: d.timeZone,
+          updatedAt: d.updatedAt.toISOString(),
+        })),
+      },
       files: extra.files,
       budgets: mine.map((m) => ({
         budgetId: m.budgetId,

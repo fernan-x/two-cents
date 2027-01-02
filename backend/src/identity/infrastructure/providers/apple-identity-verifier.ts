@@ -22,7 +22,9 @@ export class AppleIdentityVerifier
   private keys: JWTVerifyGetKey | null = null;
 
   constructor(
-    @Inject(ENV) private readonly env: Pick<Env, 'APPLE_BUNDLE_ID'>,
+    @Inject(ENV)
+    private readonly env: Pick<Env, 'APPLE_BUNDLE_ID'> &
+      Partial<Pick<Env, 'APPLE_SERVICES_ID'>>,
   ) {}
 
   /** For tests: use a local key set instead of Apple's. */
@@ -30,11 +32,18 @@ export class AppleIdentityVerifier
     this.keys = keys;
   }
 
+  /** The phone app's bundle id and the web app's Services ID (spec 007 R13). Empty ones never match. */
+  private clients(): string[] {
+    return [this.env.APPLE_BUNDLE_ID, this.env.APPLE_SERVICES_ID ?? ''].filter(
+      Boolean,
+    );
+  }
+
   async verify(token: string): Promise<ProviderClaims | null> {
     this.keys ??= remoteJwks(APPLE_JWKS_URL);
     const payload = await verifyWithJwks(token, this.keys, {
       issuer: APPLE_ISSUER,
-      audience: this.env.APPLE_BUNDLE_ID,
+      audience: this.clients(),
     });
     if (!payload || typeof payload.sub !== 'string') return null;
     return {
@@ -43,6 +52,7 @@ export class AppleIdentityVerifier
       emailVerified: asBoolean(payload.email_verified),
       isPrivateRelay: asBoolean(payload.is_private_email),
       givenName: null,
+      clientId: [payload.aud].flat()[0] ?? null,
     };
   }
 
@@ -53,7 +63,7 @@ export class AppleIdentityVerifier
     this.keys ??= remoteJwks(APPLE_JWKS_URL);
     const claims = await verifyWithJwks(payload, this.keys, {
       issuer: APPLE_ISSUER,
-      audience: this.env.APPLE_BUNDLE_ID,
+      audience: this.clients(),
     });
     if (!claims || typeof claims.events !== 'string') return null;
     try {

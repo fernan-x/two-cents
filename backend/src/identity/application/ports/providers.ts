@@ -5,6 +5,8 @@ export interface ProviderClaims {
   emailVerified: boolean;
   isPrivateRelay: boolean;
   givenName: string | null;
+  /** Apple only: the client the token was issued to. Codes work only with the same one. */
+  clientId?: string | null;
 }
 
 export interface ProviderIdentityVerifier {
@@ -16,8 +18,12 @@ export const GOOGLE_IDENTITY_VERIFIER = Symbol('GoogleIdentityVerifier');
 
 export interface AppleCodeExchanger {
   /** Exchanges the authorization code for an Apple refresh token (kept encrypted, revoked on deletion). */
-  exchange(authorizationCode: string): Promise<string | null>;
-  revoke(refreshToken: string): Promise<void>;
+  exchange(
+    authorizationCode: string,
+    clientId?: string | null,
+  ): Promise<string | null>;
+  /** `clientId`: the client that obtained the token; null = the phone app. */
+  revoke(refreshToken: string, clientId?: string | null): Promise<void>;
 }
 export const APPLE_CODE_EXCHANGER = Symbol('AppleCodeExchanger');
 

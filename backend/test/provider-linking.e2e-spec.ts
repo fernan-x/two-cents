@@ -1,14 +1,17 @@
 import { sql } from 'drizzle-orm';
+import { FinalizeDeletionsJob } from '../src/identity/infrastructure/jobs/finalize-deletions.job';
 import { createE2eApp, device, type E2eApp } from './support/e2e-app';
 import {
   appleToken,
+  appleWebToken,
   fakeProviders,
   googleToken,
 } from './support/fake-providers';
 
+const providers = fakeProviders();
 let e2e: E2eApp;
 beforeAll(async () => {
-  e2e = await createE2eApp(fakeProviders().overrides);
+  e2e = await createE2eApp(providers.overrides);
 });
 beforeEach(() => e2e.reset());
 afterAll(() => e2e.close());
@@ -161,5 +164,59 @@ describe('Sign in with Apple / Google (US1)', () => {
       sql`SELECT revoked_reason FROM sessions`,
     );
     expect(sessions.rows[0].revoked_reason).toBe('provider_revoked');
+  });
+});
+
+describe('Apple on the web and on the phone (spec 007 R13)', () => {
+  const services = process.env.APPLE_SERVICES_ID!;
+  const storedClient = async () =>
+    (
+      await e2e.db.execute<{ apple_client_id: string | null }>(
+        sql`SELECT apple_client_id FROM auth_identities`,
+      )
+    ).rows.map((r) => r.apple_client_id);
+  const finalizeDeletion = async () => {
+    await e2e.db.execute(
+      sql`UPDATE users SET status = 'pending_deletion', deletion_scheduled_at = now() - interval '1 minute'`,
+    );
+    await e2e.app.get(FinalizeDeletionsJob).run();
+  };
+  beforeEach(() => {
+    providers.apple.exchangedFor.length = 0;
+    providers.apple.revokedFor.length = 0;
+  });
+
+  it.each([
+    ['web', () => appleWebToken('apple-1', 'm@example.com'), services],
+    ['phone', () => appleToken('apple-1', 'm@example.com'), null],
+  ])(
+    'a %s sign-in exchanges, stores and revokes with its own client',
+    async (_from, token, client) => {
+      expect((await apple(token(), 'Maëlle')).status).toBe(201);
+      expect(providers.apple.exchangedFor).toEqual([client]);
+      expect(await storedClient()).toEqual([client]);
+      await finalizeDeletion();
+      expect(providers.apple.revokedFor).toEqual([client]);
+    },
+  );
+
+  it('opens the same account from both', async () => {
+    const phone = await apple(appleToken('apple-1', 'm@example.com'), 'Maëlle');
+    const web = await apple(appleWebToken('apple-1', null));
+    expect(web.status).toBe(200);
+    expect(web.body.me.id).toBe(phone.body.me.id);
+  });
+
+  it('keeps the web client through the proof asked before linking', async () => {
+    await signUp('fabien@example.com');
+    const { linkToken } = (
+      await apple(appleWebToken('apple-2', 'fabien@example.com'))
+    ).body;
+    const res = await e2e
+      .client()
+      .post('/v1/auth/link/password')
+      .send({ linkToken, password: 'un mot de passe solide', device });
+    expect(res.status).toBe(200);
+    expect(await storedClient()).toEqual([services]);
   });
 });

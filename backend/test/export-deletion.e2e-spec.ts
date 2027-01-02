@@ -64,6 +64,7 @@ describe('Export (US8)', () => {
       'mascot.csv',
       'month_reviews.csv',
       'nothing_spent_days.csv',
+      'notification_devices.csv',
       'nudges.csv',
       'profile.csv',
       'recap_preferences.csv',

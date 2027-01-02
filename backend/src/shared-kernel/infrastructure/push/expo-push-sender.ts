@@ -29,6 +29,7 @@ export class ExpoPushSender implements PushSender {
     // One Expo message per token, so each ticket maps back to its token.
     const expoMessages: ExpoPushMessage[] = messages.flatMap((m) =>
       m.to
+        .filter((t) => typeof t === 'string')
         .filter((token) => Expo.isExpoPushToken(token))
         .map((token) => ({
           to: token,

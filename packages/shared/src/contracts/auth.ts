@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DeviceInfo, Locale, Tokens } from './common';
+import { DeviceInfo, Locale, Me, Tokens } from './common';
 
 const Email = z.email().max(254);
 /** Length and breach rules are checked server-side (they need the breach list); here only a sane bound. */
@@ -36,6 +36,15 @@ export const LinkConfirmRequest = z.object({ token: z.string().min(1), device: D
 
 export const RefreshRequest = z.object({ refreshToken: z.string().min(1) });
 export const RefreshResponse = z.object({ tokens: Tokens });
+
+/** Browsers (spec 007): the refresh token travels in an HttpOnly cookie, never in a body. */
+export const WEB_CLIENT_HEADER = 'X-Two-Cents-Client';
+export const WebTokens = Tokens.omit({ refreshToken: true });
+export type WebTokens = z.infer<typeof WebTokens>;
+export const WebAuthResult = z.object({ tokens: WebTokens, me: Me });
+export type WebAuthResult = z.infer<typeof WebAuthResult>;
+export const WebRefreshResponse = z.object({ tokens: WebTokens });
+export type WebRefreshResponse = z.infer<typeof WebRefreshResponse>;
 
 export const ConfirmEmailRequest = z.object({ token: z.string().min(1) });
 export const ForgotPasswordRequest = z.object({ email: z.string().min(1).max(254), locale: Locale });

@@ -68,6 +68,7 @@ export class IdentityLinker {
         providerEmail: p.providerEmail,
         isPrivateRelay: p.isPrivateRelay,
         appleRefreshTokenEnc: p.appleRefreshTokenEnc,
+        appleClientId: p.appleClientId,
         now,
       }),
     );

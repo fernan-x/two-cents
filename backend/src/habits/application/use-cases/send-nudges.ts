@@ -114,7 +114,7 @@ export class SendNudges {
     const { mascotName } = candidates.find(
       (c) => c.budgetId === nudge.budgetId,
     )!;
-    const to = await this.devices.tokensForUsers([userId]);
+    const to = await this.devices.targetsForUsers([userId]);
     if (to.length > 0)
       await this.push.send([{ to, ...nudgePush(nudge, late, mascotName) }]);
     return true;

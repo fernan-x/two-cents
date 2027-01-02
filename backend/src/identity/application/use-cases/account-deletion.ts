@@ -188,25 +188,26 @@ export class FinalizeDeletion {
         await this.events.record({ type: 'account_deleted', userId: null });
         return identities.flatMap((i) =>
           i.provider === 'apple' && i.appleRefreshTokenEnc
-            ? [i.appleRefreshTokenEnc]
+            ? [{ token: i.appleRefreshTokenEnc, clientId: i.appleClientId }]
             : [],
         );
       });
       if (appleTokens === null) continue;
       deleted += 1;
-      for (const encrypted of appleTokens)
-        await this.revokeWithRetry(this.encryptor.decrypt(encrypted));
+      for (const { token, clientId } of appleTokens)
+        await this.revokeWithRetry(this.encryptor.decrypt(token), clientId);
     }
     return deleted;
   }
 
   private async revokeWithRetry(
     refreshToken: string,
+    clientId: string | null,
     attempts = 3,
   ): Promise<void> {
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
       try {
-        await this.apple.revoke(refreshToken);
+        await this.apple.revoke(refreshToken, clientId);
         return;
       } catch (error) {
         if (attempt === attempts)

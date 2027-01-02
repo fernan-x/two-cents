@@ -137,7 +137,9 @@ describe('preferences and nudges', () => {
     await set(h.maelle);
     const [text] = await evening(17);
     expect(text).toBe('🐾 1 transaction à noter aujourd’hui');
-    expect(JSON.stringify(e2e.pushes.sent)).not.toMatch(/Loyer|950|Maison/);
+    // The text only: a random identifier may contain these digits.
+    const [{ title, body }] = e2e.pushes.sent;
+    expect(title + body).not.toMatch(/Loyer|950|Maison/);
   });
 
   it('stays silent on the day of a recap', async () => {

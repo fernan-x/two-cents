@@ -7,6 +7,7 @@ WORKDIR /repo
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml .node-version ./
 COPY packages/shared/package.json packages/shared/
 COPY backend/package.json backend/
+COPY web/package.json web/
 
 # Production dependencies only (no dev dependencies in the final image).
 FROM base AS prod-deps
@@ -20,9 +21,20 @@ COPY packages/shared packages/shared
 COPY backend backend
 RUN pnpm --filter @two-cents/shared build && pnpm --filter two-cents-backend build
 
+# The web app, served by the backend on the same origin (spec 007 R14). Its public settings are fixed at build time.
+FROM base AS web
+ARG VITE_GOOGLE_CLIENT_ID=""
+ARG VITE_APPLE_SERVICES_ID=""
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --filter two-cents-web...
+COPY packages/shared packages/shared
+COPY web web
+RUN pnpm --filter @two-cents/shared build && pnpm --filter two-cents-web build
+
 # Same folder layout as the workspace, so the @two-cents/shared link resolves.
 FROM node:24-slim
 ENV NODE_ENV=production
+ENV WEB_DIST_DIR=/repo/web/dist
 WORKDIR /repo
 COPY --from=prod-deps /repo/node_modules ./node_modules
 COPY --from=prod-deps /repo/packages/shared/node_modules ./packages/shared/node_modules
@@ -32,6 +44,7 @@ COPY --from=build /repo/packages/shared/dist ./packages/shared/dist
 COPY --from=build /repo/backend/package.json ./backend/package.json
 COPY --from=build /repo/backend/dist ./backend/dist
 COPY --from=build /repo/backend/drizzle ./backend/drizzle
+COPY --from=web /repo/web/dist ./web/dist
 WORKDIR /repo/backend
 EXPOSE 3000
 USER node

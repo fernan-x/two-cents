@@ -170,6 +170,8 @@ export const authIdentities = pgTable(
     providerEmail: text('provider_email'),
     isPrivateRelay: boolean('is_private_relay').notNull().default(false),
     appleRefreshTokenEnc: bytea('apple_refresh_token_enc'),
+    /** Apple client that obtained the token (spec 007); null = the phone app's bundle id. */
+    appleClientId: text('apple_client_id'),
     createdAt: ts('created_at').notNull(),
     lastUsedAt: ts('last_used_at').notNull(),
   },
@@ -192,6 +194,8 @@ export const pendingLinks = pgTable('pending_links', {
   providerEmail: text('provider_email').notNull(),
   isPrivateRelay: boolean('is_private_relay').notNull().default(false),
   appleRefreshTokenEnc: bytea('apple_refresh_token_enc'),
+  /** Apple client that obtained the token (spec 007); null = the phone app's bundle id. */
+  appleClientId: text('apple_client_id'),
   linkTokenHash: text('link_token_hash').notNull().unique(),
   expiresAt: ts('expires_at').notNull(),
   completedAt: ts('completed_at'),

@@ -13,6 +13,7 @@ import {
   type TransactionRunner,
 } from '../../../shared-kernel/application/ports';
 import { DomainError } from '../../../shared-kernel/domain/domain-error';
+import type { Session } from '../../domain/entities/session';
 import {
   SECURITY_EVENT_LOG,
   type SecurityEventLog,
@@ -92,6 +93,8 @@ export class RefreshSession {
     const session = await this.sessions.findByRefreshHash(hash);
     if (!session) {
       const stolen = await this.sessions.findByPreviousRefreshHash(hash);
+      if (stolen?.acceptsPreviousToken(now))
+        return this.renew(stolen, (next) => stolen.rotateFromPrevious(next));
       if (stolen) {
         const wasActive = stolen.isActive(now);
         stolen.revoke('reuse_detected', now);
@@ -113,8 +116,15 @@ export class RefreshSession {
         reason: session.revokedReason ?? 'expired',
       });
 
+    return this.renew(session, (next) => session.rotate(next, now));
+  }
+
+  private async renew(
+    session: Session,
+    rotate: (hash: string) => void,
+  ): Promise<{ tokens: Tokens }> {
     const next = this.secrets.generate();
-    session.rotate(next.hash, now);
+    rotate(next.hash);
     await this.tx.run(() => this.sessions.save(session));
     const access = await this.accessTokens.issue(session.userId, session.id);
     return {
@@ -137,6 +147,30 @@ export class LogOut {
 
   async execute(sessionId: string): Promise<void> {
     const session = await this.sessions.findById(sessionId);
+    if (!session) return;
+    session.revoke('logout', this.clock.now());
+    await this.sessions.save(session);
+  }
+}
+
+/**
+ * Spec 007: ends a browser's session from its cookie. It needs no access token, so a sign-out made
+ * offline can be finished later. Anything unknown is already signed out.
+ */
+@Injectable()
+export class LogOutWithRefreshToken {
+  constructor(
+    @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
+    @Inject(SECRET_TOKEN_GENERATOR)
+    private readonly secrets: SecretTokenGenerator,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  async execute(refreshToken: string): Promise<void> {
+    const hash = this.secrets.hash(refreshToken);
+    const session =
+      (await this.sessions.findByRefreshHash(hash)) ??
+      (await this.sessions.findByPreviousRefreshHash(hash));
     if (!session) return;
     session.revoke('logout', this.clock.now());
     await this.sessions.save(session);
