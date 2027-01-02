@@ -22,15 +22,15 @@ export function TxnRow({ txn }: { txn: RecentTxn }) {
   return (
     <Link
       to={toTransaction(txn.id)}
-      aria-label={`${txn.label}, ${spokenAmount(t, txn.amountMinor, d.currency, i18n.language)}, ${detail}`}
-      className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 rounded-sm hover:bg-background-selected">
-      <span className="flex min-w-24 flex-1 flex-col">
+      className="relative flex min-h-11 flex-wrap items-center justify-between gap-x-2 rounded-sm hover:bg-background-selected">
+      <span className="sr-only">{`${txn.label}, ${spokenAmount(t, txn.amountMinor, d.currency, i18n.language)}, ${detail}`}</span>
+      <span aria-hidden className="flex min-w-24 flex-1 flex-col">
         <Text className="truncate">{txn.label}</Text>
         <Text type="small" color="muted">
           {detail}
         </Text>
       </span>
-      <span className="font-semibold whitespace-nowrap tabular-nums">{money(txn.amountMinor)}</span>
+      <span aria-hidden className="font-semibold whitespace-nowrap tabular-nums">{money(txn.amountMinor)}</span>
     </Link>
   );
 }

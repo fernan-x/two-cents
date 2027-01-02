@@ -38,19 +38,22 @@ export function Figure({
   return (
     <PanelLink
       to={toFigure(figure)}
-      aria-label={t('dashboard.figures.a11y', {
-        label: name ? `${label}, ${name}` : (spokenLabel ?? label),
-        amount: spokenAmount(t, minor, d.currency, i18n.language),
-      })}
       className={cn(
-        'flex min-h-11 rounded-sm hover:bg-background-selected',
+        'relative flex min-h-11 rounded-sm hover:bg-background-selected',
         layout === 'row' ? 'flex-wrap items-center justify-between gap-x-2' : 'flex-col justify-center',
       )}>
-      <Text type="small" color="muted">
+      {/* As in `Amount`: "euros" is heard where "€" is seen (WCAG 2.5.3 refuses that in an aria-label). */}
+      <span className="sr-only">
+        {t('dashboard.figures.a11y', {
+          label: name ? `${label}, ${name}` : (spokenLabel ?? label),
+          amount: spokenAmount(t, minor, d.currency, i18n.language),
+        })}
+      </span>
+      <Text type="small" color="muted" aria-hidden>
         {label}
       </Text>
       {/* Never split over two lines: half an amount reads as another amount. */}
-      <span className={cn('whitespace-nowrap tabular-nums', big ? 'text-[1.625rem]/[2.125rem] font-bold' : 'text-[1.0625rem]/6 font-semibold')}>{money(minor)}</span>
+      <span aria-hidden className={cn('whitespace-nowrap tabular-nums', big ? 'text-[1.625rem]/[2.125rem] font-bold' : 'text-[1.0625rem]/6 font-semibold')}>{money(minor)}</span>
     </PanelLink>
   );
 }

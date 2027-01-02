@@ -159,7 +159,10 @@ test('the keyboard alone signs in, switches view and reads a figure', async ({ p
   const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   await signIn(page, household.maelle);
   await expect(month(page)).toBeFocused();
-  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.closest('label')?.textContent ?? '');
+  const focused = () => page.evaluate(() => {
+    const at = document.activeElement;
+    return at?.getAttribute('aria-label') ?? at?.querySelector('.sr-only')?.textContent ?? at?.closest('label')?.textContent ?? '';
+  });
   const reach = async (wanted: RegExp) => {
     for (let i = 0; i < 40; i += 1) {
       if (wanted.test(await focused())) return;
@@ -182,7 +185,7 @@ for (const colorScheme of ['light', 'dark'] as const)
   test(`no accessibility violation and no sideways scrolling, ${colorScheme}`, async ({ page, household }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     const check = async (name: string) => {
-      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(0);
     };

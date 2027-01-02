@@ -1,16 +1,30 @@
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { brotliCompressSync } from 'node:zlib';
+
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { aliases } from './aliases.ts';
 
 const api = process.env.API_URL ?? 'http://localhost:3000';
 
+/** A smaller copy of each script and style beside it, which the server sends when the browser accepts it. */
+const compressed = (): Plugin => ({
+  name: 'two-cents-compressed',
+  apply: 'build',
+  closeBundle() {
+    const folder = new URL('dist/assets/', import.meta.url);
+    for (const file of readdirSync(folder)) if (/\.(js|css)$/.test(file)) writeFileSync(new URL(`${file}.br`, folder), brotliCompressSync(readFileSync(new URL(file, folder))));
+  },
+});
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    compressed(),
     // Our own worker; the plugin only gives it the list of the app's files (research R9).
     VitePWA({
       strategies: 'injectManifest',

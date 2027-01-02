@@ -55,9 +55,9 @@ export function MonthHeader({
   const days = daysText(t, period, status, today, i18n.language);
   return (
     <div className="flex flex-col items-center gap-1">
-      <div className="flex w-full max-w-120 items-center gap-2">
+      <div className="flex w-full max-w-120 items-center gap-2 large-text:flex-wrap large-text:justify-between">
         {previous ? <CircleIconButton icon="arrowL" label={t('dashboard.months.previous')} onClick={() => onMonth(previous)} /> : <span className="size-11" />}
-        <PageTitle name={title} className="flex flex-1 justify-center">
+        <PageTitle name={title} className="flex flex-1 justify-center large-text:order-first large-text:basis-full">
           <Link
             to={`/budgets/${budgetId}/months`}
             aria-label={t('dashboard.months.all', { month: title })}

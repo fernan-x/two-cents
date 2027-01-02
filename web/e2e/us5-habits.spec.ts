@@ -5,11 +5,9 @@ import type { GoalsView, HabitsView, MonthDetail } from '@two-cents/shared/contr
 import { api, call, click, euros, expect, isDesktop, NOV, plain, signIn, test } from './support/seed';
 
 /** Goals, the dog, the streak, my settings and the review (T074 to T077). */
-const accessible = async (page: Page, { amounts = false } = {}) => {
+const accessible = async (page: Page) => {
   for (const toast of await page.locator('[data-sonner-toast]').all()) await expect(toast).toHaveCSS('opacity', '1');
   const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
-  // The dashboard's links say "euros" where "€" is shown (Principle V), which this rule refuses: see T088.
-  if (amounts) axe.disableRules('label-content-name-mismatch');
   expect((await axe.analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 };
@@ -58,7 +56,7 @@ test('the dog: brushed offline, named, and hidden for me only', async ({ page, c
   const brush = page.getByRole('button', { name: /^(Rien dépensé aujourd’hui : brosser|Brosser) Votre samoyède$/ });
   await expect(brush).toBeVisible();
   await expect(page.locator('[data-testid^=dog-] svg').first()).toBeVisible();
-  await accessible(page, { amounts: true });
+  await accessible(page);
   await page.screenshot({ path: info.outputPath('dashboard.png'), fullPage: true });
   await context.setOffline(true);
   await click(brush);

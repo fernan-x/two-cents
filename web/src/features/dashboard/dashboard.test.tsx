@@ -243,7 +243,7 @@ describe('Analysis (spec 005 US6)', () => {
 describe('Breakdown (spec 005 US5)', () => {
   it('every figure opens a list whose total is that figure', async () => {
     const { router } = await home();
-    const figures = screen.getAllByRole('link', { name: /, voir le détail$/ }).map((a) => ({ label: a.getAttribute('aria-label')!, href: a.getAttribute('href')! }));
+    const figures = screen.getAllByRole('link', { name: /, voir le détail$/ }).map((a) => ({ label: a.querySelector('.sr-only')!.textContent, href: a.getAttribute('href')! }));
     // Headline (5 + 3 per member), groups and categories on both sides, unplanned, savings.
     expect(figures.length).toBeGreaterThan(25);
     for (const { label, href } of figures) {

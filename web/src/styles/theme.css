@@ -5,6 +5,10 @@
  */
 @import 'tailwindcss';
 
+/* A phone with its text much larger, and a window with little height for its text size. */
+@custom-variant large-text (@media (max-width: 18rem));
+@custom-variant short (@media (max-height: 30rem));
+
 :root {
   color-scheme: light;
   --c-text: #16143a;
@@ -160,8 +164,9 @@
   --shadow-float: 0px 12px 32px rgba(22, 20, 58, 0.18);
 
   --breakpoint-*: initial;
-  --breakpoint-desktop: 1024px;
-  --breakpoint-wide: 1440px;
+  /* 1024 and 1440 px, or more when the browser's text is larger: the columns must still hold their words. */
+  --breakpoint-desktop: 64rem;
+  --breakpoint-wide: 90rem;
 }
 
 @layer base {
@@ -225,5 +230,23 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* With much larger text, long words are cut with a hyphen, and what a line cannot hold goes to the next. */
+@media (max-width: 18rem) {
+  body {
+    hyphens: auto;
+  }
+  .truncate {
+    overflow: visible;
+    white-space: normal;
+  }
+  /* A text beside an amount or buttons: it keeps the width of a word, and they go below. */
+  .flex:not(.flex-col):has(> .flex-1) {
+    flex-wrap: wrap;
+  }
+  .flex:not(.flex-col) > .flex-1 {
+    min-width: min(100%, 5.5rem);
   }
 }

@@ -19,8 +19,8 @@ export function setWidth(value: number): void {
 afterEach(() => setWidth(375));
 
 window.matchMedia = ((query: string) => {
-  const min = /min-width:\s*(\d+)px/.exec(query);
-  const matches = () => (min ? width >= Number(min[1]) : false);
+  const min = /min-width:\s*(\d+)rem/.exec(query);
+  const matches = () => (min ? width >= Number(min[1]) * 16 : false);
   return {
     get matches() {
       return matches();

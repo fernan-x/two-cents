@@ -67,17 +67,17 @@ export default function Categories() {
                     <Button variant="link" label={t('planning.categoriesScreen.cancel')} onClick={() => setEditing(null)} />
                   </form>
                 ) : (
-                  <div className="flex min-h-11 items-center">
-                    <Text type="row" className="min-w-0 flex-1 break-words">
+                  <div className="flex min-h-11 flex-wrap items-center">
+                    <Text type="row" className="min-w-20 flex-1 break-words">
                       {label(c)}
                     </Text>
                     {canWrite ? (
-                      <>
+                      <span className="flex flex-wrap">
                         <IconButton icon="chevU" label={t('planning.categoriesScreen.moveUp', { name: label(c) })} disabled={i === 0 || change.isPending} onClick={() => move(i, -1)} />
                         <IconButton icon="chevD" label={t('planning.categoriesScreen.moveDown', { name: label(c) })} disabled={i === list.length - 1 || change.isPending} onClick={() => move(i, 1)} />
                         <IconButton icon="edit" label={`${t('planning.categoriesScreen.rename')} ${label(c)}`} onClick={() => setEditing({ id: c.id, name: label(c) })} />
                         <IconButton icon="trash" label={`${t('planning.categoriesScreen.delete')} ${label(c)}`} onClick={() => void remove(c)} />
-                      </>
+                      </span>
                     ) : null}
                   </div>
                 )}

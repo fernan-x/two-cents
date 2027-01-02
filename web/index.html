@@ -10,8 +10,31 @@
     <link rel="icon" type="image/png" href="/icons/favicon.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Two Cents</title>
+    <!-- Older browsers keep the message below: without these two rules of 2023 the app has no colours or layout. -->
+    <style>
+      #unsupported {
+        margin: 0;
+        padding: 24px;
+        font: 16px/1.5 sans-serif;
+        color: #16143a;
+        background: #ffffff;
+      }
+      @supports (color: color-mix(in lab, red, red)) and selector(:has(a)) {
+        #unsupported {
+          display: none;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="unsupported">
+      <p>Votre navigateur est trop ancien pour Two Cents. Mettez-le à jour, ou ouvrez cette page dans une version récente de Chrome, Safari, Edge ou Firefox.</p>
+      <p lang="en">Your browser is too old for Two Cents. Update it, or open this page in a recent version of Chrome, Safari, Edge or Firefox.</p>
+    </div>
+    <noscript>
+      <p>Two Cents a besoin de JavaScript. Activez-le dans les réglages du navigateur, puis rechargez la page.</p>
+      <p lang="en">Two Cents needs JavaScript. Turn it on in the browser’s settings, then reload the page.</p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
