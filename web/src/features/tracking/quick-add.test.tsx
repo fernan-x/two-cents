@@ -176,16 +176,41 @@ describe('QuickAddForm (spec 004 US1, US4)', () => {
     expect(onSave.mock.calls[0]![0].body.note).toBe('a\nb');
   });
 
-  it("orders lines by use and never offers another member's personal line (FR-009)", async () => {
-    const { user } = await open(hints);
+  it("orders lines by use; other people's come last, with their name, and only when asked (spec 008 FR-012)", async () => {
+    // Used the most, and for this very label: still not proposed.
+    const { user } = await open({
+      ...hints,
+      labels: [...hints.labels, { normalizedLabel: 'forfait', seriesId: 's-phone-p', count: 9, lastUsedAt: '2026-11-10T10:00:00.000Z' }],
+      mostUsed: [{ seriesId: 's-phone-p', count: 9 }, ...hints.mostUsed],
+    });
+    await user.type(label(), 'Forfait');
+    expect(chip('Aucune')).toHaveAttribute('aria-pressed', 'true');
+    await user.clear(label());
     await user.type(label(), 'Leclerc');
     const names = within(screen.getByRole('group', { name: 'Ligne du budget' }))
       .getAllByRole('button')
       .map((b) => b.textContent);
     expect(names.indexOf('Carburant')).toBeLessThan(names.findIndex((n) => n!.startsWith('Courses')));
-    const all = screen.queryByRole('button', { name: 'Toutes…' });
-    if (all) await user.click(all);
-    expect(screen.queryByText('Forfait partenaire')).toBeNull();
+    expect(screen.queryByText(/Forfait partenaire/)).toBeNull();
+    await user.click(chip('Toutes…'));
+    const every = within(screen.getByRole('group', { name: 'Ligne du budget' })).getAllByRole('button').map((b) => b.textContent);
+    expect(every.slice(-2)).toEqual(['Forfait partenaire · Maëlle', 'Aucune']);
+  });
+
+  it("proposes the person whose line it is as payer, until one is chosen (spec 008 FR-011)", async () => {
+    const { user, onSave } = await open(undefined);
+    const payer = (name: string) => within(screen.getByRole('group', { name: 'Payé par' })).getByRole('button', { name });
+    await user.type(label(), 'Forfait');
+    await user.click(chip('Toutes…'));
+    await user.click(chip('Forfait partenaire · Maëlle'));
+    expect(payer('Maëlle')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(chip('Enregistrer'));
+    expect(onSave.mock.calls[0]![0].body).toMatchObject({ payer: { membershipId: PARTNER }, paymentMethod: 'personal_card', parts: [{ lineId: 'phone-p' }] });
+    await user.click(chip('Courses'));
+    expect(payer('Fabien')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(payer('Compte commun'));
+    await user.click(chip('Forfait partenaire · Maëlle'));
+    expect(payer('Compte commun')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('chooses the suggested line, and reports whether it was kept (FR-011, FR-013)', async () => {

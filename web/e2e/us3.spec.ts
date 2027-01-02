@@ -136,8 +136,8 @@ test("the partner's change appears within 5 seconds", async ({ page, household }
 
 test('incomes, status and history of a month', async ({ page, household }) => {
   await openPlan(page, household);
-  await click(page.getByRole('link', { name: 'Gérer mes revenus' }));
-  const salary = page.getByRole('form', { name: 'Salaire' });
+  await click(page.getByRole('link', { name: 'Gérer les revenus' }));
+  const salary = page.getByRole('region', { name: 'Mes revenus' }).getByRole('form', { name: 'Salaire' });
   await salary.getByLabel('Montant (EUR)').fill('3000,5');
   await click(salary.getByRole('button', { name: 'Enregistrer' }));
   await expect.poll(async () => (await month(household)).incomes.some((i) => i.amountMinor === '300050')).toBe(true);

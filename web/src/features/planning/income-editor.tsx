@@ -26,8 +26,23 @@ const valuesOf = (income: IncomeLineView | undefined, language: string) => ({
   voucher: income?.isMealVoucher ?? false,
 });
 
-/** One of my incomes, or a new one when `income` is absent. */
-export function IncomeEditor({ budgetId, monthStart, currency, income }: { budgetId: string; monthStart: string; currency: string; income?: IncomeLineView }) {
+/** One income of a person, or a new one when `income` is absent. */
+export function IncomeEditor({
+  budgetId,
+  monthStart,
+  currency,
+  owner,
+  name,
+  income,
+}: {
+  budgetId: string;
+  monthStart: string;
+  currency: string;
+  owner: string;
+  /** Theirs, when it is not me. */
+  name: string | null;
+  income?: IncomeLineView;
+}) {
   const { t, i18n } = useTranslation();
   const dialogs = useDialogs();
   // The saved income these fields started from.
@@ -50,7 +65,7 @@ export function IncomeEditor({ budgetId, monthStart, currency, income }: { budge
   const save = useMonthMutation(budgetId, monthStart, (version?: number) =>
     base
       ? planningApi.updateIncome(budgetId, monthStart, base.id, { expectedVersion: version ?? base.version, label: label.trim() || null, ...body() })
-      : planningApi.createIncome(budgetId, monthStart, { ...(label.trim() ? { label: label.trim() } : {}), ...body() }),
+      : planningApi.createIncome(budgetId, monthStart, { membershipId: owner, ...(label.trim() ? { label: label.trim() } : {}), ...body() }),
   );
   const remove = useMonthMutation(budgetId, monthStart, (version?: number) => planningApi.deleteIncome(budgetId, monthStart, base!.id, version ?? base!.version));
   const busy = save.isPending || remove.isPending;
@@ -77,15 +92,24 @@ export function IncomeEditor({ budgetId, monthStart, currency, income }: { budge
   };
 
   const title = income ? income.label || t('planning.defaultIncome') : t('planning.income.add');
+  const askDelete = async () => {
+    const question = { title: t('planning.line.deleteConfirmTitle', { label: title }), body: t('planning.concerns', { name }), confirm: t('planning.income.delete'), cancel: t('planning.line.cancel'), destructive: true };
+    if (!name || (await dialogs.confirm(question))) await run(remove.mutateAsync);
+  };
   return (
     <Card>
       <form
         noValidate
-        aria-label={title}
+        aria-label={name ? t('planning.ownedLabel', { label: title, name }) : title}
         onSubmit={onSubmit(() => {
           if (read.minor !== null && editable && !busy && (dirty || !income || income.toConfirm)) void run(save.mutateAsync);
         })}
         className="flex flex-col gap-3">
+        {name ? (
+          <Text type="small" color="muted">
+            {t('planning.forPerson', { name })}
+          </Text>
+        ) : null}
         {income?.toConfirm ? <Text type="smallBold">{t('planning.income.toConfirm')}</Text> : null}
         <TextField label={t('planning.income.label')} value={label} onChangeText={(v) => setValues({ ...values, label: v })} maxLength={40} autoComplete="off" disabled={!editable} />
         <AmountField label={t('planning.income.amount', { currency })} currency={currency} value={amount} onChange={(v) => setValues({ ...values, amount: v })} disabled={!editable} />
@@ -93,7 +117,7 @@ export function IncomeEditor({ budgetId, monthStart, currency, income }: { budge
         <SwitchRow label={t('tracking.vouchers.incomeSwitch')} hint={t('tracking.vouchers.incomeHint')} checked={voucher} disabled={!editable} onChange={(v) => setValues({ ...values, voucher: v })} />
         <ErrorBanner message={error ? errorMessage(t, error) : null} />
         {editable ? <Button type="submit" label={t(income ? 'planning.income.save' : 'planning.income.add')} disabled={read.minor === null || busy || (!!income && !dirty && !income.toConfirm)} loading={save.isPending} /> : null}
-        {income && editable ? <Button label={t('planning.income.delete')} variant="link" disabled={busy} loading={remove.isPending} onClick={() => void run(remove.mutateAsync)} /> : null}
+        {income && editable ? <Button label={t('planning.income.delete')} variant="link" disabled={busy} loading={remove.isPending} onClick={() => void askDelete()} /> : null}
       </form>
     </Card>
   );

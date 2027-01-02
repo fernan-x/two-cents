@@ -18,7 +18,7 @@ import { useBudget, useCan } from '@/features/budgets/use-can';
 import { useClose } from '@/features/dashboard/panel';
 import { AmountField, amountInputText, readAmount } from '@/features/planning/amount-field';
 import { askConflict, staleCurrent } from '@/features/planning/conflict-dialog';
-import { isUsable, memberName } from '@/features/planning/plan-sections';
+import { memberName, otherName, ownedLabel, usableLines } from '@/features/planning/plan-sections';
 import { useMonth } from '@/features/planning/use-month';
 import { trackingApi } from '@/features/tracking/api';
 import { trackingKeys } from '@/features/tracking/query-keys';
@@ -70,17 +70,20 @@ function Editor({ budgetId, startsOn, month, current, close }: { budgetId: strin
   const [label, setLabel] = useState(rule?.label ?? '');
   const [amount, setAmount] = useState(rule ? amountInputText(rule.amountMinor, i18n.language) : '');
   const [day, setDay] = useState(rule?.dayOfMonth ?? 5);
-  const [payer, setPayer] = useState<Payer>(rule?.payer ?? { kind: 'joint' });
+  const [chosenPayer, setPayer] = useState<Payer | null>(rule?.payer ?? null);
   const [method, setMethod] = useState<PaymentMethod>(rule?.paymentMethod ?? 'transfer');
   const [seriesId, setSeriesId] = useState<string | null>(rule?.seriesId ?? null);
   const [active, setActive] = useState(rule?.active ?? true);
+  // Someone else's line: they are proposed as payer, until one is chosen (spec 008 FR-011).
+  const owner = month.lines.find((l) => l.seriesId === seriesId)?.ownerMembershipId;
+  const payer: Payer = chosenPayer ?? (owner && otherName(t, month, owner) ? { kind: 'member', membershipId: owner } : { kind: 'joint' });
   const values = JSON.stringify([label, amount, day, payer, method, seriesId, active]);
   const [opened] = useState(values);
   const release = useUnsavedGuard(values !== opened);
 
   const minor = readAmount(amount, currency).minor;
   const valid = !!minor && minor !== '0' && label.trim().length > 0;
-  const lines = month.lines.filter((l) => l.group !== 'one_off_shared' && isUsable(month, l));
+  const lines = usableLines(month).filter((l) => l.group !== 'one_off_shared');
   const usedMethod = allowed(payer, method) ? method : payer.kind === 'joint' ? 'transfer' : 'personal_card';
 
   const save = useMutation({
@@ -149,7 +152,7 @@ function Editor({ budgetId, startsOn, month, current, close }: { budgetId: strin
         <ChipRow title={t('tracking.recurring.line')}>
           <Chip label={t('tracking.quickAdd.noLine')} selected={seriesId === null} onClick={() => setSeriesId(null)} />
           {lines.map((l) => (
-            <Chip key={l.id} label={l.label} selected={seriesId === l.seriesId} onClick={() => setSeriesId(l.seriesId)} />
+            <Chip key={l.id} label={ownedLabel(t, month, l)} selected={seriesId === l.seriesId} onClick={() => setSeriesId(l.seriesId)} />
           ))}
         </ChipRow>
         {rule ? <SwitchRow label={t('tracking.recurring.active')} hint={active ? undefined : t('tracking.recurring.paused')} checked={active} onChange={setActive} /> : null}

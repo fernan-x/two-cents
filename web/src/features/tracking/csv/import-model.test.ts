@@ -20,7 +20,14 @@ const csv: CsvRow[] = [
 ];
 
 describe('CSV review model (US9, FR-041–FR-043)', () => {
-  const rows = buildReviewRows(csv, { payerKey: 'joint', lines, hints, newId });
+  const rows = buildReviewRows(csv, { payerKey: 'joint', me: 'me', lines, hints, newId });
+
+  it("never suggests someone else's personal line (spec 008 R6)", () => {
+    const personal = (ownerMembershipId: string) => [{ ...lines[0]!, group: 'personal', ownerMembershipId } as LineView];
+    const suggested = (owner: string) => buildReviewRows(csv.slice(0, 1), { payerKey: 'joint', me: 'me', lines: personal(owner), hints, newId })[0]!.lineId;
+    expect(suggested('me')).toBe('courses');
+    expect(suggested('partner')).toBeNull();
+  });
 
   it('includes debits as expenses, proposes credits as unchecked refunds, suggests lines from bank labels', () => {
     expect(rows.map((r) => [r.include, r.amountMinor, r.lineId])).toEqual([

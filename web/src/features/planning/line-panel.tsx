@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { ApiError } from '@/auth/api-client';
 import { errorMessage } from '@/auth/error-message';
 import { Amount } from '@/components/amount';
 import { useDialogs } from '@/components/dialogs';
@@ -27,7 +28,7 @@ import { FormulaInput, type FormulaValue, readFormula } from './formula-input';
 import { LineRow } from './line-row';
 import { OfflineBanner } from './offline-banner';
 import { OverrunBadge } from './overrun-badge';
-import { memberName, type PlanOutlet } from './plan-sections';
+import { memberName, otherName, type PlanOutlet } from './plan-sections';
 import { planningKeys } from './query-keys';
 import { askScope } from './scope-sheet';
 import { countedIncomes, SplitPicker } from './split-picker';
@@ -39,15 +40,15 @@ const GROUPS: Group[] = ['personal', 'recurring_shared', 'one_off_shared'];
 const KINDS: Kind[] = ['expense', 'savings'];
 
 /** Add or edit a budget line. What may not be edited is only shown. */
-export function LinePanel({ lineId, initialGroup, ...plan }: PlanOutlet & { lineId: string | null; initialGroup?: Group }) {
+export function LinePanel({ lineId, initialGroup, initialOwner, ...plan }: PlanOutlet & { lineId: string | null; initialGroup?: Group; /** Whose line to add. */ initialOwner?: string }) {
   const { t } = useTranslation();
   const { budgetId, monthStart, detail } = plan;
   const close = useClose(`/budgets/${budgetId}/months/${monthStart}`);
   // As it was when opened. The month is refreshed behind the form: a partner's change must neither
   // replace what is typed nor be overwritten without asking (FR-034).
   const [line] = useState(() => detail.lines.find((l) => l.id === lineId));
-  const [editable] = useState(() => (line ? line.editable : detail.can.editShared && detail.members.some((m) => m.isMe)));
-  if (editable && (line || !lineId)) return <LineForm {...plan} line={line} initialGroup={initialGroup} close={close} />;
+  const [editable] = useState(() => (line ? line.editable : detail.can.editShared));
+  if (editable && (line || !lineId)) return <LineForm {...plan} line={line} initialGroup={initialGroup} initialOwner={initialOwner} close={close} />;
   return (
     <ResponsivePanel open onClose={close} title={t(line || lineId ? 'planning.line.editTitle' : 'planning.line.newTitle')} desktop="beside">
       <OfflineBanner />
@@ -70,7 +71,7 @@ export function LinePanel({ lineId, initialGroup, ...plan }: PlanOutlet & { line
  * payer. Amounts may be periodic (FR-023), the line an envelope with sub-items (FR-015). What each
  * member would have left is shown while typing, here and in the plan (FR-031).
  */
-function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, close }: PlanOutlet & { line?: LineView; initialGroup?: Group; close: () => void }) {
+function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, initialOwner, close }: PlanOutlet & { line?: LineView; initialGroup?: Group; initialOwner?: string; close: () => void }) {
   const { t, i18n } = useTranslation();
   const dialogs = useDialogs();
   const client = useQueryClient();
@@ -84,6 +85,9 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
   const [label, setLabel] = useState(line?.label ?? '');
   const [kind, setKind] = useState<Kind>(line?.kind ?? 'expense');
   const [group, setGroup] = useState<Group>(line?.group ?? initialGroup ?? 'recurring_shared');
+  // Whose personal line: theirs for good once it is one (spec 008 FR-009).
+  const people = detail.members.filter((m) => !m.formerMember);
+  const [owner, setOwner] = useState(() => line?.ownerMembershipId ?? people.find((m) => m.membershipId === initialOwner)?.membershipId ?? me?.membershipId ?? people[0]?.membershipId ?? null);
   const [mode, setMode] = useState<SplitMode>(line?.splitMode ?? 'custom');
   const [payer, setPayer] = useState<string | null>(line?.payerMembershipId ?? null);
   const [amountInput, setAmountInput] = useState<FormulaValue>(() =>
@@ -106,11 +110,14 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
   const [isPrivate, setIsPrivate] = useState(line?.isPrivate ?? false);
   const [error, setError] = useState<unknown>(null);
 
-  const values = JSON.stringify([label, kind, group, mode, payer, amountInput, total, shares, categoryId, isEnvelope, subItems, isPrivate]);
+  const values = JSON.stringify([label, kind, group, owner, mode, payer, amountInput, total, shares, categoryId, isEnvelope, subItems, isPrivate]);
   const [opened] = useState(values);
   const release = useUnsavedGuard(values !== opened);
 
   const personal = group === 'personal';
+  const choosesOwner = personal && line?.group !== 'personal';
+  /** The person concerned, when it is not me. */
+  const other = personal ? otherName(t, detail, owner) : null;
   const custom = !personal && mode === 'custom';
   const formulaRead = readFormula(amountInput, currency);
   const totalRead = readAmount(total, currency);
@@ -121,8 +128,7 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
 
   // The line's amounts as the API will compute them (FR-017, FR-023), for the live summary.
   const computed = ((): { totalMinor: string; shares: { membershipId: string; amountMinor: string }[] } | null => {
-    if (!me) return null;
-    if (personal) return formulaRead ? { totalMinor: formulaRead.totalMinor, shares: [{ membershipId: me.membershipId, amountMinor: formulaRead.totalMinor }] } : null;
+    if (personal) return formulaRead && owner ? { totalMinor: formulaRead.totalMinor, shares: [{ membershipId: owner, amountMinor: formulaRead.totalMinor }] } : null;
     if (custom)
       return sharesValid && !totalRead.error && difference === 0n
         ? { totalMinor: sharesSum.toString(), shares: shareReads.map((s) => ({ membershipId: s.id, amountMinor: s.minor ?? '0' })) }
@@ -147,7 +153,7 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
   const subBalance = isEnvelope ? subItemsBalance(subItems, computed?.totalMinor ?? null, currency) : 0n;
   const subItemsOk = !isEnvelope || (subItems.every((s) => s.label.trim().length > 0 && !readAmount(s.amount, currency).error) && (subBalance === null || subBalance >= 0n));
   const labelOk = label.trim().length > 0 && [...label.trim()].length <= 60;
-  const valid = labelOk && computed !== null && subItemsOk && !!me;
+  const valid = labelOk && computed !== null && subItemsOk;
 
   const draft: LineDraft | null = computed ? { id: line?.id, group, kind, shares: computed.shares } : null;
   const preview = draft ? liveSummary(detail, { line: draft }) : detail.summary;
@@ -186,12 +192,12 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
       : [];
 
   const save = useMonthMutation(budgetId, monthStart, (vars: { version?: number; scope?: Scope }) => {
-    const common = { label: label.trim(), kind, categoryId, isEnvelope, subItems: subItemsBody(), ...(personal ? { isPrivate } : {}) };
-    if (!line) return planningApi.createLine(budgetId, monthStart, { ...common, group, ...(personal ? { ownerMembershipId: me!.membershipId } : {}), ...splitBody(), amount: amountBody() });
+    const common = { label: label.trim(), kind, categoryId, isEnvelope, subItems: subItemsBody(), ...(personal && !other ? { isPrivate } : {}) };
+    if (!line) return planningApi.createLine(budgetId, monthStart, { ...common, group, ...(personal ? { ownerMembershipId: owner! } : {}), ...splitBody(), amount: amountBody() });
     return planningApi.updateLine(budgetId, monthStart, line.id, {
       ...common,
       expectedVersion: vars.version ?? line.version,
-      ...(group !== line.group ? { group, ...(personal ? { ownerMembershipId: me!.membershipId } : {}) } : {}),
+      ...(group !== line.group ? { group, ...(personal ? { ownerMembershipId: owner! } : {}) } : {}),
       ...(amountsChanged() ? { amount: amountBody(), ...splitBody() } : {}),
       ...(vars.scope ? { scope: vars.scope } : {}),
     });
@@ -205,11 +211,21 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
     close();
   };
 
+  /** Deleted, or made private by its owner: what it held leaves this screen (spec 008 R4). */
+  const gone = async (e: unknown) => {
+    if (!line || !(e instanceof ApiError) || e.code !== 'NOT_FOUND') return false;
+    await client.invalidateQueries({ queryKey: planningKeys.month(budgetId, monthStart) });
+    done();
+    void dialogs.message({ title: t('planning.line.gone') });
+    return true;
+  };
+
   const send = async (vars: { version?: number; scope?: Scope }): Promise<void> => {
     try {
       await save.mutateAsync(vars);
       done(t('web.saved'));
     } catch (e) {
+      if (await gone(e)) return;
       const current = staleCurrent<LineView>(e);
       if (!current) return setError(e);
       const choice = await askConflict(dialogs, t, {
@@ -240,7 +256,7 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
     const goal = goals?.goals.find((g) => g.id === goalId)?.name;
     const confirmed = await dialogs.confirm({
       title: t('planning.line.deleteConfirmTitle', { label: line!.label }),
-      body: [t('planning.line.deleteConfirmBody'), goal ? t('goals.lineDeleted', { goal }) : null].filter(Boolean).join('\n\n'),
+      body: [t('planning.line.deleteConfirmBody'), other ? t('planning.concerns', { name: other }) : null, goal ? t('goals.lineDeleted', { goal }) : null].filter(Boolean).join('\n\n'),
       confirm: t('planning.line.delete'),
       cancel: t('planning.line.cancel'),
       destructive: true,
@@ -251,7 +267,7 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
       await remove.mutateAsync(undefined);
       done();
     } catch (e) {
-      setError(e);
+      if (!(await gone(e))) setError(e);
     }
   };
 
@@ -267,6 +283,11 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
         <OfflineBanner />
         <TextField label={t('planning.line.label')} value={label} onChangeText={setLabel} maxLength={60} autoComplete="off" data-line-label />
         <Choices showLabel label={t('planning.line.group')} value={group} onChange={setGroup} options={GROUPS.map((g) => ({ value: g, label: t(`planning.groups.${g}`) }))} />
+        {choosesOwner ? (
+          <Choices showLabel label={t('planning.line.owner')} value={owner} onChange={setOwner} options={people.map((m) => ({ value: m.membershipId, label: name(m.membershipId) }))} />
+        ) : other ? (
+          <Text type="smallBold">{t('planning.forPerson', { name: other })}</Text>
+        ) : null}
         <Choices showLabel label={t('planning.line.kind')} value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k, label: t(`planning.kinds.${k}`) }))} />
 
         {!personal ? (
@@ -312,7 +333,7 @@ function LineForm({ budgetId, monthStart, detail, setDraft, line, initialGroup, 
           </>
         )}
 
-        {personal ? <SwitchRow label={t('planning.privacy.label')} hint={t('planning.privacy.hint')} checked={isPrivate} onChange={setIsPrivate} /> : null}
+        {personal && !other ? <SwitchRow label={t('planning.privacy.label')} hint={t('planning.privacy.hint')} checked={isPrivate} onChange={setIsPrivate} /> : null}
 
         {categories.data ? (
           <Choices

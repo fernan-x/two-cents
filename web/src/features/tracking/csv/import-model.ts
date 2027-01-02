@@ -24,10 +24,10 @@ export interface ReviewRow {
  */
 export function buildReviewRows(
   rows: readonly CsvRow[],
-  options: { payerKey: string; lines: readonly LineView[]; hints: TransactionHints | undefined; newId: () => string },
+  options: { payerKey: string; /** My membership: other people's personal lines are never suggested (spec 008 R6). */ me: string; lines: readonly LineView[]; hints: TransactionHints | undefined; newId: () => string },
 ): ReviewRow[] {
   const seen = new Map<string, number>();
-  const refs = options.lines.map((l) => ({ id: l.id, seriesId: l.seriesId, group: l.group, ownerMembershipId: l.ownerMembershipId }));
+  const refs = options.lines.filter((l) => l.group !== 'personal' || l.ownerMembershipId === options.me).map((l) => ({ id: l.id, seriesId: l.seriesId, group: l.group, ownerMembershipId: l.ownerMembershipId }));
   return rows.map((r) => {
     const signed = r.amountMinor === null ? null : r.direction === 'debit' ? r.amountMinor : -r.amountMinor;
     const base = `${r.date}|${signed}|${r.label}`;

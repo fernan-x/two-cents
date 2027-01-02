@@ -9,18 +9,19 @@ import { Card } from '@/components/ui';
 import { planningApi } from './api';
 import { useMonthMutation } from './use-month';
 
-/** One press confirms every income taken from the previous month (US2, FR-006). */
-export function ConfirmIncomes({ budgetId, monthStart }: { budgetId: string; monthStart: string }) {
+/** One press confirms every income of one person taken from the previous month (US2, FR-006). */
+export function ConfirmIncomes({ budgetId, monthStart, membershipId, name }: { budgetId: string; monthStart: string; membershipId: string; /** Theirs, when it is not me. */ name: string | null }) {
   const { t } = useTranslation();
-  const confirm = useMonthMutation(budgetId, monthStart, () => planningApi.confirmIncomes(budgetId, monthStart));
+  const confirm = useMonthMutation(budgetId, monthStart, () => planningApi.confirmIncomes(budgetId, monthStart, membershipId));
+  const text = name ? t('planning.month.confirmIncomesBannerFor', { name }) : t('planning.month.confirmIncomesBanner');
   return (
-    <Card role="group" aria-label={t('planning.month.confirmIncomesBanner')}>
+    <Card role="group" aria-label={text}>
       <span className="flex items-center gap-2">
         <Icon name="info" size={16} className="text-primary" />
-        <Text type="smallBold">{t('planning.month.confirmIncomesBanner')}</Text>
+        <Text type="smallBold">{text}</Text>
       </span>
       <ErrorBanner message={confirm.error ? errorMessage(t, confirm.error) : null} />
-      <Button label={t('planning.month.confirmIncomes')} loading={confirm.isPending} onClick={() => confirm.mutate()} className="desktop:self-start" />
+      <Button label={name ? t('planning.month.confirmIncomesFor', { name }) : t('planning.month.confirmIncomes')} loading={confirm.isPending} onClick={() => confirm.mutate()} className="desktop:self-start" />
     </Card>
   );
 }

@@ -15,7 +15,7 @@ import { formatMinor } from '@/features/budgets/format';
 import { AmountField, amountInputText, readAmount } from '@/features/planning/amount-field';
 import { askConflict, staleCurrent } from '@/features/planning/conflict-dialog';
 import { useIsOnline } from '@/features/planning/online';
-import { isUsable } from '@/features/planning/plan-sections';
+import { otherName, ownedLabel, usableLines } from '@/features/planning/plan-sections';
 import { ResponsivePanel } from '@/layout/responsive-panel';
 import { useUnsavedGuard } from '@/layout/unsaved-guard';
 import { onSubmit } from '@/lib/on-submit';
@@ -88,7 +88,10 @@ function Editor({ txn, receipts, budgetId, monthStart, month, close }: Place & {
   const partMinors = parts.map((p) => readAmount(p.text, currency).minor);
   const difference = split && amount !== null ? BigInt(amount) - partMinors.reduce((sum, m) => sum + BigInt(m ?? '0'), 0n) : 0n;
   const valid = !!amount && amount !== '0' && label.trim().length > 0 && difference === 0n && (!split || partMinors.every((m) => m !== null && m !== '0'));
-  const lines = month.lines.filter((l) => isUsable(month, l) || txn.parts.some((p) => p.lineId === l.id));
+  const offered = usableLines(month);
+  const lines = [...offered, ...month.lines.filter((l) => !offered.includes(l) && txn.parts.some((p) => p.lineId === l.id))];
+  /** Other people whose lines it is on. */
+  const others = [...new Set(txn.parts.flatMap((p) => otherName(t, month, month.lines.find((l) => l.id === p.lineId)?.ownerMembershipId) ?? []))].join(', ');
 
   const body = (): TransactionPatch => {
     const [, oldAmount, oldRefund, , , oldParts] = JSON.parse(before) as [string, string, boolean, string, boolean, PartDraft[]];
@@ -143,7 +146,7 @@ function Editor({ txn, receipts, budgetId, monthStart, month, close }: Place & {
   };
 
   const remove = async () => {
-    if (!(await dialogs.confirm({ title: t('tracking.detail.deleteConfirm'), confirm: t('tracking.detail.delete'), destructive: true }))) return;
+    if (!(await dialogs.confirm({ title: t('tracking.detail.deleteConfirm'), ...(others ? { body: t('planning.concerns', { name: others }) } : {}), confirm: t('tracking.detail.delete'), destructive: true }))) return;
     try {
       await deleteLater({ ...base, expectedVersion: txn.version });
       done();
@@ -179,11 +182,11 @@ function Editor({ txn, receipts, budgetId, monthStart, month, close }: Place & {
                   <ChipRow title={title}>
                     <Chip label={t('tracking.quickAdd.noLine')} selected={p.lineId === null} onClick={() => change(i, { lineId: null, subItemId: null })} />
                     {lines.map((l) => (
-                      <Chip key={l.id} label={l.label} selected={p.lineId === l.id} onClick={() => p.lineId !== l.id && change(i, { lineId: l.id, subItemId: null })} />
+                      <Chip key={l.id} label={ownedLabel(t, month, l)} selected={p.lineId === l.id} onClick={() => p.lineId !== l.id && change(i, { lineId: l.id, subItemId: null })} />
                     ))}
                   </ChipRow>
                 ) : (
-                  <Text>{line?.label ?? t('tracking.unassigned')}</Text>
+                  <Text>{line ? ownedLabel(t, month, line) : t('tracking.unassigned')}</Text>
                 )}
                 {line?.subItems.length && editable ? (
                   <ChipRow title={t('tracking.quickAdd.subItem')}>

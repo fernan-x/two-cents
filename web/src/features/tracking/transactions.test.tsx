@@ -206,6 +206,18 @@ describe('one transaction', () => {
     await waitFor(() => expect(deletions()).toHaveLength(1));
   });
 
+  it("on someone else's line: named, among the last ones, and named again before deleting (spec 008 US3)", async () => {
+    const { user } = await open(DETAIL(LECLERC), {}, (rows) => {
+      (rows.find((r) => r.id === LECLERC) as FullTransactionView).parts[0]!.lineId = 'Escalade';
+    });
+    const panel = within(await dialog('Leclerc'));
+    const chips = within(panel.getByRole('group', { name: /^Ligne du budget/ })).getAllByRole('button').map((b) => b.textContent);
+    expect(chips.filter((c) => c!.includes(' · '))).toEqual(['Escalade · Fabien']);
+    expect(chips.indexOf('Escalade · Fabien')).toBeGreaterThan(chips.indexOf('Livret'));
+    await user.click(panel.getByRole('button', { name: /^Supprimer/ }));
+    expect(within(await screen.findByRole('alertdialog')).getByText('Personne concernée : Fabien')).toBeInTheDocument();
+  });
+
   it('who may not edit reads it only; an unknown one says so', async () => {
     const { router } = await open(DETAIL(LECLERC), {}, (rows) => {
       (rows.find((r) => r.id === LECLERC) as FullTransactionView).can = { edit: false, delete: false };
@@ -237,6 +249,11 @@ describe('tracking (T066)', () => {
     await user.click(await screen.findByRole('button', { name: 'Payé comme prévu, Livret' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Payé comme prévu, Livret' })).toBeNull());
     expect(outbox.get()).toMatchObject([{ kind: 'paidAsPlanned', payload: { lineId: 'Livret' } }]);
+  });
+
+  it("names the person on someone else's line (spec 008 US3)", async () => {
+    await open(`/budgets/${BUDGET_ID}/months/${START}/tracking`);
+    expect(await screen.findByRole('button', { name: 'Payé comme prévu, Escalade · Fabien' })).toBeInTheDocument();
   });
 
   it('a month that does not exist says so', async () => {

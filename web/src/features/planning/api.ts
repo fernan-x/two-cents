@@ -66,8 +66,8 @@ export const planningApi = {
     apiRequest('DELETE', `${m(id, start)}/incomes/${incomeId}?expectedVersion=${expectedVersion}`, {
       schema: MonthDetail,
     }),
-  confirmIncomes: (id: string, start: string) =>
-    apiRequest('POST', `${m(id, start)}/incomes/confirm`, { schema: MonthDetail }),
+  confirmIncomes: (id: string, start: string, membershipId: string) =>
+    apiRequest('POST', `${m(id, start)}/incomes/confirm`, { body: { membershipId }, schema: MonthDetail }),
 
   // Categories
   categories: (id: string) => apiRequest('GET', `${b(id)}/categories`, { schema: ListCategoriesResponse }),

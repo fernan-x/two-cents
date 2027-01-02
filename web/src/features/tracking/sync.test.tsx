@@ -99,6 +99,13 @@ describe('changes to settle', () => {
     await waitFor(() => expect(sent).toMatchObject([{ date: '2026-11-12', parts: [] }]));
   });
 
+  it('refused because the person left meanwhile: kept, with the reason (spec 008 US3)', async () => {
+    await open(`/budgets/${BUDGET_ID}/transactions/pending`, { [`PUT ${ROOT}/transactions/t1`]: refused(403, 'NOT_LINE_OWNER') });
+    await act(() => outbox.add(create('t1')));
+    expect(await screen.findByText('Seule la personne concernée peut faire cela sur cette ligne.')).toBeInTheDocument();
+    expect(outbox.get()).toHaveLength(1);
+  });
+
   it('abandoning asks first', async () => {
     const { user } = await open(`/budgets/${BUDGET_ID}/transactions/pending`, { [`PUT ${ROOT}/transactions/t1`]: refused(403, 'FORBIDDEN') });
     await act(() => outbox.add(create('t1')));

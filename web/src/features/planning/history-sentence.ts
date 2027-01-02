@@ -6,7 +6,8 @@ import { formatMinor } from '@/features/budgets/format';
 /**
  * One history entry as a sentence (FR-035): "Fabien a modifié Courses de 280,00 € à 300,00 €".
  * Built from the structured record so it follows the person's language (Principle VI). A private
- * line of someone else only says that a private line changed.
+ * line of someone else only says that a private line changed. The person concerned is named when
+ * someone else made the change (spec 008 FR-016).
  */
 export function historySentence(
   change: ChangeView,
@@ -16,7 +17,9 @@ export function historySentence(
   const actor =
     change.actor?.displayName ??
     (change.actor?.formerMember ? t('budgets.anonymousFormerMember') : t('planning.history.someone'));
-  const label = change.label ?? '';
+  const other = change.actor && change.owner && change.owner.membershipId !== change.actor.membershipId ? change.owner : null;
+  const name = other ? (other.displayName ?? t('budgets.anonymousFormerMember')) : null;
+  const label = name && change.entity !== 'income' ? t('planning.ownedLabel', { label: change.label ?? '', name }) : (change.label ?? '');
   const field = (name: string) => change.changes.find((c) => c.field === name);
   const money = (minor: string | null | undefined) => (minor ? formatMinor(minor, currency, language) : '');
 
@@ -53,12 +56,15 @@ export function historySentence(
     }
     case 'income': {
       const amount = field('amountMinor');
-      if (change.action === 'created') return t('planning.history.income_created', { actor, new: money(amount?.new) });
-      if (change.action === 'deleted') return t('planning.history.income_deleted', { actor });
-      if (change.action === 'confirmed') return t('planning.history.income_confirmed', { actor });
-      if (amount)
-        return t('planning.history.income_updated', { actor, old: money(amount.old), new: money(amount.new) });
-      return t('planning.history.income_updated_other', { actor, label: label || t('planning.defaultIncome') });
+      const kind =
+        change.action === 'created' || change.action === 'deleted' || change.action === 'confirmed' ? change.action : amount ? 'updated' : 'updated_other';
+      return t(name ? `planning.history.income_${kind}_for` : `planning.history.income_${kind}`, {
+        actor,
+        name,
+        label: label || t('planning.defaultIncome'),
+        old: money(amount?.old),
+        new: money(amount?.new),
+      });
     }
     case 'month': {
       const transfer = field('transferDone');
@@ -69,6 +75,6 @@ export function historySentence(
       return t(`planning.history.month_${change.action}`, { actor });
     }
     case 'order':
-      return t('planning.history.order_reordered', { actor });
+      return name ? t('planning.history.order_reordered_for', { actor, name }) : t('planning.history.order_reordered', { actor });
   }
 }

@@ -129,8 +129,8 @@ describe('the plan on a phone', () => {
     expect(maelle).toHaveTextContent('Dépassement');
     expect(plain(maelle.textContent)).toContain('-50,00 €');
     expect(screen.getByRole('group', { name: 'Fabien' })).not.toHaveTextContent('Dépassement');
-    // Her DI, DCR and DCE, not Fabien's.
-    expect(screen.getAllByRole('link', { name: /^Ajouter une ligne dans/ })).toHaveLength(3);
+    // Every DI (spec 008), DCR and DCE.
+    expect(screen.getAllByRole('link', { name: /^Ajouter une ligne dans/ })).toHaveLength(4);
     expect(screen.getByRole('link', { name: /^Loyer/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Escalade/ })).toBeNull();
     expect(screen.getByText('Ligne de Fabien, lecture seule')).toBeInTheDocument();
@@ -383,5 +383,121 @@ describe('months', () => {
     await user.click(within(panel).getByRole('button', { name: 'Créer le mois' }));
     await waitFor(() => expect(at()).toBe(`/budgets/${BUDGET_ID}/months/2026-12-01`));
     expect(calls.find((c) => c.route.startsWith('POST'))?.body).toEqual({ periodStart: '2026-12-01', source: { kind: 'month', monthStart: START, includeOneOff: true } });
+  });
+});
+
+/** As the server answers an editor since spec 008: everything visible is editable. */
+function openToAll(over: Partial<MonthDetail> = {}): MonthDetail {
+  const base = monthOf();
+  return monthOf({ incomes: base.incomes.map((i) => ({ ...i, editable: true })), lines: base.lines.map((l) => ({ ...l, editable: true })), ...over });
+}
+
+describe("everyone's incomes (spec 008 US1)", () => {
+  const section = (name: string) => within(screen.getByRole('region', { name }));
+  const incomes = `${MONTH}/incomes`;
+
+  it('has a section per person, mine first; adding sends whose it is', async () => {
+    const month = openToAll();
+    const { user, calls } = open(`${PAGE}/income`, { [`POST ${incomes}`]: { status: 201, body: month } }, { month });
+    expect((await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)).toEqual(['Mes revenus', 'Revenus de Fabien']);
+    const form = within(section('Revenus de Fabien').getByRole('form', { name: 'Ajouter un revenu · Fabien' }));
+    expect(form.getByText('Pour Fabien')).toBeInTheDocument();
+    await user.type(form.getByLabelText(/^Montant/), '160');
+    await user.click(form.getByRole('button', { name: 'Ajouter un revenu' }));
+    await waitFor(() => expect(calls.find((c) => c.route === `POST ${incomes}`)?.body).toMatchObject({ membershipId: FABIEN, amountMinor: '16000' }));
+    expect(section('Mes revenus').queryByText('Pour Maëlle')).toBeNull();
+  });
+
+  it("asks before deleting someone else's, with their name; not for mine", async () => {
+    const month = openToAll();
+    const theirs = `DELETE ${incomes}/${id('e2')}?expectedVersion=1`;
+    const mine = `DELETE ${incomes}/${id('e1')}?expectedVersion=1`;
+    const { user, calls } = open(`${PAGE}/income`, { [theirs]: { body: month }, [mine]: { body: month } }, { month });
+    await screen.findByRole('region', { name: 'Revenus de Fabien' });
+    await user.click(section('Revenus de Fabien').getByRole('button', { name: 'Supprimer ce revenu' }));
+    const dialog = within(await screen.findByRole('alertdialog'));
+    expect(dialog.getByText('Personne concernée : Fabien')).toBeInTheDocument();
+    expect(calls.some((c) => c.route === theirs)).toBe(false);
+    await user.click(dialog.getByRole('button', { name: 'Supprimer ce revenu' }));
+    await waitFor(() => expect(calls.some((c) => c.route === theirs)).toBe(true));
+    await user.click(section('Mes revenus').getByRole('button', { name: 'Supprimer ce revenu' }));
+    await waitFor(() => expect(calls.some((c) => c.route === mine)).toBe(true));
+  });
+
+  it.each(['', '/income'])('confirms one person at a time, by name (%s)', async (page) => {
+    const base = openToAll();
+    const month = openToAll({ incomes: base.incomes.map((i) => ({ ...i, toConfirm: true })), flags: { ...base.flags, incomesToConfirm: [MAELLE, FABIEN] } });
+    const route = `POST ${incomes}/confirm`;
+    const { user, calls } = open(`${PAGE}${page}`, { [route]: { body: base } }, { month });
+    expect(await screen.findByRole('button', { name: 'Confirmer mes revenus' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirmer les revenus pour Fabien' }));
+    await waitFor(() => expect(calls.find((c) => c.route === route)?.body).toEqual({ membershipId: FABIEN }));
+  });
+
+  it('only shows them to a viewer, or for someone who left', async () => {
+    open(`${PAGE}/income`, {}, { month: monthOf({}, false), budget: budgetDetail('viewer') });
+    await screen.findByRole('region', { name: 'Revenus de Fabien' });
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.queryByRole('button', { name: /revenu/ })).toBeNull();
+  });
+});
+
+describe("everyone's personal lines (spec 008 US2)", () => {
+  const GYM = id('c2');
+
+  it.each([375, 1280])('"add" in a section opens the form for that person (%s px)', async (width) => {
+    setWidth(width);
+    const month = openToAll();
+    const route = `POST ${MONTH}/lines`;
+    const { user, calls, at } = open(PAGE, { [route]: { status: 201, body: month } }, { month });
+    await user.click(await screen.findByRole('link', { name: /DI de Fabien/ }));
+    expect(at()).toBe(`${PAGE}/line?group=personal&owner=${FABIEN}`);
+    expect(await screen.findByRole('radio', { name: 'Fabien' })).toBeChecked();
+    expect(screen.queryByRole('switch', { name: /^Ligne privée/ })).toBeNull();
+    await user.type(screen.getByLabelText('Libellé'), 'Forfait');
+    await user.type(screen.getByLabelText(/^Total/), '15');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(calls.find((c) => c.route === route)?.body).toMatchObject({ group: 'personal', ownerMembershipId: FABIEN, label: 'Forfait' }));
+    expect(calls.find((c) => c.route === route)?.body).not.toHaveProperty('isPrivate');
+  });
+
+  it('is me by default, with the private switch; choosing someone else removes it', async () => {
+    const { user } = open(`${PAGE}/line?group=personal`, {}, { month: openToAll() });
+    expect(await screen.findByRole('radio', { name: 'Maëlle' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /^Ligne privée/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Fabien' }));
+    expect(screen.queryByRole('switch', { name: /^Ligne privée/ })).toBeNull();
+  });
+
+  it("changes someone else's line without choosing whose it is, and names them", async () => {
+    const month = openToAll();
+    const route = `PATCH ${MONTH}/lines/${GYM}`;
+    const { user, calls } = open(`${PAGE}/line?lineId=${GYM}`, { [route]: { body: month } }, { month });
+    expect(await screen.findByText('Pour Fabien')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Fabien' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: /^Ligne privée/ })).toBeNull();
+    await user.type(screen.getByLabelText('Libellé'), ' 2');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(calls.find((c) => c.route === route)?.body).toMatchObject({ label: 'Escalade 2' }));
+    const body = calls.find((c) => c.route === route)?.body;
+    expect(body).not.toHaveProperty('isPrivate');
+    expect(body).not.toHaveProperty('ownerMembershipId');
+  });
+
+  it('names them before deleting', async () => {
+    const { user } = open(`${PAGE}/line?lineId=${GYM}`, {}, { month: openToAll() });
+    await user.click(await screen.findByRole('button', { name: 'Supprimer la ligne' }));
+    expect(within(await screen.findByRole('alertdialog')).getByText(/Personne concernée : Fabien/)).toBeInTheDocument();
+  });
+
+  it('closes with a reason when the line has become private meanwhile', async () => {
+    const month = openToAll();
+    const hidden = openToAll({ lines: month.lines.filter((l) => l.id !== GYM) });
+    const { user, at } = open(`${PAGE}/line?lineId=${GYM}`, { [`PATCH ${MONTH}/lines/${GYM}`]: refused(404, 'NOT_FOUND'), [`GET ${MONTH}`]: { body: hidden } }, { month });
+    await user.type(await screen.findByLabelText('Libellé'), ' 2');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(await screen.findByText('Cette ligne a été supprimée ou rendue privée. Rien n’a été enregistré.')).toBeInTheDocument();
+    await waitFor(() => expect(at()).toBe(PAGE));
+    await waitFor(() => expect(screen.queryByText('Escalade')).toBeNull());
   });
 });

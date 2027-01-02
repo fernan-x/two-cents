@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 
 import { MoveButtons } from './line-parts';
 import { LineRow } from './line-row';
-import { memberName, type PlanViewProps } from './plan-sections';
+import { addQuery, memberName, type PlanViewProps } from './plan-sections';
 import { PrivateRow } from './private-row';
 
 /** Below 1024 px: incomes, then one card per group of lines, as on the phone. */
@@ -36,7 +36,7 @@ export function PlanList({ detail, sections, incomeAddress, lineAddress, toRevie
             title={section.title}
             action={section.canAdd && !move ? t('planning.month.add') : undefined}
             actionLabel={t('planning.month.addIn', { group: section.title })}
-            to={lineAddress(`group=${section.group}`)}
+            to={lineAddress(addQuery(section))}
             panel
           />
           <Card className="gap-0 py-2">
