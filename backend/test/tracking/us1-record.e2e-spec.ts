@@ -194,7 +194,7 @@ describe('US1 record a transaction', () => {
     expect(viewerPayer.res.status).toBe(400);
   });
 
-  it('refuses a transaction on another member personal line, and Viewers entirely', async () => {
+  it('refuses a transaction on another member private line, and Viewers entirely', async () => {
     const { res } = await putTxn(
       e2e,
       h,

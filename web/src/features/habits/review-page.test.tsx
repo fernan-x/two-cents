@@ -97,6 +97,15 @@ describe('Monthly review (spec 006 US2)', () => {
     expect(complete.mock.calls[0][2]).toMatchObject({ nextRevision: '7', adjustments: [{ scope: 'this_month_only' }] });
   });
 
+  it("names the person beside someone else's line (spec 008 US2)", async () => {
+    await open();
+    await press('Continuer');
+    await press('Continuer');
+    await press('Voir toutes les lignes');
+    expect(screen.getByRole('textbox', { name: 'Escalade · Fabien' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Loyer' })).toBeInTheDocument();
+  });
+
   it('is resumed where it was left', async () => {
     const { client } = await open();
     await press('Continuer');

@@ -22,6 +22,7 @@ import {
   LINE_REPOSITORY,
   type LineRepository,
 } from '../../domain/ports/repositories';
+import { mayEdit } from './ownership';
 import {
   contributingMembers,
   frozenSummary,
@@ -89,7 +90,8 @@ export class MonthDetailView {
           a.position - b.position,
       );
     const canWrite = !closed && can(me.role, 'entries.write');
-    const canIncome = !closed && can(me.role, 'income.write.own');
+    const editable = (ownerId: string | null, isPrivate = false) =>
+      !closed && mayEdit({ me, members }, ownerId, isPrivate);
 
     return {
       month: {
@@ -107,14 +109,9 @@ export class MonthDetailView {
         isMe: m.id === me.id,
         order,
       })),
-      incomes: incomes.map((i) =>
-        incomeView(i, canIncome && i.membershipId === me.id),
-      ),
+      incomes: incomes.map((i) => incomeView(i, editable(i.membershipId))),
       lines: visible.map((l) =>
-        lineView(
-          l,
-          canWrite && (l.group !== 'personal' || l.ownerMembershipId === me.id),
-        ),
+        lineView(l, editable(l.ownerMembershipId, l.isPrivate)),
       ),
       privateAggregates: privateAggregates(lines, me.id).map(
         privateAggregateView,

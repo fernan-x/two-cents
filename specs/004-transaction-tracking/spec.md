@@ -220,7 +220,7 @@ A member imports a CSV export from their bank (personal or joint account). The a
 
 - **FR-007**: A persistent "+" control MUST be reachable from every main screen of the app for Owners, Admins and Members, and MUST open the quick-add sheet with the amount keypad focused.
 - **FR-008**: Quick add MUST collect amount, then label, then line, with date defaulting to today, payer to the current member, and every other field defaulted, so that a transaction can be saved after entering only amount, label and line.
-- **FR-009**: The line picker MUST show at most 6 lines of the transaction's month, ordered by the current member's usage count over the last 90 days, plus "No line" and access to all lines; lines the member cannot use (others' personal lines) MUST NOT be offered.
+- **FR-009**: The line picker MUST show at most 6 lines of the transaction's month, ordered by the current member's usage count over the last 90 days, plus "No line" and access to all lines; lines the member cannot use (others' personal lines) MUST NOT be offered. *(Replaced by spec 008: other people's lines are offered under "all lines" only, last and with their name.)*
 - **FR-010**: Saving MUST give a haptic and visual confirmation and MUST NOT wait for the network.
 
 **Line suggestion**
@@ -239,7 +239,7 @@ A member imports a CSV export from their bank (personal or joint account). The a
 **List, edit, delete**
 
 - **FR-017**: Users MUST be able to list a month's transactions newest first, grouped by day, with the total of the listed items, filtered by member involved, payer, line, group, planned/unplanned and "waiting to sync", and searched by label.
-- **FR-018**: Owners, Admins and Members MUST be able to edit and delete transactions, except that transactions linked to a member's personal line MUST be editable only by that member. Viewers MUST only read.
+- **FR-018**: Owners, Admins and Members MUST be able to edit and delete transactions, except that transactions linked to a member's personal line MUST be editable only by that member. Viewers MUST only read. *(Replaced by spec 008: everyone who can edit changes everyone's, private lines excepted.)*
 - **FR-019**: Deleting a transaction MUST ask for confirmation and offer undo for 10 seconds.
 - **FR-020**: Every creation, edit and deletion of a transaction, settlement or recurring rule MUST be recorded with who, when, and old and new values (constitution Principle I), and shown in the month's change history like spec 003 FR-035, with private-line items shown as "{member} changed a private transaction".
 - **FR-021**: Changes MUST appear on other members' screens within 5 seconds when both are online, and concurrent edits to the same transaction MUST follow spec 003 FR-034 (no silent overwrite).

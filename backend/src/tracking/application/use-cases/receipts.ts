@@ -18,7 +18,7 @@ import {
   TRANSACTION_REPOSITORY,
   type TransactionRepository,
 } from '../../domain/ports/repositories';
-import { hiddenFrom, personalOwner } from '../services/tracking-views';
+import { hiddenFrom, mayEditTxn } from '../services/tracking-views';
 import { TxnWriter } from '../services/txn-writer';
 
 const JPEG_MAGIC = [0xff, 0xd8, 0xff];
@@ -59,8 +59,7 @@ export class Receipts {
     const { month } = await this.locate(budgetId, txnId);
     return this.writer.run(auth, budgetId, month.periodStart, async (ctx) => {
       const txn = (await this.txns.findById(txnId))!;
-      const owner = personalOwner(txn, ctx.lines);
-      if (owner !== null && owner !== ctx.me.id)
+      if (!mayEditTxn(ctx, txn, ctx.lines))
         throw new DomainError('NOT_LINE_OWNER');
       const existing = await this.store.find(txnId, receiptId);
       if (existing) {
@@ -119,8 +118,7 @@ export class Receipts {
     const { month } = await this.locate(budgetId, txnId);
     await this.writer.run(auth, budgetId, month.periodStart, async (ctx) => {
       const txn = (await this.txns.findById(txnId))!;
-      const owner = personalOwner(txn, ctx.lines);
-      if (owner !== null && owner !== ctx.me.id)
+      if (!mayEditTxn(ctx, txn, ctx.lines))
         throw new DomainError('NOT_LINE_OWNER');
       if (!(await this.store.find(txnId, receiptId))) return;
       await this.store.delete(txnId, receiptId);

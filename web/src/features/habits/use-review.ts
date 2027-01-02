@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LineView, MonthDetail } from '@two-cents/shared/contracts';
 import { addDays, reviewSummary, type ReviewSummary } from '@two-cents/shared/domain';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/auth/api-client';
 import { dashboardKeys } from '@/features/dashboard/query-keys';
 import { useDashboard } from '@/features/dashboard/use-dashboard';
 import { planningApi } from '@/features/planning/api';
+import { ownedLabel } from '@/features/planning/plan-sections';
 import { planningKeys } from '@/features/planning/query-keys';
 
 import { habitsApi } from './api';
@@ -44,6 +46,7 @@ const upcoming = (l: LineView, copied: boolean) => (copied ? (l.usualTotalMinor 
 
 /** Everything the review screen shows and does (spec 006 US2). */
 export function useReview(budgetId: string, monthStart: string) {
+  const { t } = useTranslation();
   const client = useQueryClient();
   const { data, month, rows, pending, error, refetch } = useDashboard(budgetId, monthStart);
   const d = data?.state === 'ready' ? data : null;
@@ -124,7 +127,7 @@ export function useReview(budgetId: string, monthStart: string) {
     const drifted = new Set(summary.drifted.map((x) => month.lines.find((l) => l.id === x.id)?.seriesId));
     lines = (copied ? month.lines : next.data!.month!.lines)
       .filter((l) => l.group !== 'one_off_shared' && !l.isPrivate && l.editable)
-      .map((l) => ({ seriesId: l.seriesId, label: l.label, baseMinor: upcoming(l, copied), drifted: drifted.has(l.seriesId) }))
+      .map((l) => ({ seriesId: l.seriesId, label: ownedLabel(t, month, l), baseMinor: upcoming(l, copied), drifted: drifted.has(l.seriesId) }))
       .sort((a, b) => Number(b.drifted) - Number(a.drifted));
     const offered = new Set(lines.map((l) => l.seriesId));
     adjustable = new Set(month.lines.filter((l) => offered.has(l.seriesId)).map((l) => l.id));

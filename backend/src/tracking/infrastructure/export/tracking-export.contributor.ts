@@ -65,7 +65,11 @@ export class TrackingExportContributor
       >(sql`
         SELECT id, label, amount_minor::text AS amount_minor, currency, day_of_month,
                coalesce(payer_membership_id::text, 'joint') AS payer, payment_method, active, starts_on::text AS starts_on
-        FROM recurring_txn_rule WHERE budget_id = ${m.budgetId}`);
+        FROM recurring_txn_rule r WHERE budget_id = ${m.budgetId} AND NOT coalesce((
+          SELECT bl.is_private AND bl.owner_membership_id <> ${m.membershipId}
+            FROM budget_line bl JOIN budget_month bm ON bm.id = bl.month_id
+           WHERE bl.budget_id = r.budget_id AND bl.series_id = r.series_id
+           ORDER BY bm.period_start DESC LIMIT 1), false)`);
       for (const r of rules.rows)
         out.sections.recurring_rules.push({ budgetName: m.budgetName, ...r });
 

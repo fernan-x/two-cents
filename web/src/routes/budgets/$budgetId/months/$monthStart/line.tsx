@@ -10,5 +10,6 @@ export default function Line() {
   const [params] = useSearchParams();
   const lineId = params.get('lineId');
   const group = (['personal', 'recurring_shared', 'one_off_shared'] as Group[]).find((g) => g === params.get('group'));
-  return <LinePanel key={lineId ?? `new-${group}`} {...plan} lineId={lineId} initialGroup={group} />;
+  const owner = params.get('owner') ?? undefined;
+  return <LinePanel key={lineId ?? `new-${group}-${owner}`} {...plan} lineId={lineId} initialGroup={group} initialOwner={owner} />;
 }

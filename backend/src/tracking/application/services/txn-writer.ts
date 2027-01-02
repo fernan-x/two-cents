@@ -9,6 +9,7 @@ import {
   type MonthContext,
   MonthWriter,
 } from '../../../planning/application/services/month-writer';
+import type { BudgetLine } from '../../../planning/domain/entities/budget-line';
 import type { BudgetMonth } from '../../../planning/domain/entities/budget-month';
 import {
   CHANGE_LOG,
@@ -130,11 +131,21 @@ export class TxnWriter {
     action: 'created' | 'updated' | 'deleted',
     before: Snapshot | null,
     after: Snapshot | null,
-    options: { month?: BudgetMonth; cause?: ChangeCause } = {},
+    options: {
+      month?: BudgetMonth;
+      cause?: ChangeCause;
+      /** What it was before, and the lines of the month it is now in: both may be private. */
+      from?: TxnRecord;
+      lines?: readonly BudgetLine[];
+    } = {},
   ): Promise<void> {
-    const privateLine = ctx.lines.find(
-      (l) => l.isPrivate && txn.parts.some((p) => p.lineId === l.id),
+    const lines = [...ctx.lines, ...(options.lines ?? [])];
+    const used = [...txn.parts, ...(options.from?.parts ?? [])].flatMap(
+      (p) => lines.find((l) => l.id === p.lineId) ?? [],
     );
+    const privateLine = used.find((l) => l.isPrivate);
+    const concerned =
+      privateLine ?? used.find((l) => l.ownerMembershipId !== null);
     const entry: ChangeRecord = {
       id: this.ids.next(),
       monthId: (options.month ?? ctx.month).id,
@@ -144,7 +155,7 @@ export class TxnWriter {
       entityId: txn.id,
       action,
       isPrivate: !!privateLine,
-      ownerMembershipId: privateLine?.ownerMembershipId ?? null,
+      ownerMembershipId: concerned?.ownerMembershipId ?? null,
       labelSnapshot: txn.label,
       changes: diff(before, after),
       monthStatus: (options.month ?? ctx.month).status,

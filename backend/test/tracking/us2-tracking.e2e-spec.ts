@@ -111,7 +111,7 @@ describe('US2 planned vs actual', () => {
     });
   });
 
-  it('pays a personal line as its owner by personal card, and refuses others', async () => {
+  it('pays a personal line as its owner by personal card, whoever asks, except private ones', async () => {
     const mine = await as(e2e, h.fabien).post(
       monthUrl(h, NOV, `/lines/${L.phoneF}/paid-as-planned`),
       { txnId: randomUUID() },
@@ -124,7 +124,13 @@ describe('US2 planned vs actual', () => {
       monthUrl(h, NOV, `/lines/${L.phoneF}/paid-as-planned`),
       { txnId: randomUUID() },
     );
-    expect(theirs.status).toBe(403);
+    expect(theirs.status).toBe(201);
+    expect(theirs.body.payer).toEqual({ kind: 'member', membershipId: h.f });
+    const hidden = await as(e2e, h.fabien).post(
+      monthUrl(h, NOV, `/lines/${L.psy}/paid-as-planned`),
+      { txnId: randomUUID() },
+    );
+    expect(hidden.status).toBe(403);
   });
 
   it('shows sub-item spending in the envelope', async () => {

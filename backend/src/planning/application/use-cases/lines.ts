@@ -34,6 +34,7 @@ import { lineView } from '../services/month-detail-view';
 import { type MonthContext, MonthWriter } from '../services/month-writer';
 import { toPlanIncomes } from '../services/plan-mapping';
 import { PlanningHooks } from '../services/planning-hooks';
+import { mayEdit } from '../services/ownership';
 import { PropagateRecurring } from '../services/propagate-recurring';
 
 type CreateInput = Omit<
@@ -159,7 +160,17 @@ function findLine(ctx: MonthContext, lineId: string): BudgetLine {
 }
 
 function assertCanEdit(ctx: MonthContext, line: BudgetLine): void {
-  if (line.group === 'personal' && line.ownerMembershipId !== ctx.me.id)
+  if (!mayEdit(ctx, line.ownerMembershipId, line.isPrivate))
+    throw new DomainError('NOT_LINE_OWNER');
+}
+
+/** Whose personal line this becomes, and whether private: only for oneself (008 FR-014). */
+function assertOwner(
+  ctx: MonthContext,
+  owner: string,
+  isPrivate: boolean,
+): void {
+  if (!mayEdit(ctx, owner) || (isPrivate && owner !== ctx.me.id))
     throw new DomainError('NOT_LINE_OWNER');
 }
 
@@ -220,10 +231,11 @@ export class Lines {
       async (ctx) => {
         const personal = input.group === 'personal';
         const owner = personal ? (input.ownerMembershipId ?? ctx.me.id) : null;
-        if (personal && owner !== ctx.me.id)
-          throw new DomainError('NOT_LINE_OWNER');
-        if (personal && !ctx.members.some((m) => m.id === owner))
-          throw new DomainError('INVALID_MONTH');
+        if (owner !== null) {
+          if (!ctx.members.some((m) => m.id === owner))
+            throw new DomainError('INVALID_MONTH');
+          assertOwner(ctx, owner, input.isPrivate);
+        }
         if (!personal && input.isPrivate)
           throw invalid('isPrivate', 'personal lines only');
         await this.assertCategory(budgetId, input.categoryId);
@@ -293,13 +305,19 @@ export class Lines {
         const group = input.group ?? line.group;
         const personal = group === 'personal';
         const owner = personal
-          ? (input.ownerMembershipId ?? line.ownerMembershipId ?? ctx.me.id)
+          ? (line.ownerMembershipId ?? input.ownerMembershipId ?? ctx.me.id)
           : null;
-        if (personal && owner !== ctx.me.id)
+        // A personal line never moves from one person to another (008 FR-009).
+        if (
+          owner &&
+          input.ownerMembershipId &&
+          input.ownerMembershipId !== owner
+        )
           throw new DomainError('NOT_LINE_OWNER');
         const isPrivate = personal
           ? (input.isPrivate ?? line.isPrivate)
           : false;
+        if (owner !== null) assertOwner(ctx, owner, isPrivate);
         if (!personal && input.isPrivate)
           throw invalid('isPrivate', 'personal lines only');
         if (input.categoryId !== undefined)
@@ -452,22 +470,30 @@ export class Lines {
           input.group === 'personal'
             ? (input.ownerMembershipId ?? ctx.me.id)
             : null;
-        if (input.group === 'personal' && owner !== ctx.me.id)
-          throw new DomainError('NOT_LINE_OWNER');
-        const section = ctx.lines.filter(
-          (l) => l.group === input.group && l.ownerMembershipId === owner,
+        if (!mayEdit(ctx, owner)) throw new DomainError('NOT_LINE_OWNER');
+        const all = ctx.lines
+          .filter(
+            (l) => l.group === input.group && l.ownerMembershipId === owner,
+          )
+          .sort((a, b) => a.position - b.position);
+        // Lines hidden from the caller keep their place, and are never mentioned (008 R4).
+        const section = all.filter(
+          (l) => !l.isPrivate || l.ownerMembershipId === ctx.me.id,
         );
+        const places =
+          section.length === all.length
+            ? section.map((_, i) => i)
+            : section.map((l) => l.position);
         const ids = new Set(section.map((l) => l.id));
         if (
           ids.size !== input.lineIds.length ||
           !input.lineIds.every((id) => ids.has(id))
         )
           throw new DomainError('STALE_STATE', {
-            current: section
-              .sort((a, b) => a.position - b.position)
-              .map((l) => l.id),
+            current: section.map((l) => l.id),
           });
-        for (const [position, id] of input.lineIds.entries()) {
+        for (const [index, id] of input.lineIds.entries()) {
+          const position = places[index];
           const line = section.find((l) => l.id === id)!;
           if (line.position === position) continue;
           line.update({ position }, ctx.me.id, ctx.now);

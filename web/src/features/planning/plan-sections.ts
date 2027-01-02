@@ -3,6 +3,9 @@ import type { TFunction } from 'i18next';
 
 import type { LineDraft } from './use-live-summary';
 
+/** Query of the form that adds a line to a section. */
+export const addQuery = (section: PlanSection) => `group=${section.group}${section.owner ? `&owner=${section.owner}` : ''}`;
+
 /** One group of lines of the plan: a member's own (DI), or a shared one (DCR, DCE). */
 export interface PlanSection {
   key: string;
@@ -19,9 +22,25 @@ export interface PlanSection {
 export const memberName = (t: TFunction, detail: MonthDetail, id: string): string =>
   detail.members.find((m) => m.membershipId === id)?.displayName ?? t('budgets.anonymousFormerMember');
 
-/** Other members' personal lines are never offered for an expense (spec 004 FR-009); also true offline, when no line can be edited. */
+/** Lines an expense may use: all those shown, except a former member's (spec 008 FR-010). Also true offline, when no line can be edited. */
 export const isUsable = (detail: MonthDetail, line: LineView): boolean =>
-  line.group !== 'personal' || detail.members.some((m) => m.isMe && m.membershipId === line.ownerMembershipId);
+  line.group !== 'personal' || detail.members.some((m) => !m.formerMember && m.membershipId === line.ownerMembershipId);
+
+/** The name of the person concerned when it is not me: shown wherever their item is changed (spec 008 FR-015). */
+export const otherName = (t: TFunction, detail: MonthDetail, owner: string | null | undefined): string | null =>
+  !owner || detail.members.some((m) => m.isMe && m.membershipId === owner) ? null : memberName(t, detail, owner);
+
+/** "Sport", or "Sport · Maëlle" for someone else's personal line. */
+export const ownedLabel = (t: TFunction, detail: MonthDetail, line: LineView): string => {
+  const name = otherName(t, detail, line.ownerMembershipId);
+  return name ? t('planning.ownedLabel', { label: line.label, name }) : line.label;
+};
+
+/** The lines an expense may use, other people's last. */
+export const usableLines = (detail: MonthDetail): LineView[] => {
+  const rank = (l: LineView) => (l.ownerMembershipId && !detail.members.some((m) => m.isMe && m.membershipId === l.ownerMembershipId) ? 1 : 0);
+  return detail.lines.filter((l) => isUsable(detail, l)).sort((a, b) => rank(a) - rank(b));
+};
 
 /** The plan in the order of the phone app. `draft`: the amounts being typed replace the saved ones. */
 export function planSections(t: TFunction, detail: MonthDetail, draft: LineDraft | null = null): PlanSection[] {
@@ -40,7 +59,7 @@ export function planSections(t: TFunction, detail: MonthDetail, draft: LineDraft
       owner: m.membershipId,
       lines: of('personal', m.membershipId),
       hidden: detail.privateAggregates.find((p) => p.membershipId === m.membershipId),
-      canAdd: detail.can.editShared && m.isMe,
+      canAdd: detail.can.editShared && !m.formerMember,
     })),
     ...(['recurring_shared', 'one_off_shared'] as const).map((group) => ({
       key: group,

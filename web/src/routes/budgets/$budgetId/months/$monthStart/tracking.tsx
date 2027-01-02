@@ -17,7 +17,7 @@ import { dashboardKeys } from '@/features/dashboard/query-keys';
 import { monthTitle } from '@/features/planning/month-label';
 import { MonthUnavailable } from '@/features/planning/month-unavailable';
 import { useIsOnline } from '@/features/planning/online';
-import { isUsable, memberName } from '@/features/planning/plan-sections';
+import { isUsable, memberName, ownedLabel } from '@/features/planning/plan-sections';
 import { trackingApi } from '@/features/tracking/api';
 import { newId } from '@/features/tracking/ids';
 import { type PaidAsPlannedVars, recordChange } from '@/features/tracking/mutations';
@@ -54,7 +54,10 @@ export default function Tracking() {
 
   const { currency } = month;
   const page = `/budgets/${budgetId}/months/${monthStart}`;
-  const labelOf = (lineId: string) => month.lines.find((l) => l.id === lineId)?.label ?? '';
+  const labelOf = (lineId: string) => {
+    const line = month.lines.find((l) => l.id === lineId);
+    return line ? ownedLabel(t, month, line) : '';
+  };
   const nameOf = (id: string) => memberName(t, month, id);
   const canWrite = mayRecord && month.month.status !== 'closed';
   const writable = (lineId: string) => {

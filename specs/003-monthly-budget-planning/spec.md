@@ -200,7 +200,7 @@ A member imports the household's spreadsheet (one sheet per month) to bring thei
 **Incomes**
 
 - **FR-009**: Each member MUST be able to add, edit and delete their own income lines for a month, each with a label, an amount and a "counts toward the household budget" flag (on by default).
-- **FR-010**: Income lines MUST be visible to everyone in the budget (spec 002 FR-025a) and editable only by the member they belong to.
+- **FR-010**: Income lines MUST be visible to everyone in the budget (spec 002 FR-025a) and editable only by the member they belong to. *(Replaced by spec 008: everyone who can edit changes everyone's, private lines excepted.)*
 - **FR-011**: The spec 002 income prompt after joining MUST create the member's first income line in the current month.
 
 **Budget lines**
@@ -211,7 +211,7 @@ A member imports the household's spreadsheet (one sheet per month) to bring thei
 - **FR-015**: A budget line MAY be flagged as an envelope (tracked against actual transactions in feature 04) and MAY have sub-items, each with a label and an optional amount; the sum of sub-item amounts MUST NOT exceed the line's total.
 - **FR-016**: A Personal line MUST belong to exactly one member and hold only that member's amount.
 - **FR-017**: A shared line (Recurring or One-off) MUST hold one amount per contributing member of the month, and a split mode: custom amounts (default), equal, proportional to household-counted income, or one member pays everything (with the member chosen).
-- **FR-018**: A Personal line MUST be editable, movable and deletable only by its owner. Other people in the budget MUST see it read-only.
+- **FR-018**: A Personal line MUST be editable, movable and deletable only by its owner. Other people in the budget MUST see it read-only. *(Replaced by spec 008: everyone who can edit changes everyone's, private lines excepted.)*
 - **FR-019**: The owner of a Personal line MUST be able to mark it private. Others MUST NOT see a private line's label, amount, category, sub-items or history details; they MUST see one "Private" row per member with the summed amount of that member's private lines, included in that member's totals.
 - **FR-020**: For a shared line, the user MUST be able to enter either the total (shares computed from the split mode) or the per-member amounts (total computed). A line whose shares do not add up exactly to its total MUST NOT be saved, and the difference MUST be shown.
 - **FR-021**: Equal and proportional splits MUST be computed in whole cents with a deterministic, documented remainder rule (largest remainder, ties broken by member order) so that shares always add up exactly to the total.

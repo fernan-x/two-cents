@@ -105,7 +105,6 @@ describe('monthly review', () => {
 
   it('applies nothing when one adjustment is refused', async () => {
     for (const [bad, status] of [
-      [change('Forfait mobile', '1000'), 403], // Fabien's own line
       [change('Psy', '1000'), 404], // private, even for its owner
       [change('Maison', '1000'), 404], // one-off, not copied
       [change('Courses', '99999999999'), 400],
@@ -177,6 +176,26 @@ describe('monthly review', () => {
       (l: { label: string }) => l.label === 'Yoga',
     ).seriesId;
     expect((await post(await body([change('Yoga', '3500')]))).status).toBe(200);
+    expect((await amount('Yoga')).totalMinor).toBe('3500');
+  });
+
+  it("adjusts someone else's personal line, never a private one (spec 008)", async () => {
+    for (const [label, isPrivate] of [
+      ['Yoga', false],
+      ['Psy', true],
+    ] as const) {
+      const detail = await addLine(e2e, h, h.maelle, NOV, {
+        ...personal(h.m, label, '3000'),
+        isPrivate,
+      });
+      series[label] = detail.lines.find(
+        (l: { label: string }) => l.label === label,
+      ).seriesId;
+    }
+    const review = async (adjustment: object) =>
+      post(await body([adjustment], h.fabien), h.fabien);
+    expect((await review(change('Psy', '3500'))).status).toBe(404);
+    expect((await review(change('Yoga', '3500'))).status).toBe(200);
     expect((await amount('Yoga')).totalMinor).toBe('3500');
   });
 });

@@ -19,7 +19,7 @@ import { monthTitle } from '@/features/planning/month-label';
 import { MonthUnavailable } from '@/features/planning/month-unavailable';
 import { OfflineBanner } from '@/features/planning/offline-banner';
 import { PlanList } from '@/features/planning/plan-list';
-import { type PlanOutlet, type PlanSection, planSections } from '@/features/planning/plan-sections';
+import { otherName, type PlanOutlet, type PlanSection, planSections } from '@/features/planning/plan-sections';
 import { PlanTable } from '@/features/planning/plan-table';
 import { SummaryHeader } from '@/features/planning/summary-header';
 import { type LineDraft, useLiveSummary } from '@/features/planning/use-live-summary';
@@ -57,7 +57,7 @@ export default function MonthPlan() {
 
   const me = data.members.find((m) => m.isMe);
   const canEdit = data.can.editShared;
-  const mustConfirm = !!me && data.flags.incomesToConfirm.includes(me.membershipId) && canEdit;
+  const toConfirm = canEdit ? data.members.filter((m) => !m.formerMember && data.flags.incomesToConfirm.includes(m.membershipId)).sort((a, b) => Number(b.isMe) - Number(a.isMe)) : [];
   const toReview = new Set([...data.flags.linesNeedReview, ...reviewIds]);
   const needReview = status.error instanceof ApiError && status.error.code === 'LINES_NEED_REVIEW';
 
@@ -82,7 +82,7 @@ export default function MonthPlan() {
     detail: data,
     summary,
     sections: planSections(t, data, draft),
-    incomeAddress: me ? `${page}/income` : undefined,
+    incomeAddress: me || canEdit ? `${page}/income` : undefined,
     lineAddress: (query: string) => `${page}/line?${query}`,
     toReview,
     move: organizing && canEdit ? move : null,
@@ -121,7 +121,9 @@ export default function MonthPlan() {
 
         {desktop ? null : <SummaryHeader members={data.members} summary={summary} currency={data.currency} />}
         <ErrorBanner message={reorder.error ? errorMessage(t, reorder.error) : null} />
-        {mustConfirm ? <ConfirmIncomes budgetId={budgetId} monthStart={monthStart} /> : null}
+        {toConfirm.map((m) => (
+          <ConfirmIncomes key={m.membershipId} budgetId={budgetId} monthStart={monthStart} membershipId={m.membershipId} name={otherName(t, data, m.membershipId)} />
+        ))}
         <div role="status" className="empty:hidden">
           {toReview.size > 0 ? (
             <span className="flex items-center gap-2">

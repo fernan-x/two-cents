@@ -120,6 +120,7 @@ export class DrizzleRecurringRuleRepository implements RecurringRuleRepository {
       .select({
         group: budgetLines.group,
         ownerMembershipId: budgetLines.ownerMembershipId,
+        isPrivate: budgetLines.isPrivate,
         label: budgetLines.label,
       })
       .from(budgetLines)

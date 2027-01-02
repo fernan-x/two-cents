@@ -14,6 +14,7 @@ const change = (over: Partial<ChangeView>): ChangeView => ({
   action: 'updated',
   private: false,
   label: 'Courses',
+  owner: null,
   changes: [],
   ...over,
 });
@@ -50,6 +51,24 @@ describe('historySentence (FR-035)', () => {
       normalize(say(change({ entity: 'income', changes: [{ field: 'amountMinor', old: '200000', new: '210000' }] }))),
     ).toBe('Fabien a modifié son revenu de 2 000,00 € à 2 100,00 €');
     expect(say(change({ entity: 'income', action: 'confirmed' }))).toBe('Fabien a confirmé ses revenus');
+  });
+
+  it('names the person concerned when someone else made the change (spec 008 FR-016)', () => {
+    const owner = { membershipId: '00000000-0000-7000-8000-00000000000c', displayName: 'Maëlle', formerMember: false };
+    const amount = [{ field: 'amountMinor', old: '200000', new: '210000' }];
+    const income = (over: Partial<ChangeView>) => normalize(say(change({ entity: 'income', owner, label: null, ...over })));
+    expect(income({ changes: amount })).toBe('Fabien a modifié un revenu pour Maëlle, de 2 000,00 € à 2 100,00 €');
+    expect(income({ action: 'created', changes: amount })).toBe('Fabien a ajouté un revenu de 2 100,00 € pour Maëlle');
+    expect(income({ action: 'deleted' })).toBe('Fabien a supprimé un revenu pour Maëlle');
+    expect(income({ action: 'confirmed' })).toBe('Fabien a confirmé les revenus pour Maëlle');
+    expect(income({ label: 'Prime' })).toBe('Fabien a modifié le revenu Prime pour Maëlle');
+    expect(say(change({ owner, label: 'Sport', action: 'deleted' }))).toBe('Fabien a supprimé Sport · Maëlle');
+    expect(say(change({ owner, label: 'Sport', entity: 'transaction' }))).toBe('Fabien a modifié Sport · Maëlle');
+    expect(say(change({ owner, label: 'Sport', entity: 'recurring_rule' }))).toBe('Fabien a modifié la dépense récurrente Sport · Maëlle');
+    expect(say(change({ owner, entity: 'order', action: 'reordered', label: 'personal' }))).toBe('Fabien a réorganisé les lignes pour Maëlle');
+    // Their own: as before.
+    expect(say(change({ owner: FABIEN, label: 'Sport' }))).toBe('Fabien a modifié Sport');
+    expect(income({ owner: FABIEN, action: 'confirmed' })).toBe('Fabien a confirmé ses revenus');
   });
 
   it('describes the transfer to the joint account (spec 005 US4)', () => {

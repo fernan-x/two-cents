@@ -15,10 +15,12 @@ async function addresses(h: Household): Promise<Record<string, string[]>> {
   const { members } = await get<MembersResponse>('/members');
   const { transactions } = await get<MonthTransactionsView>(`/months/${NOV}/transactions`);
   await call(h.fabien, 'POST', `/v1/budgets/${h.budgetId}/goals`, { name: 'Vacances', targetMinor: '200000', startingMinor: '50000' });
+  // Someone else's, which every editor may change (spec 008).
+  const sport = lines.find((l) => l.ownerMembershipId === h.m)!.id;
   const courses = lines.find((l) => l.label === 'Courses')!.id;
   const spent = encodeURIComponent('{"type":"spent"}');
   return {
-    month: [root, `${root}/breakdown?figure=${spent}`, `${root}/menu`, `${root}/months`, month, `${month}/line?lineId=${courses}`, `${month}/income`, `${month}/history`, `${root}/months/new`, `${month}/tracking`, `${month}/envelope/${courses}`, `${month}/review`],
+    month: [root, `${root}/breakdown?figure=${spent}`, `${root}/menu`, `${root}/months`, month, `${month}/line?lineId=${courses}`, `${month}/line?lineId=${sport}`, `${month}/line?group=personal&owner=${h.m}`, `${month}/income`, `${month}/history`, `${root}/months/new`, `${month}/tracking`, `${month}/envelope/${courses}`, `${month}/review`],
     transactions: [`${root}?add=1`, `${root}/transactions/pending`, `${month}/transactions`, `${root}/transactions/${transactions[0].id}`, `${root}/transactions/import`, `${root}/recurring`, `${root}/recurring/edit`, `${root}/months/import`, `${root}/months/categories`, `${root}/months/templates`, `${root}/share?month=${NOV}`, `${root}/income`],
     household: [`${root}/goals`, `${root}/goals/edit`, `${root}/goals/history`, `${root}/mascot`, `${root}/members`, `${root}/members/${members[0].membershipId}`, `${root}/members/history`, `${root}/members/invite`, `${root}/settings`, `${root}/settings/delete`],
     account: ['/settings', '/settings/sessions', '/settings/profile', '/settings/export', '/settings/delete-account', '/budgets/new', '/budgets/picker', '/onboarding/choose', '/onboarding/join-code', '/i/ABCD2345', '/nothing-here'],

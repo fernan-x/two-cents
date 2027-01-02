@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 
 import { LineTitle, MoveButtons } from './line-parts';
 import { OverrunBadge } from './overrun-badge';
-import { memberName, type PlanViewProps } from './plan-sections';
+import { addQuery, memberName, type PlanViewProps } from './plan-sections';
 import { formatRate } from './summary-header';
 
 const NAME = 'sticky left-0 z-10 w-[40%] min-w-44 max-w-72 border-t bg-background-element px-3 text-left font-normal';
@@ -108,7 +108,7 @@ export function PlanTable({ detail, summary, sections, incomeAddress, lineAddres
                   <span className="flex min-h-11 flex-col items-start justify-center">
                     <Text type="smallBold">{section.title}</Text>
                     {section.canAdd && !move ? (
-                      <PanelLink to={lineAddress(`group=${section.group}`)} aria-label={t('planning.month.addIn', { group: section.title })} className={ACTION}>
+                      <PanelLink to={lineAddress(addQuery(section))} aria-label={t('planning.month.addIn', { group: section.title })} className={ACTION}>
                         {t('planning.month.add')}
                       </PanelLink>
                     ) : null}

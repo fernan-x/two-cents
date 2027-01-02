@@ -17,6 +17,7 @@ import { PhotoField } from './photo-field';
 export interface QuickAddMember {
   membershipId: string;
   displayName: string | null;
+  formerMember?: boolean;
 }
 export interface QuickAddResult {
   body: TransactionCreate;
@@ -106,7 +107,7 @@ export function QuickAddForm({
   const [subItemId, setSubItemId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [date, setDate] = useState(today);
-  const [payer, setPayer] = useState<Payer>({ kind: 'member', membershipId: me });
+  const [chosenPayer, setPayer] = useState<Payer | null>(null);
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [planned, setPlanned] = useState<boolean | null>(null);
   const [shared, setShared] = useState(false);
@@ -120,8 +121,11 @@ export function QuickAddForm({
   useEffect(() => onTyping?.(typing), [typing, onTyping]);
 
   const amount = readKeypad(text, currency, refund);
-  // Other members' personal lines are never offered (FR-009).
+  // Mine and the shared ones are proposed and suggested. Other people's come last, when all are asked
+  // for: typing "Sport" must never put my expense on someone else's line (spec 008 FR-012).
   const usable = useMemo(() => lines.filter((l) => l.group !== 'personal' || l.ownerMembershipId === me), [lines, me]);
+  const ownerOf = (l: LineView) => members.find((m) => m.membershipId === l.ownerMembershipId && !m.formerMember);
+  const all = [...usable, ...lines.filter((l) => !usable.includes(l) && ownerOf(l))];
   const refs = useMemo(() => usable.map((l) => ({ id: l.id, seriesId: l.seriesId, group: l.group, ownerMembershipId: l.ownerMembershipId })), [usable]);
   const suggested = useMemo(() => (hints ? suggestLine(label, hints.labels, refs) : null), [hints, label, refs]);
   const selectedLineId = lineTouched ? lineId : suggested;
@@ -129,7 +133,9 @@ export function QuickAddForm({
     const top = mostUsedLines(hints?.mostUsed ?? [], refs, me);
     return suggested && !top.includes(suggested) ? [suggested, ...top.slice(0, 5)] : top;
   }, [hints, refs, me, suggested]);
-  const line = usable.find((l) => l.id === selectedLineId) ?? null;
+  const line = all.find((l) => l.id === selectedLineId) ?? null;
+  // Whose line it is pays, until someone is chosen (spec 008 FR-011).
+  const payer: Payer = chosenPayer ?? { kind: 'member', membershipId: line?.ownerMembershipId ?? me };
   const effectiveMethod = method && methodsFor(payer).includes(method) ? method : defaultMethod(payer, hints?.lastMethodByPayer ?? []);
   const canSave = amount.minor !== null && label.trim().length > 0;
 
@@ -169,6 +175,12 @@ export function QuickAddForm({
   };
 
   const nameOf = (m: QuickAddMember) => m.displayName ?? t('planning.history.someone');
+  const nameOfLine = (id: string) => {
+    const l = all.find((x) => x.id === id);
+    if (!l) return '';
+    const owner = l.ownerMembershipId && l.ownerMembershipId !== me ? ownerOf(l) : undefined;
+    return owner ? t('planning.ownedLabel', { label: l.label, name: nameOf(owner) }) : l.label;
+  };
   return (
     <form ref={form} noValidate onSubmit={onSubmit(submit)} className="flex flex-col gap-4">
       {step === 'amount' ? (
@@ -189,17 +201,17 @@ export function QuickAddForm({
           <TextField label={t('tracking.quickAdd.label')} placeholder={t('tracking.quickAdd.labelPlaceholder')} value={label} onChangeText={setLabel} maxLength={60} autoComplete="off" enterKeyHint="done" />
 
           <ChipRow title={t('tracking.quickAdd.line')}>
-            {(showAll ? usable.map((l) => l.id) : chipIds).map((id) => (
+            {(showAll ? all.map((l) => l.id) : chipIds).map((id) => (
               <Chip
                 key={id}
-                label={usable.find((l) => l.id === id)?.label ?? ''}
+                label={nameOfLine(id)}
                 badge={id === suggested ? t('tracking.quickAdd.suggested') : undefined}
                 selected={selectedLineId === id}
                 onClick={() => chooseLine(id)}
               />
             ))}
             <Chip label={t('tracking.quickAdd.noLine')} selected={selectedLineId === null} onClick={() => chooseLine(null)} />
-            {!showAll && chipIds.length < usable.length ? <Chip label={t('tracking.quickAdd.allLines')} onClick={() => setShowAll(true)} /> : null}
+            {!showAll && chipIds.length < all.length ? <Chip label={t('tracking.quickAdd.allLines')} onClick={() => setShowAll(true)} /> : null}
           </ChipRow>
 
           {line && line.subItems.length > 0 ? (

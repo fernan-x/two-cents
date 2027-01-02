@@ -57,7 +57,7 @@ export default function TransactionsImport() {
     if (read.length > MAX_ROWS) return setProblem(t('web.tooManyRows', { max: MAX_ROWS }));
     csvImportStore.budgetId = budgetId;
     csvImportStore.account = account;
-    csvImportStore.review = buildReviewRows(read, { payerKey: account === 'joint' ? 'joint' : `member:${me}`, lines, hints, newId: () => newId() });
+    csvImportStore.review = buildReviewRows(read, { payerKey: account === 'joint' ? 'joint' : `member:${me}`, me, lines, hints, newId: () => newId() });
     void navigate(`/budgets/${budgetId}/transactions/import/review`);
   };
   const take = async (chosen: File) => {

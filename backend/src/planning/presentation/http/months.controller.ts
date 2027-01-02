@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import {
   ChangeStatusRequest,
+  ConfirmIncomesRequest,
   CreateIncomeRequest,
   type HistoryResponse,
   type ListMonthsResponse,
@@ -222,7 +223,7 @@ export class MonthsController {
     return detail;
   }
 
-  /** Declared before `incomes/:incomeId`. US2: confirms the caller's pre-filled incomes (FR-006). */
+  /** Declared before `incomes/:incomeId`. US2: confirms one person's pre-filled incomes (FR-006). */
   @Post(':monthStart/incomes/confirm')
   @HttpCode(200)
   @RequirePermission('income.write.own')
@@ -230,8 +231,9 @@ export class MonthsController {
     @CurrentAuth() auth: AuthContext,
     @BudgetId() budgetId: string,
     @Param('monthStart', MonthStart) monthStart: string,
+    @ZodBody(ConfirmIncomesRequest) body: z.infer<typeof ConfirmIncomesRequest>,
   ): Promise<MonthDetail> {
-    return this.incomes.confirm(auth, budgetId, monthStart);
+    return this.incomes.confirm(auth, budgetId, monthStart, body.membershipId);
   }
 
   @Patch(':monthStart/incomes/:incomeId')
