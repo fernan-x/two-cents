@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { brotliCompressSync } from 'node:zlib';
 import { serveWebApp } from '../../src/shared-kernel/infrastructure/http/web-app';
 import { createE2eApp, type E2eApp } from '../support/e2e-app';
 
@@ -15,6 +16,11 @@ describe('serving the web app', () => {
     writeFileSync(join(dist, 'sw.js'), '// worker');
     writeFileSync(join(dist, 'manifest.webmanifest'), '{}');
     writeFileSync(join(dist, 'assets', 'index-abc123.js'), '// code');
+    writeFileSync(join(dist, 'assets', 'big-abc123.js'), '// big');
+    writeFileSync(
+      join(dist, 'assets', 'big-abc123.js.br'),
+      brotliCompressSync('// big'),
+    );
     process.env.WEB_DIST_DIR = dist;
     e2e = await createE2eApp();
   });
@@ -50,6 +56,28 @@ describe('serving the web app', () => {
     const manifest = await get('/manifest.webmanifest');
     expect(manifest.headers['cache-control']).toBe('no-cache');
     expect(manifest.headers['content-type']).toMatch(/manifest\+json/);
+  });
+
+  it('sends the compressed copy of a script to browsers that accept it', async () => {
+    const ask = (encodings: string) =>
+      get('/assets/big-abc123.js?v=1').set('Accept-Encoding', encodings);
+    const small = await ask('gzip, br');
+    expect(small.headers['content-encoding']).toBe('br');
+    expect(small.text).toBe('// big');
+    const plain = await ask('gzip');
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    expect(plain.text).toBe('// big');
+    for (const { headers } of [small, plain]) {
+      expect(headers['content-type']).toMatch(/javascript/);
+      expect(headers['cache-control']).toContain('immutable');
+      expect(headers['vary']).toMatch(/Accept-Encoding/i);
+      expect(headers['content-security-policy']).toBeDefined();
+    }
+    const api = await e2e
+      .client()
+      .get('/v1/me')
+      .set('Accept-Encoding', 'gzip, br');
+    expect(api.headers['content-encoding']).toBeUndefined();
   });
 
   it('a file of an older version is missing, not the page', async () => {

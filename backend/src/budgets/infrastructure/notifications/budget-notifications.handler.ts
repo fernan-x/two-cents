@@ -164,7 +164,7 @@ export class BudgetNotificationsHandler {
       const to = await this.devices.targetsForUsers(userIds);
       if (to.length > 0) await this.push.send([{ to, ...message }]);
     } catch (error) {
-      this.logger.warn({ err: (error as Error).message }, 'push not delivered');
+      this.logger.warn({ err: error }, 'push not delivered');
     }
   }
 }

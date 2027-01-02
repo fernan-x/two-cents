@@ -44,6 +44,19 @@ export function serveWebApp(app: NestExpressApplication, folder: string): void {
     }
     next();
   });
+  // The compressed copy made by the build. Never for the API: with its secrets, sizes would tell.
+  app.use('/assets', (req: Request, res: Response, next: NextFunction) => {
+    const type = /^\/[\w.-]+\.(js|css)$/.exec(req.path)?.[1];
+    if (!type || !existsSync(join(dist, 'assets', `${req.path}.br`)))
+      return next();
+    res.vary('Accept-Encoding');
+    if (req.acceptsEncodings('br')) {
+      res.type(type);
+      res.setHeader('Content-Encoding', 'br');
+      req.url = `${req.path}.br`;
+    }
+    next();
+  });
   app.useStaticAssets(dist, {
     index: false,
     redirect: false,

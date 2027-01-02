@@ -1,15 +1,38 @@
 import { Writable } from 'node:stream';
+import { createECDH, randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
+import { PARAMS_PROVIDER_TOKEN } from 'nestjs-pino';
 import pino from 'pino';
-import { REDACTED_PATHS } from '../src/shared-kernel/infrastructure/logging/logger.module';
+import {
+  loggedError,
+  REDACTED_PATHS,
+  requestLog,
+} from '../src/shared-kernel/infrastructure/logging/logger.module';
 import { createE2eApp, device, type E2eApp } from './support/e2e-app';
 import { appleToken, fakeProviders } from './support/fake-providers';
+import { createMonth, seedHousehold } from './support/planning';
+import { NOV, putTxn, txnBody } from './support/tracking';
+import { as } from './support/users';
 
+/** Everything the server logs. The logger is made once per process, so every test here shares it. */
+const logged: string[] = [];
+const logStream = new Writable({
+  write: (chunk, _enc, done) => (logged.push(String(chunk)), done()),
+});
 let e2e: E2eApp;
 beforeAll(async () => {
-  e2e = await createE2eApp(fakeProviders().overrides);
+  e2e = await createE2eApp([
+    ...fakeProviders().overrides,
+    {
+      provide: PARAMS_PROVIDER_TOKEN,
+      useValue: { pinoHttp: [requestLog('debug'), logStream] },
+    },
+  ]);
 });
-beforeEach(() => e2e.reset());
+beforeEach(async () => {
+  await e2e.reset();
+  logged.length = 0;
+});
 afterAll(() => e2e.close());
 
 const flush = () => new Promise((r) => setTimeout(r, 50));
@@ -157,5 +180,118 @@ describe('Privacy (SC-002, Principle III)', () => {
       'r1"',
     ])
       expect(output).not.toContain(secret);
+  });
+});
+
+describe('What the server writes in its log (spec 007)', () => {
+  /** Nothing of `secrets` in the log, which did record `address`. */
+  const expectSilent = async (
+    address: string,
+    secrets: Record<string, string>,
+  ) => {
+    await flush();
+    const output = logged.join('');
+    expect(output).toContain(address);
+    const leaked = Object.keys(secrets).filter((name) => {
+      expect(secrets[name].length).toBeGreaterThan(3);
+      return output.includes(secrets[name]);
+    });
+    expect(leaked).toEqual([]);
+  };
+  const subscription = () => {
+    const ecdh = createECDH('prime256v1');
+    ecdh.generateKeys();
+    return {
+      endpoint: `https://fcm.googleapis.com/fcm/send/${randomBytes(12).toString('hex')}`,
+      keys: {
+        p256dh: ecdh.getPublicKey().toString('base64url'),
+        auth: randomBytes(16).toString('base64url'),
+      },
+    };
+  };
+
+  it('has no cookie and no token of a browser session', async () => {
+    const web = (path: string, body: object, cookie = '') =>
+      e2e
+        .client()
+        .post(path)
+        .set('X-Two-Cents-Client', 'web')
+        .set('Origin', 'https://web.test')
+        .set('Cookie', cookie)
+        .send(body);
+    const cookieOf = (res: { headers: Record<string, unknown> }) =>
+      (res.headers['set-cookie'] as string[])[0].split(';')[0];
+    const signUp = await web('/v1/auth/signup', {
+      email: 'maelle@example.com',
+      password,
+      firstName: 'Maëlle',
+      locale: 'fr',
+      device: { deviceName: 'Safari', platform: 'web' },
+    });
+    const first = cookieOf(signUp);
+    const refreshed = await web('/v1/auth/web/refresh', {}, first);
+    expect(refreshed.status).toBe(200);
+    await expectSilent('/v1/auth/web/refresh', {
+      firstCookie: first.split('=')[1],
+      secondCookie: cookieOf(refreshed).split('=')[1],
+      firstAccess: signUp.body.tokens.accessToken,
+      secondAccess: refreshed.body.tokens.accessToken,
+      email: 'maelle@example.com',
+      password,
+    });
+  });
+
+  it('has no address or key of a browser that gets notifications, even when saving fails', async () => {
+    const h = await seedHousehold(e2e);
+    const s = subscription();
+    const body = { ...s, timeZone: 'Europe/Paris' };
+    const put = () => as(e2e, h.maelle).put('/v1/me/push-devices/web', body);
+    expect((await put()).status).toBeLessThan(300);
+    await e2e.db.execute(
+      sql`ALTER TABLE push_device RENAME TO push_device_away`,
+    );
+    try {
+      expect((await put()).status).toBe(500);
+    } finally {
+      await e2e.db.execute(
+        sql`ALTER TABLE push_device_away RENAME TO push_device`,
+      );
+    }
+    await expectSilent('/v1/me/push-devices/web', {
+      endpoint: s.endpoint,
+      p256dh: s.keys.p256dh,
+      auth: s.keys.auth,
+    });
+  });
+
+  it('has no amount and no label, even when saving fails', async () => {
+    const h = await seedHousehold(e2e);
+    await createMonth(e2e, h, NOV);
+    const body = txnBody({ label: 'Bijou secret', amountMinor: '98765432' });
+    await e2e.db.execute(
+      sql`ALTER TABLE txn ADD CONSTRAINT forced CHECK (label <> 'Bijou secret') NOT VALID`,
+    );
+    try {
+      const { res } = await putTxn(e2e, h, h.maelle, body);
+      expect(res.status).toBe(500);
+      expect(JSON.stringify(res.body)).not.toContain('Bijou');
+    } finally {
+      await e2e.db.execute(sql`ALTER TABLE txn DROP CONSTRAINT forced`);
+    }
+    await expectSilent('/transactions/', {
+      label: 'Bijou secret',
+      amount: '98765432',
+    });
+    // Still enough to find the fault.
+    expect(logged.join('')).toMatch(/forced|23514/);
+  });
+
+  it('has no address quoted by a mail server', () => {
+    const refused = new Error('550 <maelle@example.com>: no such user');
+    expect(loggedError(refused)).toMatchObject({
+      type: 'Error',
+      message: '550 <[redacted]>: no such user',
+    });
+    expect(JSON.stringify(loggedError(refused))).not.toContain('maelle');
   });
 });
