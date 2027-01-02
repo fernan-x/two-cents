@@ -1,3 +1,4 @@
+import { strFromU8, unzipSync } from 'fflate';
 import { Writable } from 'node:stream';
 import { createECDH, randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
@@ -10,8 +11,14 @@ import {
 } from '../src/shared-kernel/infrastructure/logging/logger.module';
 import { createE2eApp, device, type E2eApp } from './support/e2e-app';
 import { appleToken, fakeProviders } from './support/fake-providers';
-import { createMonth, seedHousehold } from './support/planning';
-import { NOV, putTxn, txnBody } from './support/tracking';
+import { createMonth, monthUrl, seedHousehold } from './support/planning';
+import {
+  NOV,
+  putTxn,
+  recordTxn,
+  seedNovemberLines,
+  txnBody,
+} from './support/tracking';
 import { as } from './support/users';
 
 /** Everything the server logs. The logger is made once per process, so every test here shares it. */
@@ -293,5 +300,115 @@ describe('What the server writes in its log (spec 007)', () => {
       message: '550 <[redacted]>: no such user',
     });
     expect(JSON.stringify(loggedError(refused))).not.toContain('maelle');
+  });
+});
+
+describe("Someone else's private line (spec 008 SC-003)", () => {
+  it('is nowhere in what another editor can read, be refused, export or find in the log', async () => {
+    const h = await seedHousehold(e2e);
+    const L = await seedNovemberLines(e2e, h);
+    const mine = as(e2e, h.maelle);
+    const root = `/v1/budgets/${h.budgetId}`;
+    const line = (
+      (await mine.get(monthUrl(h, NOV))).body.lines as {
+        id: string;
+        seriesId: string;
+        version: number;
+      }[]
+    ).find((l) => l.id === L.psy)!;
+    const renamed = await mine.patch(monthUrl(h, NOV, `/lines/${L.psy}`), {
+      expectedVersion: line.version,
+      label: 'Hypnotiseur',
+      scope: 'this_month_only',
+    });
+    expect(renamed.status).toBe(200);
+    const payer = { kind: 'member', membershipId: h.m };
+    const txn = await recordTxn(
+      e2e,
+      h,
+      h.maelle,
+      txnBody({
+        label: 'Consultation',
+        amountMinor: '7317',
+        payer,
+        parts: [{ lineId: L.psy, amountMinor: '7317' }],
+      }),
+    );
+    const rule = await mine.post(`${root}/recurring-transactions`, {
+      label: 'Abonnement discret',
+      amountMinor: '8429',
+      dayOfMonth: 20,
+      payer,
+      paymentMethod: 'personal_card',
+      seriesId: line.seriesId,
+      startsOn: NOV,
+    });
+    expect(rule.status).toBe(201);
+    const secrets = ['Hypnotiseur', 'Consultation', 'Abonnement', '8429'];
+
+    const theirs = as(e2e, h.fabien);
+    const leaks = (text: string) => secrets.filter((s) => text.includes(s));
+    const addresses = [
+      monthUrl(h, NOV),
+      monthUrl(h, NOV, '/tracking'),
+      monthUrl(h, NOV, '/transactions'),
+      monthUrl(h, NOV, '/dashboard'),
+      monthUrl(h, NOV, '/history?all=true'),
+      `${root}/recurring-transactions`,
+      `${root}/transaction-hints`,
+    ];
+    // Maëlle reads each of them, or the check below would prove nothing.
+    const own = await Promise.all(addresses.map((a) => mine.get(a)));
+    expect(leaks(JSON.stringify(own.map((r) => r.body)))).toEqual(secrets);
+    for (const address of addresses) {
+      const res = await theirs.get(address);
+      expect({ address, status: res.status }).toEqual({ address, status: 200 });
+      expect({ address, leaks: leaks(JSON.stringify(res.body)) }).toEqual({
+        address,
+        leaks: [],
+      });
+    }
+
+    // Refusals do not show the current state either, whatever the version.
+    const txnId = txn.id;
+    for (const expectedVersion of [1, 99]) {
+      const query = `?expectedVersion=${expectedVersion}`;
+      const refusals = [
+        await theirs.patch(monthUrl(h, NOV, `/lines/${L.psy}`), {
+          expectedVersion,
+          label: 'x',
+        }),
+        await theirs.delete(monthUrl(h, NOV, `/lines/${L.psy}`) + query),
+        await theirs.patch(`${root}/transactions/${txnId}`, {
+          expectedVersion,
+          label: 'x',
+        }),
+        await theirs.delete(`${root}/transactions/${txnId}${query}`),
+        await theirs.delete(
+          `${root}/recurring-transactions/${rule.body.id}${query}`,
+        ),
+      ];
+      for (const res of refusals) {
+        expect(res.status).toBeGreaterThanOrEqual(400);
+        expect(res.status).toBeLessThan(500);
+        expect(leaks(JSON.stringify(res.body))).toEqual([]);
+      }
+    }
+
+    const exported = await theirs
+      .get('/v1/me/export')
+      .buffer(true)
+      .parse((r, cb) => {
+        const chunks: Buffer[] = [];
+        r.on('data', (c: Buffer) => chunks.push(c));
+        r.on('end', () => cb(null, Buffer.concat(chunks)));
+      });
+    const files = Object.values(
+      unzipSync(new Uint8Array(exported.body as Buffer)),
+    ).map((f) => strFromU8(f));
+    expect(files.length).toBeGreaterThan(0);
+    expect(leaks(files.join('\n'))).toEqual([]);
+    await flush();
+    expect(leaks(logged.join('').replace(/"[\w-]{36}"/g, ''))).toEqual([]);
   });
 });

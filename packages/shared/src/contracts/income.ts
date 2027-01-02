@@ -9,6 +9,8 @@ export type PutIncomeRequest = z.infer<typeof PutIncomeRequest>;
 export const IncomeLabel = TrimmedText(1, 40);
 
 export const CreateIncomeRequest = z.object({
+  /** Spec 008: whose income. Absent = the caller. */
+  membershipId: z.uuid().optional(),
   label: IncomeLabel.optional(),
   amountMinor: AmountMinor,
   countsTowardHousehold: z.boolean().default(true),
@@ -16,6 +18,10 @@ export const CreateIncomeRequest = z.object({
   isMealVoucher: z.boolean().default(false),
 });
 export type CreateIncomeRequest = z.input<typeof CreateIncomeRequest>;
+
+/** Spec 008: whose incomes to confirm. No body, as older apps send, = the caller's. */
+export const ConfirmIncomesRequest = z.object({ membershipId: z.uuid().optional() }).default({});
+export type ConfirmIncomesRequest = z.input<typeof ConfirmIncomesRequest>;
 
 export const UpdateIncomeRequest = z.object({
   expectedVersion: z.number().int().min(1),

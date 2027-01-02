@@ -112,6 +112,7 @@ export interface RecurringRuleRepository {
   ): Promise<{
     group: 'personal' | 'recurring_shared' | 'one_off_shared';
     ownerMembershipId: string | null;
+    isPrivate: boolean;
     label: string;
   } | null>;
   findById(budgetId: string, id: string): Promise<RecurringRuleRecord | null>;

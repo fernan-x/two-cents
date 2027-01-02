@@ -154,6 +154,10 @@ function toView(
     id: r.id,
     at: r.createdAt.toISOString(),
     actor: r.actorMembershipId ? (refs.get(r.actorMembershipId) ?? null) : null,
+    owner:
+      !hidden && r.ownerMembershipId
+        ? (refs.get(r.ownerMembershipId) ?? null)
+        : null,
     cause: r.cause,
     entity: r.entity,
     action: r.action,

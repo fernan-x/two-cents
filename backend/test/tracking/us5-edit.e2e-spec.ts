@@ -169,29 +169,27 @@ describe('US5 edit and delete', () => {
         .status,
     ).toBe(204);
 
-    const phone = await recordTxn(
+    // A private line's spending stays with its owner; the rest is spec 008's (everyone-transactions).
+    const psy = await recordTxn(
       e2e,
       h,
-      h.fabien,
+      h.maelle,
       txnBody({
-        payer: { kind: 'member', membershipId: h.f },
-        parts: [{ lineId: L.phoneF, amountMinor: '4230' }],
+        payer: { kind: 'member', membershipId: h.m },
+        parts: [{ lineId: L.psy, amountMinor: '4230' }],
       }),
     );
     expect(
       (
-        await as(e2e, h.maelle).patch(txnUrl(h, phone.id), {
+        await as(e2e, h.fabien).patch(txnUrl(h, psy.id), {
           expectedVersion: 1,
           label: 'x',
         })
       ).status,
     ).toBe(403);
     expect(
-      (
-        await as(e2e, h.maelle).delete(
-          `${txnUrl(h, phone.id)}?expectedVersion=1`,
-        )
-      ).status,
+      (await as(e2e, h.fabien).delete(`${txnUrl(h, psy.id)}?expectedVersion=1`))
+        .status,
     ).toBe(403);
   });
 

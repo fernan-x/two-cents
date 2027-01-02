@@ -146,14 +146,19 @@ describe('US1 plan a month', () => {
     });
   });
 
-  it('only the owner writes a personal line or an income', async () => {
+  it('every editor writes personal lines and incomes, except private lines (spec 008)', async () => {
     await createMonth(e2e, h, NOV);
     const forOther = await as(e2e, h.maelle).post(
       monthUrl(h, NOV, '/lines'),
       personal(h.f, 'x', '100'),
     );
-    expect(forOther.status).toBe(403);
-    expect(forOther.body.error).toBe('NOT_LINE_OWNER');
+    expect(forOther.status).toBe(201);
+    const hidden = await as(e2e, h.maelle).post(monthUrl(h, NOV, '/lines'), {
+      ...personal(h.f, 'x', '100'),
+      isPrivate: true,
+    });
+    expect(hidden.status).toBe(403);
+    expect(hidden.body.error).toBe('NOT_LINE_OWNER');
 
     const detail = await addLine(
       e2e,
@@ -162,19 +167,19 @@ describe('US1 plan a month', () => {
       NOV,
       personal(h.f, 'Escalade', '5500'),
     );
-    const line = detail.lines[0];
+    const line = detail.lines[1];
     expect(line.editable).toBe(true);
     const mView = await as(e2e, h.maelle).get(monthUrl(h, NOV));
-    expect(mView.body.lines[0].editable).toBe(false);
+    expect(mView.body.lines[1].editable).toBe(true);
     const edit = await as(e2e, h.maelle).patch(
       monthUrl(h, NOV, `/lines/${line.id}`),
       {
         expectedVersion: line.version,
-        label: 'Hack',
+        label: 'Grimpe',
       },
     );
-    expect(edit.status).toBe(403);
-    expect(edit.body.error).toBe('NOT_LINE_OWNER');
+    expect(edit.status).toBe(200);
+    expect(edit.body.lines[1].label).toBe('Grimpe');
 
     const inc = await as(e2e, h.fabien).post(monthUrl(h, NOV, '/incomes'), {
       amountMinor: '299000',
@@ -187,8 +192,11 @@ describe('US1 plan a month', () => {
         amountMinor: '1',
       },
     );
-    expect(other.status).toBe(403);
-    expect(other.body.error).toBe('NOT_INCOME_OWNER');
+    expect(other.status).toBe(200);
+    expect(other.body.incomes[0]).toMatchObject({
+      amountMinor: '1',
+      membershipId: h.f,
+    });
   });
 
   it('a viewer reads but cannot write; an outsider gets 404', async () => {

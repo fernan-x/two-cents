@@ -143,7 +143,7 @@ describe('recurring transactions and CSV import', () => {
       });
     });
 
-    it('refuses a one-off series and another member personal series', async () => {
+    it('refuses a one-off series and another member private series', async () => {
       const oneOff = await as(e2e, h.fabien).post(rulesUrl(), {
         label: 'Maison',
         amountMinor: '100',
@@ -154,13 +154,15 @@ describe('recurring transactions and CSV import', () => {
         startsOn: '2026-11-01',
       });
       expect(oneOff.status).toBe(400);
-      const theirs = await as(e2e, h.maelle).post(rulesUrl(), {
+      const { body } = await as(e2e, h.maelle).get(monthUrl(h, NOV));
+      const theirs = await as(e2e, h.fabien).post(rulesUrl(), {
         label: 'Forfait',
         amountMinor: '100',
         dayOfMonth: 1,
         payer: { kind: 'joint' },
         paymentMethod: 'transfer',
-        seriesId: await seriesOf(L.phoneF),
+        seriesId: body.lines.find((l: { id: string }) => l.id === L.psy)
+          .seriesId,
         startsOn: '2026-11-01',
       });
       expect(theirs.status).toBe(403);

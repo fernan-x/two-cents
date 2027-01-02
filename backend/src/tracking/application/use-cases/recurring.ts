@@ -5,6 +5,7 @@ import type {
   RecurringRuleView,
 } from '@two-cents/shared/contracts';
 import {
+  canEditItem,
   dueOccurrences,
   normalizeLabel,
   occurrenceDate,
@@ -12,6 +13,7 @@ import {
 } from '@two-cents/shared/domain';
 import { BudgetAccess } from '../../../budgets/application/services/budget-access';
 import type { Budget } from '../../../budgets/domain/entities/budget';
+import type { Membership } from '../../../budgets/domain/entities/membership';
 import {
   BUDGET_REPOSITORY,
   type BudgetRepository,
@@ -99,6 +101,8 @@ export class RecurringRules {
     private readonly access: BudgetAccess,
     @Inject(RECURRING_RULE_REPOSITORY)
     private readonly rules: RecurringRuleRepository,
+    @Inject(MEMBERSHIP_REPOSITORY)
+    private readonly memberships: MembershipRepository,
     @Inject(MONTH_REPOSITORY) private readonly months: MonthRepository,
     @Inject(CHANGE_LOG) private readonly changes: ChangeLog,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -120,6 +124,18 @@ export class RecurringRules {
       budget.currentMonth(now).start,
     );
     if (!month) return;
+    // A change that leaves or reaches a private line is private too (spec 008 R5).
+    const series = await Promise.all(
+      [before, after].map((r) =>
+        r?.seriesId
+          ? this.rules.seriesInfo(budget.id, r.seriesId)
+          : Promise.resolve(null),
+      ),
+    );
+    const owned =
+      series.find((s) => s?.isPrivate) ??
+      series.findLast((s) => s?.ownerMembershipId) ??
+      null;
     await this.changes.record({
       id: this.ids.next(),
       monthId: month.id,
@@ -128,8 +144,8 @@ export class RecurringRules {
       entity: 'recurring_rule',
       entityId: rule.id,
       action,
-      isPrivate: false,
-      ownerMembershipId: null,
+      isPrivate: owned?.isPrivate ?? false,
+      ownerMembershipId: owned?.ownerMembershipId ?? null,
       labelSnapshot: rule.label,
       changes: diff(
         before ? ruleSnapshot(before) : null,
@@ -138,6 +154,16 @@ export class RecurringRules {
       monthStatus: month.status,
       createdAt: now,
     });
+  }
+
+  /** On another person's private line: it does not exist for the caller (FR-048, spec 008 R5). */
+  private async hiddenFrom(
+    rule: RecurringRuleRecord,
+    me: string,
+  ): Promise<boolean> {
+    if (!rule.seriesId) return false;
+    const info = await this.rules.seriesInfo(rule.budgetId, rule.seriesId);
+    return !!info?.isPrivate && info.ownerMembershipId !== me;
   }
 
   private async view(
@@ -166,17 +192,21 @@ export class RecurringRules {
     };
   }
 
-  /** A rule targets a recurring series (Personal or Recurring shared); a personal one only its owner's. */
+  /** A rule targets a recurring series, never someone else's private one (008 FR-010). */
   private async assertSeries(
     budgetId: string,
     seriesId: string | null,
-    me: string,
+    me: Membership,
   ): Promise<void> {
     if (!seriesId) return;
     const info = await this.rules.seriesInfo(budgetId, seriesId);
     if (!info || info.group === 'one_off_shared')
       throw new DomainError('VALIDATION_FAILED');
-    if (info.group === 'personal' && info.ownerMembershipId !== me)
+    const active = (await this.memberships.listByBudget(budgetId))
+      .filter((m) => m.isCurrent)
+      .map((m) => m.id);
+    const item = { ownerId: info.ownerMembershipId, isPrivate: info.isPrivate };
+    if (!canEditItem(me.role, me.id, item, active))
       throw new DomainError('NOT_LINE_OWNER');
   }
 
@@ -184,13 +214,18 @@ export class RecurringRules {
     auth: AuthContext,
     budgetId: string,
   ): Promise<RecurringRuleView[]> {
-    const { budget } = await this.access.require(
+    const { budget, membership } = await this.access.require(
       budgetId,
       auth.userId,
       'transactions.read',
     );
     const rules = await this.rules.list(budgetId);
-    return Promise.all(rules.map((r) => this.view(r, budget)));
+    const hidden = await Promise.all(
+      rules.map((r) => this.hiddenFrom(r, membership.id)),
+    );
+    return Promise.all(
+      rules.filter((_, i) => !hidden[i]).map((r) => this.view(r, budget)),
+    );
   }
 
   async create(
@@ -206,7 +241,7 @@ export class RecurringRules {
     const payer =
       input.payer.kind === 'member' ? input.payer.membershipId : null;
     validatePayment(input.payer, input.paymentMethod);
-    await this.assertSeries(budgetId, input.seriesId, membership.id);
+    await this.assertSeries(budgetId, input.seriesId, membership);
     const now = this.clock.now();
     const rule: RecurringRuleRecord = {
       id: this.ids.next(),
@@ -244,13 +279,15 @@ export class RecurringRules {
       'transactions.write',
     );
     const rule = await this.rules.findById(budgetId, id);
-    if (!rule) throw new DomainError('NOT_FOUND');
+    if (!rule || (await this.hiddenFrom(rule, membership.id)))
+      throw new DomainError('NOT_FOUND');
     if (rule.version !== input.expectedVersion)
       throw new DomainError('STALE_STATE', {
         current: await this.view(rule, budget),
       });
-    if (input.seriesId !== undefined)
-      await this.assertSeries(budgetId, input.seriesId, membership.id);
+    // Unchanged, it is not checked: a rule on the line of someone who left can still be paused.
+    if (input.seriesId !== undefined && input.seriesId !== rule.seriesId)
+      await this.assertSeries(budgetId, input.seriesId, membership);
     const payer =
       input.payer === undefined
         ? rule.payerMembershipId
@@ -296,6 +333,8 @@ export class RecurringRules {
     );
     const rule = await this.rules.findById(budgetId, id);
     if (!rule) return;
+    if (await this.hiddenFrom(rule, membership.id))
+      throw new DomainError('NOT_FOUND');
     if (rule.version !== expectedVersion)
       throw new DomainError('STALE_STATE', {
         current: await this.view(rule, budget),

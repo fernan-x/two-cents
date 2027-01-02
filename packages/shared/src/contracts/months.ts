@@ -136,6 +136,8 @@ export const ChangeView = z.object({
   id: z.uuid(),
   at: z.iso.datetime(),
   actor: PersonRef.nullable(),
+  /** Spec 008: whose item it was. Null for shared items and for entries hidden from the reader. */
+  owner: PersonRef.nullable().default(null),
   cause: ChangeCause,
   entity: ChangeEntity,
   action: ChangeAction,

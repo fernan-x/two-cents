@@ -7,6 +7,7 @@ import type {
 } from '@two-cents/shared/contracts';
 import {
   can,
+  canEditItem,
   computeBalances,
   computeTracking,
   computeVouchers,
@@ -19,6 +20,8 @@ import {
   MEMBERSHIP_REPOSITORY,
   type MembershipRepository,
 } from '../../../budgets/domain/ports/repositories';
+import type { MonthContext } from '../../../planning/application/services/month-writer';
+import { mayEdit } from '../../../planning/application/services/ownership';
 import {
   contributingMembers,
   toPlanMembers,
@@ -46,6 +49,18 @@ export function personalOwner(
     if (line?.group === 'personal') return line.ownerMembershipId;
   }
   return null;
+}
+
+/** Whether the caller may change this transaction: every line it uses must allow it (008 FR-010). */
+export function mayEditTxn(
+  ctx: Pick<MonthContext, 'me' | 'members'>,
+  txn: TxnRecord,
+  lines: readonly BudgetLine[],
+): boolean {
+  return txn.parts.every((p) => {
+    const line = lines.find((l) => l.id === p.lineId);
+    return !line || mayEdit(ctx, line.ownerMembershipId, line.isPrivate);
+  });
 }
 
 /** Another member's private line (FR-048): the transaction is shown only as "Privé". */
@@ -108,11 +123,23 @@ export class TrackingViews {
         date: txn.date,
         ownerMembershipId: owner,
       };
-    const personal = personalOwner(txn, lines);
     const writable =
       month.status !== 'closed' &&
       can(me.role, 'transactions.write') &&
-      (personal === null || personal === me.id);
+      txn.parts.every((p) => {
+        const line = lines.find((l) => l.id === p.lineId);
+        return (
+          !line ||
+          canEditItem(
+            me.role,
+            me.id,
+            { ownerId: line.ownerMembershipId, isPrivate: line.isPrivate },
+            [...refs.values()]
+              .filter((r) => !r.formerMember)
+              .map((r) => r.membershipId),
+          )
+        );
+      });
     return {
       private: false,
       id: txn.id,

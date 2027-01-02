@@ -51,6 +51,8 @@ export class PropagateRecurring {
       const target = ctx.lines.find((l) => l.seriesId === line.seriesId);
       if (
         !target ||
+        // Made private since by its owner: nobody else's change reaches it (008 R4).
+        (target.isPrivate && target.ownerMembershipId !== source.me.id) ||
         !shouldPropagate({
           laterMonthStatus: month.status,
           handEdited: target.handEdited,

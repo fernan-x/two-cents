@@ -7,9 +7,9 @@ import type {
 } from '@two-cents/shared/contracts';
 import { normalizeLabel, type PaymentMethod } from '@two-cents/shared/domain';
 import { BudgetAccess } from '../../../budgets/application/services/budget-access';
-import type { Membership } from '../../../budgets/domain/entities/membership';
 import type { AuthContext } from '../../../identity/application/services/authenticator';
 import type { MonthContext } from '../../../planning/application/services/month-writer';
+import { mayEdit } from '../../../planning/application/services/ownership';
 import type { BudgetLine } from '../../../planning/domain/entities/budget-line';
 import type { BudgetMonth } from '../../../planning/domain/entities/budget-month';
 import {
@@ -33,7 +33,7 @@ import {
   TRANSACTION_REPOSITORY,
   type TransactionRepository,
 } from '../../domain/ports/repositories';
-import { personalOwner, TrackingViews } from '../services/tracking-views';
+import { mayEditTxn, TrackingViews } from '../services/tracking-views';
 import { TxnWriter } from '../services/txn-writer';
 
 type Create = TransactionCreate & { origin: TxnOrigin };
@@ -58,7 +58,7 @@ export async function resolveParts(
   repo: TransactionRepository,
   lines: readonly BudgetLine[],
   input: readonly PartInput[],
-  me: Membership,
+  ctx: Pick<MonthContext, 'me' | 'members'>,
   newId: () => string,
 ): Promise<TxnPartRecord[]> {
   const parts: TxnPartRecord[] = [];
@@ -77,7 +77,7 @@ export async function resolveParts(
       } else {
         if (p.subItemId && !line.subItems.some((s) => s.id === p.subItemId))
           throw new DomainError('LINE_NOT_IN_MONTH');
-        if (line.group === 'personal' && line.ownerMembershipId !== me.id)
+        if (!mayEdit(ctx, line.ownerMembershipId, line.isPrivate))
           throw new DomainError('NOT_LINE_OWNER');
       }
     }
@@ -192,7 +192,7 @@ export class Transactions {
             this.txns,
             ctx.lines,
             input.parts,
-            ctx.me,
+            ctx,
             () => ctx.newId(),
           );
           const candidate = normalizeTxn({
@@ -310,8 +310,7 @@ export class Transactions {
   }
 
   private assertCanEdit(ctx: MonthContext, txn: TxnRecord): void {
-    const owner = personalOwner(txn, ctx.lines);
-    if (owner !== null && owner !== ctx.me.id)
+    if (!mayEditTxn(ctx, txn, ctx.lines))
       throw new DomainError('NOT_LINE_OWNER');
   }
 
@@ -369,15 +368,21 @@ export class Transactions {
             this.txns,
             targetLines,
             input.parts,
-            ctx.me,
+            ctx,
             () => ctx.newId(),
           );
         } else if (target !== ctx.month) {
           // Same series in the new month, else unassigned and flagged (spec edge case).
           parts = txn.parts.map((p) => {
             const old = ctx.lines.find((l) => l.id === p.lineId);
+            // Never into a line that is private to someone else there (008 R4).
             const next =
-              old && targetLines.find((l) => l.seriesId === old.seriesId);
+              old &&
+              targetLines.find(
+                (l) =>
+                  l.seriesId === old.seriesId &&
+                  mayEdit(ctx, l.ownerMembershipId, l.isPrivate),
+              );
             return next
               ? { ...p, id: ctx.newId(), lineId: next.id, subItemId: null }
               : {
@@ -441,6 +446,7 @@ export class Transactions {
           'updated',
           before,
           txnSnapshot(updated),
+          { from: txn, lines: targetLines },
         );
         if (target !== ctx.month) {
           await this.writer.record(
@@ -449,9 +455,7 @@ export class Transactions {
             'updated',
             before,
             txnSnapshot(updated),
-            {
-              month: target,
-            },
+            { month: target, from: txn, lines: targetLines },
           );
           await this.writer.bump(target);
         }
@@ -520,7 +524,7 @@ export class Transactions {
         }
         const line = ctx.lines.find((l) => l.id === lineId);
         if (!line) throw new DomainError('NOT_FOUND');
-        if (line.group === 'personal' && line.ownerMembershipId !== ctx.me.id)
+        if (!mayEdit(ctx, line.ownerMembershipId, line.isPrivate))
           throw new DomainError('NOT_LINE_OWNER');
         const today = ctx.budget.today(ctx.now);
         const { periodStart, periodEnd } = ctx.month;

@@ -115,7 +115,7 @@ export class CompleteReview {
 
   private async adjust(
     auth: AuthContext,
-    { budget, membership: me }: BudgetAccessGrant,
+    { budget }: BudgetAccessGrant,
     monthStart: string,
     nextStart: string,
     adjustments: readonly ReviewAdjustment[],
@@ -139,8 +139,6 @@ export class CompleteReview {
       const line = lines.find((l) => l.seriesId === a.seriesId);
       // Private lines are never on the shared screen (FR-016), even for their owner.
       if (!line || line.isPrivate) throw new DomainError('NOT_FOUND');
-      if (line.group === 'personal' && line.ownerMembershipId !== me.id)
-        throw new DomainError('NOT_LINE_OWNER');
       const total = BigInt(a.totalMinor);
       if (total === line.totalMinor) continue;
       await this.editLines.update(auth, budget.id, nextStart, line.id, {

@@ -217,7 +217,7 @@ export class ImportTransactions {
               this.txns,
               ctx.lines,
               r.parts,
-              ctx.me,
+              ctx,
               () => ctx.newId(),
             );
             const txn = normalizeTxn({

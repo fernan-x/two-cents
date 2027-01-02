@@ -23,19 +23,24 @@ import { diff, incomeSnapshot } from '../services/history';
 import { incomeView } from '../services/month-detail-view';
 import type { MonthContext } from '../services/month-writer';
 import { MonthWriter } from '../services/month-writer';
+import { mayEdit } from '../services/ownership';
 import { RecomputeProportional } from '../services/recompute-proportional';
 
-/** The caller must count in the month to have incomes there (002 FR-033). */
-function assertContributing(ctx: MonthContext): void {
-  if (!ctx.members.some((m) => m.id === ctx.me.id))
+/** A person must count in the month to have incomes there (002 FR-033). */
+function assertContributing(ctx: MonthContext, membershipId: string): void {
+  if (!ctx.members.some((m) => m.id === membershipId))
     throw new DomainError('INVALID_MONTH');
 }
 
-function ownIncome(ctx: MonthContext, incomeId: string): IncomeLine {
+/** Spec 008 FR-005: everyone's incomes, except those of a person who left. */
+function assertCanEdit(ctx: MonthContext, membershipId: string): void {
+  if (!mayEdit(ctx, membershipId)) throw new DomainError('NOT_INCOME_OWNER');
+}
+
+function editableIncome(ctx: MonthContext, incomeId: string): IncomeLine {
   const income = ctx.incomes.find((i) => i.id === incomeId);
   if (!income) throw new DomainError('NOT_FOUND');
-  if (income.membershipId !== ctx.me.id)
-    throw new DomainError('NOT_INCOME_OWNER');
+  assertCanEdit(ctx, income.membershipId);
   return income;
 }
 
@@ -44,7 +49,7 @@ function assertVersion(income: IncomeLine, expected: number): void {
     throw new DomainError('STALE_STATE', { current: incomeView(income, true) });
 }
 
-/** US1: income lines of the caller (FR-009, FR-010), each change recomputing proportional splits (FR-022). */
+/** US1: income lines, by any editor for anyone (008 FR-005), each change recomputing proportional splits (FR-022). */
 @Injectable()
 export class IncomeLines {
   constructor(
@@ -59,6 +64,8 @@ export class IncomeLines {
     budgetId: string,
     monthStart: string,
     input: {
+      /** Whose income; the caller's by default. */
+      membershipId?: string;
       label?: string;
       amountMinor: string;
       countsTowardHousehold: boolean;
@@ -71,20 +78,22 @@ export class IncomeLines {
       monthStart,
       'income.write.own',
       async (ctx) => {
-        assertContributing(ctx);
-        const mine = ctx.incomes.filter((i) => i.membershipId === ctx.me.id);
+        const owner = input.membershipId ?? ctx.me.id;
+        assertContributing(ctx, owner);
+        assertCanEdit(ctx, owner);
+        const theirs = ctx.incomes.filter((i) => i.membershipId === owner);
         const income = IncomeLine.create({
           id: ctx.newId(),
           monthId: ctx.month.id,
-          membershipId: ctx.me.id,
+          membershipId: owner,
           label: input.label ?? null,
           amountMinor: BigInt(input.amountMinor),
           currency: ctx.budget.currency,
           countsTowardHousehold: input.countsTowardHousehold,
           isMealVoucher: input.isMealVoucher ?? false,
           toConfirm: false,
-          isPrimary: mine.length === 0,
-          position: mine.length,
+          isPrimary: theirs.length === 0,
+          position: theirs.length,
           version: 1,
           createdAt: ctx.now,
           createdBy: ctx.me.id,
@@ -120,7 +129,7 @@ export class IncomeLines {
       monthStart,
       'income.write.own',
       async (ctx) => {
-        const income = ownIncome(ctx, incomeId);
+        const income = editableIncome(ctx, incomeId);
         assertVersion(income, input.expectedVersion);
         const before = incomeSnapshot(income);
         income.update(
@@ -161,7 +170,7 @@ export class IncomeLines {
       monthStart,
       'income.write.own',
       async (ctx) => {
-        const income = ownIncome(ctx, incomeId);
+        const income = editableIncome(ctx, incomeId);
         assertVersion(income, expectedVersion);
         await this.incomes.delete(income.id);
         ctx.incomes.splice(ctx.incomes.indexOf(income), 1);
@@ -173,11 +182,12 @@ export class IncomeLines {
     );
   }
 
-  /** US2: the caller confirms their pre-filled incomes (FR-006). */
+  /** US2: confirms one person's pre-filled incomes (FR-006), the caller's by default. */
   confirm(
     auth: AuthContext,
     budgetId: string,
     monthStart: string,
+    membershipId?: string,
   ): Promise<MonthDetail> {
     return this.writer.write(
       auth,
@@ -185,8 +195,10 @@ export class IncomeLines {
       monthStart,
       'income.write.own',
       async (ctx) => {
+        const owner = membershipId ?? ctx.me.id;
+        assertCanEdit(ctx, owner);
         for (const income of ctx.incomes) {
-          if (income.membershipId !== ctx.me.id) continue;
+          if (income.membershipId !== owner) continue;
           if (!income.confirm(ctx.me.id, ctx.now)) continue;
           await this.incomes.save(income);
           await ctx.record({ ...this.change(income, 'confirmed', null, null) });
@@ -270,7 +282,7 @@ export class UpsertPrimaryIncome {
         monthStart,
         'income.write.own',
         async (ctx) => {
-          assertContributing(ctx);
+          assertContributing(ctx, membership.id);
           const primary =
             ctx.incomes.find(
               (i) => i.membershipId === membership.id && i.isPrimary,
