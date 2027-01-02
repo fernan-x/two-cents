@@ -194,13 +194,13 @@ description: "Task list for 007-web-app"
 
 ## Phase 9: Polish and measurements
 
-- [ ] T087 [P] Show a French message in unsupported browsers from `web/index.html`, and check the browsers of FR-060 by hand, recording results in `specs/007-web-app/quickstart.md`
-- [ ] T088 Accessibility pass on every screen of `contracts/parity.md`: VoiceOver or NVDA, keyboard only, 200% text, 320 px, grayscale, dark mode (SC-008); fix in `web/src/`. Decide on axe's `label-content-name-mismatch` (WCAG 2.5.3) on the dashboard: links that carry an amount are named "… euros" while "€" is shown; the US1 to US3 scans left out the `wcag21a` tag and did not see it
-- [ ] T089 [P] Measure SC-004 and SC-007 and check that `xlsx`, `pdf-lib`, `html-to-image` and sign-in scripts stay out of the first load; record in `specs/007-web-app/quickstart.md`
+- [ ] T087 [P] Show a French message in unsupported browsers from `web/index.html`, and check the browsers of FR-060 by hand, recording results in `specs/007-web-app/quickstart.md` *The message is written and tested in the three engines; the browsers themselves are to check by hand*
+- [ ] T088 Accessibility pass on every screen of `contracts/parity.md`: VoiceOver or NVDA, keyboard only, 200% text, 320 px, grayscale, dark mode (SC-008); fix in `web/src/`. Decide on axe's `label-content-name-mismatch` (WCAG 2.5.3) on the dashboard: links that carry an amount are named "… euros" while "€" is shown; the US1 to US3 scans left out the `wcag21a` tag and did not see it *Done: every screen with axe, 320 px, 200% text, dark and grayscale; no rule is left out, the amount links now hold "euros" as hidden text like `Amount`. Left: VoiceOver or NVDA, and the keyboard on every screen*
+- [X] T089 [P] Measure SC-004 and SC-007 and check that `xlsx`, `pdf-lib`, `html-to-image` and sign-in scripts stay out of the first load; record in `specs/007-web-app/quickstart.md`
 - [ ] T090 Measure SC-003, SC-005 and SC-009 with participants and record in `specs/007-web-app/quickstart.md`
-- [ ] T091 [P] Extend `backend/test/privacy.e2e-spec.ts`: no cookie, token, push address, amount or label in logs for the new routes
-- [ ] T092 [P] Update `README.md` with the web app: setup, `.env` values, tests, and how email links choose between web and phone
-- [ ] T093 Run `pnpm -r lint`, `pnpm -r typecheck`, every test suite and all scenarios of `specs/007-web-app/quickstart.md`; write `specs/007-web-app/handoff.md`
+- [X] T091 [P] Extend `backend/test/privacy.e2e-spec.ts`: no cookie, token, push address, amount or label in logs for the new routes
+- [X] T092 [P] Update `README.md` with the web app: setup, `.env` values, tests, and how email links choose between web and phone
+- [ ] T093 Run `pnpm -r lint`, `pnpm -r typecheck`, every test suite and all scenarios of `specs/007-web-app/quickstart.md`; write `specs/007-web-app/handoff.md` *Suites, lint and typecheck pass and `handoff.md` is written; the scenarios by hand remain*
 
 ---
 

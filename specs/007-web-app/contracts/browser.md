@@ -11,7 +11,7 @@
 
 ## Layout
 
-| | Below 1024 px | From 1024 px |
+| | Below 1024 px (64rem) | From 1024 px (64rem) |
 |---|---|---|
 | Navigation | header and menu, as on the phone | permanent side navigation and budget switcher |
 | "+" | floating button | floating button, and `N` |

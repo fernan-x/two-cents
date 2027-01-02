@@ -79,7 +79,7 @@ Versions were read from the npm registry on 2027-01-01. Anything marked **To ver
 
 ## R10. Layout
 
-- **Decision**: One breakpoint at 1024 px. Below it, the phone layout, centred with a maximum width. From it, side navigation, several columns and side panels.
+- **Decision**: One breakpoint at 1024 px (64rem: later when the browser's text is larger, so the columns still hold their words). Below it, the phone layout, centred with a maximum width. From it, side navigation, several columns and side panels.
 - **Keeping typed text**: form state lives in the route, above the container that changes between sheet and side panel, so crossing the breakpoint loses nothing.
 - **Destinations**: dashboard, plan, tracking, transactions, goals, months, members, settings, plus the budget switcher.
 - **Shortcut**: `N` opens quick add when no field has focus. It can be turned off, as WCAG 2.2 requires for single-key shortcuts.

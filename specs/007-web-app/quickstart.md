@@ -66,3 +66,32 @@ Do each at a phone width and a desktop width unless stated.
 - **SC-004**: 20 loads on a mid-range phone over simulated 4G: headline numbers under 3 s the first time, under 1 s afterwards.
 - **SC-006**: automated, 100 transactions offline across 2 tabs with interrupted sending: 100 on the server.
 - **SC-009**: 5 participants plan a month on a computer: at least 4 finish without help.
+
+## Results
+
+Measured on 2 January 2027, on a Mac, with the built app served by the real backend.
+
+**SC-004: met in simulation.** Time until the dashboard's figures are readable, already signed in, at 375 px with a processor slowed 4 times. To confirm on a real mid-range phone.
+
+| Connection | First visit (median, worst) | Later visits (median, worst) |
+|---|---|---|
+| 4G: 9 Mbit/s, 170 ms, 20 loads | 2.77 s, 2.78 s (target 3 s) | 0.28 s, 0.30 s (target 1 s) |
+| Poor: 1.4 Mbit/s, 150 ms, 10 loads | 3.93 s, 3.95 s | 0.28 s, 0.29 s |
+
+A first visit downloads about 370 kB. Little margin is left: a new library in the main script would break the target.
+
+**SC-007: met from the API to the web.** 20 changes by another member while the list was open: 20 of 20 within 5 s, median 1.3 s, worst 2.3 s. The change was sent with the request the phone app makes, not from a phone.
+
+**First load**: the spreadsheet, PDF and picture tools and the scripts of Apple and Google stay out (`web/e2e/browsers.spec.ts`).
+
+**SC-008**: `web/e2e/accessibility.spec.ts` opens every address of the parity list in light and dark: no violation of the WCAG 2.2 AA rules, no sideways scrolling at 320 px. `web/e2e/accessibility-large-text.spec.ts` does it with the browser's text at 200%. The screens were also looked at in grayscale: nothing is told by colour alone. Still to do by a person: VoiceOver or NVDA, and the keyboard on every screen (the main journeys are automated).
+
+**FR-060**:
+
+| Browser | Result |
+|---|---|
+| Chromium, WebKit, Firefox (Playwright, latest) | Every automated journey, at 375 and 1280 px |
+| Too old | Told to update, in French and English; same when scripts are off |
+| Real Safari, Edge, previous major versions, iPhone, iPad, Android | To do by hand |
+
+**SC-003, SC-005, SC-009**: to do with participants.
